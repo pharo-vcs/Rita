@@ -5,8 +5,8 @@ The panel shows the current contents of the selected entity, so an added entity 
 Class {
 	#name : 'RiceOperationContentsTest',
 	#superclass : 'TestCase',
-	#category : 'Rita-Tests-Model',
-	#package : 'Rita-Tests',
+	#category : 'Rita-Model-Tests-Model',
+	#package : 'Rita-Model-Tests',
 	#tag : 'Model'
 }
 

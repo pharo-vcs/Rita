@@ -4,8 +4,8 @@ I check that Rita-Model stays independent of the backends: it must not reference
 Class {
 	#name : 'RiModelIndependenceTest',
 	#superclass : 'TestCase',
-	#category : 'Rita-Tests-Model',
-	#package : 'Rita-Tests',
+	#category : 'Rita-Model-Tests-Model',
+	#package : 'Rita-Model-Tests',
 	#tag : 'Model'
 }
 
