@@ -30,7 +30,7 @@ RiRepositoryListPresenter >> contextMenuForTable [
 	menu addItem: [ :item |
 			item
 				name: 'Open Repository';
-				action: [ [table doActivateAtIndex: table selection selectedIndex] spy ] ].
+				action: [ table doActivateAtIndex: table selection selectedIndex ] ].
 	menu addItem: [ :item |
 			item
 				name: 'Open folder';

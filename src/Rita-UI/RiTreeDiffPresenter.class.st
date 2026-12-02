@@ -185,29 +185,20 @@ RiTreeDiffPresenter >> initializePresenters [
 		whenSelectionChangedDo: [ :selection | (model at: #blockWhenNodeSelected) value: selection selectedItem ];
 		contextMenu: [ self contextMenuForTable ];
 		addColumn: (SpCompositeTableColumn withAll: {
-						 (SpCheckBoxTableColumn new
-							  evaluated: [ :iceNode | self isChecked: iceNode ];
-							  onActivation: [ :iceNode | self doCheck: iceNode ];
-							  onDeactivation: [ :iceNode | self doUncheck: iceNode ];
-							  width: 20;
-							  yourself).
-						 (SpImageTableColumn evaluated: [ :each | each value icon ]).
-						 (SpStringTableColumn evaluated: [ :each | ' ' , each value definition ritaAsTextForTree0 ]).
-						 (SpStringTableColumn evaluated: [ :each |
-								  (' ·  ' , each value definition ritaAsTextForTree1) asText
-									  addAttribute: (TextFontReference toFont: StandardFonts balloonFont);
-									  makeAllColor: self aesthetics secondaryTextColor;
-									  yourself ]) });
-		whenExpandChangedDo: [ :ann |
-				| oldSize |
-				oldSize := self expandedIceNodes size.
-				self flag: #todo. "Maybe the expanded Ice nodes should be a set to avoid the duplication check. Also we should set this after setting the model."
-				ann items do: [ :item |
-						item withAllChildrenDo: [ :element |
-								ann expanded
-									ifTrue: [ (self expandedIceNodes includes: element) ifFalse: [ self expandedIceNodes add: element ] ]
-									ifFalse: [ self expandedIceNodes remove: element ifAbsent: [ ] ] ] ].
-				oldSize = self expandedIceNodes size ifFalse: [ self refreshExpand ] ].
+			 (SpCheckBoxTableColumn new
+				  evaluated: [ :iceNode | self isChecked: iceNode ];
+				  onActivation: [ :iceNode | self doCheck: iceNode ];
+				  onDeactivation: [ :iceNode | self doUncheck: iceNode ];
+				  width: 20;
+				  yourself).
+			 (SpImageTableColumn evaluated: [ :each | each value icon ]).
+			 (SpStringTableColumn evaluated: [ :each | ' ' , each value definition ritaAsTextForTree0 ]).
+			 (SpStringTableColumn evaluated: [ :each |
+				  (' ·  ' , each value definition ritaAsTextForTree1) asText
+					  addAttribute: (TextFontReference toFont: StandardFonts balloonFont);
+					  makeAllColor: self aesthetics secondaryTextColor;
+					  yourself ]) });
+		whenExpandChangedDo: [ :announcement | self updateExpandedIceNodesFrom: announcement ].
 
 	treeTable
 		bindKeyCombination: Character space toAction: [ self toggleSelection ];
@@ -215,8 +206,8 @@ RiTreeDiffPresenter >> initializePresenters [
 		bindKeyCombination: Character arrowRight toAction: [ self doExpandOneLevel ].
 
 	treeTable whenBuiltDo: [ :ann | "Note: All items are already instantiated at this point"
-			self hackFastTableForSecondaryHighligthing: ann widget.
-			self doInitialTreeExpansion ]
+		self hackFastTableForSecondaryHighligthing: ann widget.
+		self doInitialTreeExpansion ]
 ]
 
 { #category : 'check/uncheck' }
@@ -298,6 +289,17 @@ RiTreeDiffPresenter >> toggleSelection [
 	(self isChecked: anIceNode)
 		ifTrue: [ self doUncheck: anIceNode ]
 		ifFalse: [ self doCheck: anIceNode ]
+]
+
+{ #category : 'expand/collapse' }
+RiTreeDiffPresenter >> updateExpandedIceNodesFrom: anExpansionAnnouncement [
+	"The tree announces the expansion or collapse of each of its items, also for the children of an item expanded or collapsed with all its children, and for the ancestors of a newly selected item.
+	I therefore update only the announced items: updating their children too would reopen the children collapsed on their own whenever an ancestor is announced."
+
+	| oldSize |
+	oldSize := self expandedIceNodes size.
+	anExpansionAnnouncement items do: [ :item | anExpansionAnnouncement expanded ifTrue: [ self expandedIceNodes add: item ] ifFalse: [ self expandedIceNodes remove: item ifAbsent: [ ] ] ].
+	oldSize = self expandedIceNodes size ifFalse: [ self refreshExpand ]
 ]
 
 { #category : 'enumerating' }
