@@ -44,7 +44,7 @@ Class {
 { #category : 'accessing' }
 RiRepositorySearchPresenter class >> defaultPreferredExtent [
 
-	^ 540 @ 360
+	^ 540 @ 420
 ]
 
 { #category : 'accessing' }
@@ -102,12 +102,43 @@ RiRepositorySearchPresenter >> initializeDialogWindow: aDialogWindowPresenter [
 
 { #category : 'initialization' }
 RiRepositorySearchPresenter >> initializePresenters [
-	notebook := self newNotebook.
-	self initializePageTitle: 'Path' pageClass: RiPathSearchPage.
-	self initializePageTitle: 'Package' pageClass: RiPackageSearchPage.
-	self initializePageTitle: 'Class' pageClass: RiClassSearchPage.
-	self initializePageTitle: 'Method' pageClass: RiMethodSearchPage.
 
+	commitIdInput := self newTextInput
+		                 placeholder: 'Part of the id of the commit';
+		                 yourself.
+	messageInput := self newTextInput
+		                placeholder: 'Part of the message of the commit';
+		                yourself.
+	authorInput := self newTextInput
+		               placeholder: 'Part of the name or of the email of the author';
+		               yourself.
+	fileNameInput := self newTextInput
+		                 placeholder: 'Part of the path of a file changed by the commit';
+		                 yourself.
+	packageInput := self newTextInput
+		                placeholder: 'Part of the name of a package changed by the commit';
+		                yourself.
+	classInput := self newTextInput
+		              placeholder: 'Part of the name of a class or trait changed by the commit';
+		              yourself.
+	methodInput := self newTextInput
+		               placeholder: 'Part of the selector of a method changed by the commit';
+		               yourself.
+	explanationLabel := self newLabel
+		                    label: 'Alone, the method filter matches the methods of every class. With a class or a package, only the methods of this class or package match.
+
+The search selects the first matching commit. Use the up and down arrows of the commit list to navigate the results, and the little cross to cancel the search.';
+		                    wrap: true;
+		                    yourself.
+
+	self focusOrder
+		add: commitIdInput;
+		add: messageInput;
+		add: authorInput;
+		add: fileNameInput;
+		add: packageInput;
+		add: classInput;
+		add: methodInput
 ]
 
 { #category : 'accessing' }
