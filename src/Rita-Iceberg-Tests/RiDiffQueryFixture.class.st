@@ -273,6 +273,7 @@ RiDiffQueryFixture >> writeFileAt: pathString with: aString [
 
 	| file |
 	file := repository location / pathString.
+	file ensureDelete.
 	file ensureCreateFile writeStreamDo: [ :stream | stream << aString ].
 	repository index addPath: (file relativeTo: repository location)
 ]

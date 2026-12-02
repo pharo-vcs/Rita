@@ -246,32 +246,6 @@ RiIcebergRepository >> reset [
 	elementByCommit := iceBranches := iceTags := nil
 ]
 
-{ #category : 'searching' }
-RiIcebergRepository >> selectCommitsWithChangesAt: aPath [
-	"Based on IceLog>>#collectCommitsFor:path:"
-
-	| pathSpec diffOptions results |
-	pathSpec := LGitPathSpec withAll: { aPath }.
-	diffOptions := LGitDiffOptions defaults.
-	diffOptions pathspec: (LGitStringArray withAll: { aPath }).
-
-	results := OrderedCollection new.
-	self withIceCommitWalkDo: [ :walk |
-			walk commitsDo: [ :each |
-					| tree commit |
-					commit := each libgitCommit.
-					tree := commit tree.
-					commit numberOfParents = 0
-						ifTrue: [ (tree matchesPathSpec: pathSpec) ifTrue: [ results add: (self commitAtSha: commit id hexString) ] ]
-						ifFalse: [
-								| parent diff |
-								parent := commit parentAt: 1.
-								diff := tree diffTo: parent tree options: diffOptions.
-								diff numberOfDeltas > 0 ifTrue: [ results add: (self commitAtSha: commit id hexString) ] ] ] ].
-
-	^ results
-]
-
 { #category : 'private' }
 RiIcebergRepository >> withIceCommitWalkDo: aBlock [
 	"Evaluate aBlock with a new IceCommitWalk, then close the walk even if the block fails, so its libgit2 revwalk is freed without waiting for the garbage collector."

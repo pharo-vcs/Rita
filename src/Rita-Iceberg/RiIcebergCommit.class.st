@@ -41,6 +41,21 @@ RiIcebergCommit >> authorName [
 ]
 
 { #category : 'accessing' }
+RiIcebergCommit >> changedFilePaths [
+
+	| libgitCommit paths diff |
+	self ancestors ifEmpty: [ ^ #(  ) ].
+	libgitCommit := iceGitCommit libgitCommit.
+	paths := Set new.
+	diff := libgitCommit tree diffTo: (libgitCommit parentAt: 1) tree options: LGitDiffOptions defaults.
+	diff deltasDo: [ :delta |
+		paths
+			add: delta oldFile path;
+			add: delta newFile path ].
+	^ paths asArray
+]
+
+{ #category : 'accessing' }
 RiIcebergCommit >> checkout [
 
 	iceGitCommit checkout

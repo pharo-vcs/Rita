@@ -30,7 +30,8 @@ Class {
 		'scopeDropDown',
 		'pullRequests',
 		'fetchPullRequestsButton',
-		'fetchingPullRequests'
+		'fetchingPullRequests',
+		'searchButton'
 	],
 	#category : 'Rita-UI-Spec-Repository',
 	#package : 'Rita-UI',
@@ -125,25 +126,13 @@ RiRepositoryCommitsPresenter >> actionRemovePin: aRiElement [
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionSearch [
-	| searchPresenter searchDialog results |
+
+	| searchPresenter |
 	searchPresenter := self instantiate: RiRepositorySearchPresenter.
 	searchPresenter model: model.
-	searchDialog := searchPresenter openModal.
-	searchDialog isCancelled ifTrue: [ ^ self ].
-	searchPresenter checkIfInvalid: [ :message |
-		^ self inform: message ].
-
-	UIManager default
-		informUser: 'Searching in repository'
-		during: [
-			results := searchPresenter searchResults ].
-
-	self inform: results size asString, ' commits found'.
-	model at: #elementsInSearchResult put: results.
-	self refreshOnSearchResultsUpdate.
-	results ifNotEmpty: [
-		self actionJumpToNextInSearchResults ].
-
+	searchPresenter openModal isCancelled ifTrue: [ ^ self ].
+	searchPresenter checkIfInvalid: [ :message | ^ self inform: message ].
+	self searchCommits: searchPresenter search
 ]
 
 { #category : 'accessing' }
@@ -353,32 +342,32 @@ RiRepositoryCommitsPresenter >> initializeActionBar [
 		                            enabled: false;
 		                            yourself.
 
+	searchButton := self newButton
+		                label: 'Search';
+		                iconName: #search;
+		                help: 'Search in the commits of this repository.';
+		                action: [ self actionSearch ];
+		                yourself.
+
 	actionBar := self newActionBar
-		             add: (self newButton
-				              label: 'Search';
-				              iconName: #search;
-				              help: 'Search in the commits of this repository.';
-				              action: [ self actionSearch ];
-				              yourself);
+		             add: searchButton;
 		             add: nextJumpToNextButton;
 		             add: nextJumpToPreviousButton;
 		             add: cleanSearchButton;
 		             addLast: (self newButton
-				              iconName: #smallUpdate;
-				              help: 'Process again this repository and reload the list of commits.';
-				              action: [ self actionForceRefresh ];
-				              addStyle: 'ritaNarrow';
-				              yourself);
+			              iconName: #smallUpdate;
+			              help: 'Process again this repository and reload the list of commits.';
+			              action: [ self actionForceRefresh ];
+			              addStyle: 'ritaNarrow';
+			              yourself);
 		             addLast: (self newButton
-				              iconName: #changeUpdate;
-				              help: 'Expands/Collapses the repository commit panel.';
-				              action: [ "Expands or collapse the panel and rebuild my owner"
-						              presenterWidthInPercent := presenterWidthInPercent = 15
-							                                         ifTrue: [ 75 ]
-							                                         ifFalse: [ 15 ].
-						              self owner layout: self owner defaultLayout ];
-				              addStyle: 'ritaNarrow';
-				              yourself);
+			              iconName: #changeUpdate;
+			              help: 'Expands/Collapses the repository commit panel.';
+			              action: [ "Expands or collapse the panel and rebuild my owner"
+				              presenterWidthInPercent := presenterWidthInPercent = 15 ifTrue: [ 75 ] ifFalse: [ 15 ].
+				              self owner layout: self owner defaultLayout ];
+			              addStyle: 'ritaNarrow';
+			              yourself);
 		             yourself
 ]
 
@@ -569,6 +558,19 @@ RiRepositoryCommitsPresenter >> scopeDropDown [
 ]
 
 { #category : 'search' }
+RiRepositoryCommitsPresenter >> searchCommits: aRiCommitSearch [
+	"Search in the background, because the search compares the commits with their parents and can take several seconds. The search button is disabled until the results are shown."
+
+	searchButton enabled: false.
+	[ self riRepository commitsMatching: aRiCommitSearch ] future
+		onSuccessDo: [ :results | self defer: [ self showSearchResults: results ] ];
+		onFailureDo: [ :error |
+			self defer: [
+				searchButton enabled: true.
+				self reportWarning: error ] ]
+]
+
+{ #category : 'search' }
 RiRepositoryCommitsPresenter >> searchResultIncudes: aRiElement [
 	^ aRiElement isUncommited not
 		and: [ (model at: #elementsInSearchResult) includes: aRiElement ]
@@ -588,6 +590,16 @@ RiRepositoryCommitsPresenter >> selectScope: aScope [
 	table items: elements.
 	rowBuilder refreshForElements: elements.
 	table selectFirst
+]
+
+{ #category : 'search' }
+RiRepositoryCommitsPresenter >> showSearchResults: aCollectionOfCommits [
+
+	searchButton enabled: true.
+	self inform: aCollectionOfCommits size asString , ' commits found'.
+	model at: #elementsInSearchResult put: aCollectionOfCommits.
+	self refreshOnSearchResultsUpdate.
+	aCollectionOfCommits ifNotEmpty: [ self actionJumpToNextInSearchResults ]
 ]
 
 { #category : 'initialization' }

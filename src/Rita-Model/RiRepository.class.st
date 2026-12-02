@@ -48,6 +48,13 @@ RiRepository >> commits [
 	^ elements reject: #isUncommited
 ]
 
+{ #category : 'searching' }
+RiRepository >> commitsMatching: aRiCommitSearch [
+	"Answer the commits that match aRiCommitSearch, newest first. Only the commits already known by the repository can be answered."
+
+	^ self commits select: [ :each | aRiCommitSearch matches: each ]
+]
+
 { #category : 'accessing' }
 RiRepository >> description [
 
@@ -221,9 +228,9 @@ RiRepository >> reset [
 	elementById := elementMarks := elements := nil
 ]
 
-{ #category : 'searching' }
-RiRepository >> selectCommitsWithChangesAt: aPath [
-	"Answer the commits that change aPath, newest first"
+{ #category : 'as yet unclassified' }
+RiRepository >> rootCommit [
+	"Return the root commit of the project."
 
-	^ self subclassResponsibility
+	^ self commits last
 ]

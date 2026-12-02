@@ -12,13 +12,6 @@ Class {
 	#tag : 'Spec-Diff'
 }
 
-{ #category : 'layout' }
-RiTreeDiffPresenter class >> defaultLayout [
-	^ SpBoxLayout newHorizontal
-		add: #treeTable;
-		yourself
-]
-
 { #category : 'private' }
 RiTreeDiffPresenter >> actOnSelectionChange [
 
@@ -50,6 +43,14 @@ RiTreeDiffPresenter >> contextMenuForTable [
 			action: [ selected inspect ] ].
 
 	^ menu
+]
+
+{ #category : 'layout' }
+RiTreeDiffPresenter >> defaultLayout [
+
+	^ SpBoxLayout newHorizontal
+		  add: #treeTable;
+		  yourself
 ]
 
 { #category : 'check/uncheck' }

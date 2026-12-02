@@ -42,6 +42,13 @@ RiCommit >> authorName [
 ]
 
 { #category : 'accessing' }
+RiCommit >> changedFilePaths [
+	"Answer the paths of the files that I change compared to my first parent. The root commit has no parent and changes none."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
 RiCommit >> checkout [
 
 	^ self subclassResponsibility
