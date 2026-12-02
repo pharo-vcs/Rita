@@ -9,9 +9,9 @@ Class {
 		'renderer',
 		'expandedIceNodes'
 	],
-	#category : 'Rita-UI-Spec2-Diff',
+	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
-	#tag : 'Spec2-Diff'
+	#tag : 'Spec-Diff'
 }
 
 { #category : 'canvas building' }

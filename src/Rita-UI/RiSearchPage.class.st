@@ -1,9 +1,9 @@
 Class {
 	#name : 'RiSearchPage',
 	#superclass : 'RiPresenter',
-	#category : 'Rita-UI-Spec2-Search',
+	#category : 'Rita-UI-Spec-Search',
 	#package : 'Rita-UI',
-	#tag : 'Spec2-Search'
+	#tag : 'Spec-Search'
 }
 
 { #category : 'as yet unclassified' }

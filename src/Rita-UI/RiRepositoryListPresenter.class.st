@@ -4,9 +4,9 @@ Class {
 	#instVars : [
 		'table'
 	],
-	#category : 'Rita-UI-Spec2-Repository',
+	#category : 'Rita-UI-Spec-Repository',
 	#package : 'Rita-UI',
-	#tag : 'Spec2-Repository'
+	#tag : 'Spec-Repository'
 }
 
 { #category : 'commands' }

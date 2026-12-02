@@ -7,9 +7,9 @@ Class {
 	#instVars : [
 		'aesthetics'
 	],
-	#category : 'Rita-UI-Spec2-Base',
+	#category : 'Rita-UI-Spec-Base',
 	#package : 'Rita-UI',
-	#tag : 'Spec2-Base'
+	#tag : 'Spec-Base'
 }
 
 { #category : 'accessing' }

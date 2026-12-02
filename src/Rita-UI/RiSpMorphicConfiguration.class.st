@@ -4,9 +4,9 @@ I add a few custom styles to the default Spec 2 Morphic configuration.
 Class {
 	#name : 'RiSpMorphicConfiguration',
 	#superclass : 'SpMorphicConfiguration',
-	#category : 'Rita-UI-Spec2-Base',
+	#category : 'Rita-UI-Spec-Base',
 	#package : 'Rita-UI',
-	#tag : 'Spec2-Base'
+	#tag : 'Spec-Base'
 }
 
 { #category : 'constants' }
