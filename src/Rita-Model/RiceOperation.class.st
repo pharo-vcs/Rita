@@ -23,8 +23,7 @@ RiceOperation class >> definition: aDefinition [
 { #category : 'comparing' }
 RiceOperation >> = anotherOperation [
 
-	^ self species = anotherOperation species
-		and: [ self leftDefinition = anotherOperation leftDefinition ]
+	^ self species = anotherOperation species and: [ definition = anotherOperation definition ]
 ]
 
 { #category : 'visiting' }
@@ -33,22 +32,29 @@ RiceOperation >> accept: aVisitor [
 	self subclassResponsibility
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'private' }
 RiceOperation >> browse [
-	
-	^ self leftDefinition browse
+
+	^ definition browse
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceOperation >> canBeBrowsed [
-	
-	^ self leftDefinition canBeBrowsed
+
+	^ definition canBeBrowsed
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceOperation >> canBrowseReferences [
 	
 	^ false
+]
+
+{ #category : 'accessing' }
+RiceOperation >> contents [
+	"Answer the contents of the entity as it currently exists in this operation: the new contents, or the removed contents for a removal"
+
+	^ definition contents
 ]
 
 { #category : 'morphic-compatibility' }
@@ -82,10 +88,11 @@ RiceOperation >> hasChanges [
 
 { #category : 'comparing' }
 RiceOperation >> hash [
-	^ self leftDefinition hash
+
+	^ definition hash
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceOperation >> icon [
 	
 	self subclassResponsibility
@@ -93,7 +100,7 @@ RiceOperation >> icon [
 
 { #category : 'operations' }
 RiceOperation >> inverse [
-	
+
 	self subclassResponsibility
 ]
 
@@ -144,30 +151,24 @@ RiceOperation >> key [
 ]
 
 { #category : 'accessing' }
-RiceOperation >> leftContents [
-	
-	self subclassResponsibility
-]
-
-{ #category : 'accessing' }
-RiceOperation >> leftDefinition [
-
-	^ definition
-]
-
-{ #category : 'accessing' }
-RiceOperation >> leftDefinition: aNode [
-
-	definition := aNode
-]
-
-{ #category : 'accessing' }
 RiceOperation >> name [
 	
 	^ definition name
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
+RiceOperation >> newContents [
+
+	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+RiceOperation >> oldContents [
+
+	^ definition contents
+]
+
+{ #category : 'accessing' }
 RiceOperation >> preferredColor [
 
 	"Use the default color"
@@ -184,10 +185,4 @@ RiceOperation >> printOn: aStream [
 		print: definition;
 		nextPut: $)
 
-]
-
-{ #category : 'accessing' }
-RiceOperation >> rightContents [
-	
-	^ definition contents
 ]

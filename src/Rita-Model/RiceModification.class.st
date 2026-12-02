@@ -13,19 +13,18 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiceModification class >> left: leftDefinition right: rightDefinition [
+RiceModification class >> newDefinition: newDefinition oldDefinition: oldDefinition [
 
 	^ self new
-		leftDefinition: leftDefinition;
-		rightDefinition: rightDefinition;
-		yourself
+		  definition: newDefinition;
+		  oldDefinition: oldDefinition;
+		  yourself
 ]
 
 { #category : 'comparing' }
 RiceModification >> = anotherOperation [
 
-	^ super = anotherOperation
-		and: [ self rightDefinition = anotherOperation rightDefinition ]
+	^ super = anotherOperation and: [ oldDefinition = anotherOperation oldDefinition ]
 ]
 
 { #category : 'visiting' }
@@ -50,8 +49,8 @@ RiceModification >> icon [
 
 { #category : 'operations' }
 RiceModification >> inverse [
-	
-	^ RiceModification left: self rightDefinition right: self leftDefinition
+
+	^ self class newDefinition: oldDefinition oldDefinition: definition
 ]
 
 { #category : 'testing' }
@@ -66,9 +65,15 @@ RiceModification >> isOnlyLowImpact [
 ]
 
 { #category : 'accessing' }
-RiceModification >> leftContents [
-	
+RiceModification >> newContents [
+
 	^ definition contents
+]
+
+{ #category : 'accessing' }
+RiceModification >> oldContents [
+
+	^ oldDefinition contents
 ]
 
 { #category : 'accessing' }
@@ -78,19 +83,7 @@ RiceModification >> oldDefinition [
 ]
 
 { #category : 'accessing' }
-RiceModification >> rightContents [
-	
-	^ oldDefinition contents
-]
+RiceModification >> oldDefinition: aDefinition [
 
-{ #category : 'accessing' }
-RiceModification >> rightDefinition [
-	
-	^ oldDefinition
-]
-
-{ #category : 'accessing' }
-RiceModification >> rightDefinition: aDefinition [
-	
 	oldDefinition := aDefinition
 ]

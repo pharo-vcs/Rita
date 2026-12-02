@@ -29,7 +29,7 @@ RiceNoModification >> icon [
 
 { #category : 'operations' }
 RiceNoModification >> inverse [
-	
+
 	^ self
 ]
 
@@ -45,7 +45,7 @@ RiceNoModification >> isNoModification [
 ]
 
 { #category : 'accessing' }
-RiceNoModification >> leftContents [
-	
+RiceNoModification >> newContents [
+
 	^ definition contents
 ]

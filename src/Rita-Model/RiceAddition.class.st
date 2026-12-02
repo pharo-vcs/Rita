@@ -23,7 +23,7 @@ RiceAddition >> icon [
 
 { #category : 'operations' }
 RiceAddition >> inverse [
-	
+
 	^ RiceRemoval definition: definition
 ]
 
@@ -33,14 +33,14 @@ RiceAddition >> isAddition [
 	^ true
 ]
 
-{ #category : 'contents' }
-RiceAddition >> leftContents [
-	
+{ #category : 'accessing' }
+RiceAddition >> newContents [
+
 	^ definition contents
 ]
 
 { #category : 'accessing' }
-RiceAddition >> rightContents [
-	
+RiceAddition >> oldContents [
+
 	^ ''
 ]

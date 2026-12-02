@@ -186,15 +186,12 @@ RiceDiff >> mergedTree [
 
 { #category : 'operations' }
 RiceDiff >> mergedTreeOf: leftTree with: rightTree [
-	
+
 	^ leftTree
-		mergeWith: rightTree
-		onLeft: [ :definition | RiceAddition definition: definition ]
-		onRight: [ :definition | RiceRemoval definition: definition ]
-		onMerge: [ :left :right |
-			left = right
-				ifTrue: [ RiceNoModification definition: left ]
-				ifFalse: [ RiceModification left: left right: right ] ]
+		  mergeWith: rightTree
+		  onLeft: [ :definition | RiceAddition definition: definition ]
+		  onRight: [ :definition | RiceRemoval definition: definition ]
+		  onMerge: [ :left :right | left = right ifTrue: [ RiceNoModification definition: left ] ifFalse: [ RiceModification newDefinition: left oldDefinition: right ] ]
 ]
 
 { #category : 'converting' }

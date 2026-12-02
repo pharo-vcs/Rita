@@ -92,14 +92,12 @@ RiAestheticsModel >> currentTheme [
 
 { #category : 'diff morph creation' }
 RiAestheticsModel >> diffMorphFor: iceNode [
+
 	| oldString newString morph |
-	oldString := self asContentsToDiff: iceNode value rightContents.
-	newString := self asContentsToDiff: iceNode value leftContents.
+	oldString := self asContentsToDiff: iceNode value oldContents.
+	newString := self asContentsToDiff: iceNode value newContents.
 	morph := self scrolledUnifiedDiffMorph.
-	self
-		fillUnifiedDiff: morph textArea
-		from: oldString
-		to: newString.
+	self fillUnifiedDiff: morph textArea from: oldString to: newString.
 	^ morph
 ]
 

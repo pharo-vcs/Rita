@@ -66,13 +66,9 @@ RiMethodShapeCreatorVisitor >> visitAddition: anIceAddition [
 ]
 
 { #category : 'visiting' }
-RiMethodShapeCreatorVisitor >> visitModification: anIceModification [
-	^ self
-		newForPatchSequence:
-			(RiTextDiffBuilder
-				from: anIceModification rightDefinition sourceCode
-				to: anIceModification leftDefinition sourceCode)
-				buildPatchSequence
+RiMethodShapeCreatorVisitor >> visitModification: aModification [
+
+	^ self newForPatchSequence: (RiTextDiffBuilder from: aModification oldDefinition sourceCode to: aModification definition sourceCode) buildPatchSequence
 ]
 
 { #category : 'visiting' }

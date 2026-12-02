@@ -112,9 +112,10 @@ RiFullDiffPresenter >> selectIceNode: iceNode [
 	treeDiffPresenter selectIceNode: iceNode.
 	torchDiffPresenter selectIceNode: iceNode.
 
+	"The widget only shows its right text, which must be the current contents of the entity."
 	sourceDiffWidget
-		leftText: iceNode value leftContents;
-		rightText: iceNode value rightContents
+		leftText: iceNode value oldContents;
+		rightText: iceNode value contents
 ]
 
 { #category : 'actions' }
