@@ -1,3 +1,16 @@
+"
+I build the shapes of the canvas of a diff, one per node of the tree: the model of each shape is its node. Classes and traits are titled boxes holding badges for their properties, their variables and a bar per method; an unfolded package is a rectangle around its classes; the former place of what moved is a small gray square.
+
+I add to each shape the interactions that reach the tree through the closures of the model: a click selects its node, a hover highlights it, and a double-click folds or unfolds it. I also add the popup of the shape and the `RiHighlightingController`, which indexes the shapes by node.
+
+I reuse the layout of the boxes of `RSAbstractUMLClassRenderer`, and read classes through a `RiTorchModelDescriptor`.
+
+Instance variables:
+- methodShapeCreatorVisitor: the builder of the bar of each method.
+- highlighingController: the controller that indexes the shapes and draws on them.
+- aesthetics: the colours, sizes and borders to use.
+- model: the dictionary of the diff presenter, with the closures to call on clicks, hovers and double-clicks.
+"
 Class {
 	#name : 'RiTorchRenderer',
 	#superclass : 'RSAbstractUMLClassRenderer',
@@ -256,16 +269,18 @@ RiTorchRenderer >> selectNodeOf: aMouseEvent [
 
 { #category : 'hooks' }
 RiTorchRenderer >> shapeFor: iceNode [
-	^ self shapeForClass: iceNode
+
+	^ self configuredAsDraggable: (self shapeForClass: iceNode)
 ]
 
 { #category : 'hooks' }
 RiTorchRenderer >> shapeForClass: iceNode [
+	"Answer the shape of a class, trait or extension. It is not draggable: an unfolded package holds it, and the package is dragged instead."
 
-	iceNode value isMoveOrigin ifTrue: [ ^ self configuredAsDraggable: (self shapeForMoveOrigin: iceNode) ].
-	^ self configuredAsDraggable: ((self isExpanded: iceNode)
-		   ifTrue: [ iceNode hasChanges ifTrue: [ self shapeForClassInExpandedMode: iceNode ] ifFalse: [ self shapeForClassInTinyMode: iceNode ] ]
-		   ifFalse: [ self shapeForClassInCollapsedMode: iceNode ])
+	iceNode value isMoveOrigin ifTrue: [ ^ self shapeForMoveOrigin: iceNode ].
+	^ (self isExpanded: iceNode)
+		  ifTrue: [ iceNode hasChanges ifTrue: [ self shapeForClassInExpandedMode: iceNode ] ifFalse: [ self shapeForClassInTinyMode: iceNode ] ]
+		  ifFalse: [ self shapeForClassInCollapsedMode: iceNode ]
 ]
 
 { #category : 'shape building' }
@@ -365,6 +380,28 @@ RiTorchRenderer >> shapeForContentsOfCollapsedPackage: iceNode [
 		padding: aesthetics classRowMargin;
 		yourself
 
+]
+
+{ #category : 'shape building' }
+RiTorchRenderer >> shapeForExpandedPackage: iceNode shapes: contentShapes [
+	"Answer the rectangle drawn around the classes, traits and extensions of an unfolded package, with its name above it. Its colour is the change of the package: gray when only its contents changed, green when added, red when removed."
+
+	| contents frame title |
+	contents := RSComposite new
+		            shapes: contentShapes;
+		            yourself.
+	frame := (self classBoxShapeFor: iceNode)
+		         extent: contents extent + (aesthetics packagePadding * 2);
+		         position: contents position;
+		         yourself.
+	title := self titleFor: iceNode.
+	title translateTo: frame encompassingRectangle topLeft + (title extent / 2) - (0 @ title height).
+	^ self configuredAsDraggable: (self
+		   configuredWithInteractions: {
+			   frame.
+			   contents.
+			   title } asGroup asShape
+		   model: iceNode)
 ]
 
 { #category : 'shape building' }

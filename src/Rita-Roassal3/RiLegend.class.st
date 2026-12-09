@@ -63,7 +63,8 @@ RiLegend >> boxRows [
 		  (self newRow: (self newIconSample: #class) label: 'Class').
 		  (self newRow: (self newIconSample: #trait) label: 'Trait').
 		  (self newRow: (self newIconSample: #group) label: 'Methods added to a class of another package').
-		  (self newRow: (self newIconSample: #package) label: 'Folded package').
+		  (self newRow: (self newIconSample: #package) label: 'Package: a rectangle around its classes,').
+		  (self newNote: 'or a small box when folded').
 		  (self newRow: (self newIconSample: #book) label: 'Files').
 		  (self newRow: (self newBorderSample: aesthetics colorForLineInsert) label: 'Border: the change of the box').
 		  (self newRow: (self newBorderSample: aesthetics colorForLineNoModification) label: 'Gray border: only its contents changed').
@@ -75,6 +76,7 @@ RiLegend >> boxRows [
 				    yourself)
 			   label: 'Unfolded class without change').
 		  (self newRow: self newSubclassSample label: 'Subclass, under its superclass').
+		  (self newNote: 'in the same package').
 		  (self newNote: 'Double-click a box to fold or unfold it') }
 ]
 

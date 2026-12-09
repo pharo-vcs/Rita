@@ -347,3 +347,10 @@ RiHighlightingController >> shapeShowing: anOperation [
 	node withAllParentNodes reverseDo: [ :each | shapeByModel at: each ifPresent: [ :shape | ^ shape ] ].
 	^ nil
 ]
+
+{ #category : 'public' }
+RiHighlightingController >> shapesOf: iceNodes [
+	"Answer the drawn shapes of iceNodes, at any depth in the canvas."
+
+	^ iceNodes collect: [ :each | shapeByModel at: each ifAbsent: [ nil ] ] thenSelect: [ :each | each isNotNil ]
+]

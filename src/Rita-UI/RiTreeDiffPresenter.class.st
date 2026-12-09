@@ -120,9 +120,8 @@ RiTreeDiffPresenter >> doInitialTreeExpansion [
 
 { #category : 'expand/collapse' }
 RiTreeDiffPresenter >> doToggleExpandOneLevel [
-	self
-		doValueOnSelectedFastTableItemToExpandOrCollapse: [ :fastTableItem | 
-			fastTableItem toggle ]
+
+	self doValueOnSelectedFastTableItemToExpandOrCollapse: [ :fastTableItem | fastTableItem isExpanded ifTrue: [ fastTableItem collapse ] ifFalse: [ fastTableItem expand ] ]
 ]
 
 { #category : 'check/uncheck' }

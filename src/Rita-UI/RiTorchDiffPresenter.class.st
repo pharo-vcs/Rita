@@ -1,3 +1,18 @@
+"
+I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a toolbar to refresh, fold, unfold and zoom.
+
+Each unfolded package is a rectangle around its classes, traits and method extensions, in which subclasses are drawn under their superclass when it is in the same package. Each folded package is a small titled box, and the plain files share one box. The canvas then packs these shapes to fill its width.
+
+`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`, which also holds the closures I call when a shape is clicked, hovered or double-clicked.
+
+Instance variables:
+- roassalPresenter: the presenter of the canvas, which rebuilds it on refresh.
+- toolBar: the toolbar above the canvas.
+- highlighingController: the controller of the outlines, shadows and move arrows of the current canvas.
+- canvas: the current canvas.
+- renderer: the builder of the shapes of the current canvas.
+- expandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
+"
 Class {
 	#name : 'RiTorchDiffPresenter',
 	#superclass : 'RiPresenter',
@@ -40,53 +55,22 @@ RiTorchDiffPresenter >> buildCanvas [
 
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> buildClassesTraitsExtensionsAndConnections [
+	"Draw each unfolded package as a rectangle around its classes, traits and method extensions, and each folded package as a titled box."
 
-	| query classShapes classIceNodes packageShapes |
-	query := model at: #diffQuery.	
+	| query iceNodes drawnPackageIceNodes |
+	query := model at: #diffQuery.
+	iceNodes := query nodesForBehaviors , query nodesForMethodExtensions select: [ :each | renderer areAllParentsExpanded: each ].
+	drawnPackageIceNodes := IdentitySet new.
+	query nodesForPackages do: [ :packageIceNode |
+		(renderer isExpanded: packageIceNode)
+			ifTrue: [
+				(renderer areAllParentsExpanded: packageIceNode) ifTrue: [
+					drawnPackageIceNodes add: packageIceNode.
+					canvas add: (self shapeForPackage: packageIceNode containing: (iceNodes select: [ :each | each parent == packageIceNode ])) ] ]
+			ifFalse: [ canvas add: (renderer shapeForPackage: packageIceNode) ] ].
 
-	"First, add classes (and traits) with expanded parents."
-	classIceNodes := query nodesForBehaviors
-		select: [ :each | renderer areAllParentsExpanded: each ].
-	classShapes := classIceNodes collect: [ :each | renderer shapeForClass: each ].
-
-	self rootModel connectHierarchies ifTrue: [
-		renderer edgeBuilder
-			canvas: canvas;
-			shapes: classShapes;
-			connectFrom: [ :node |
-				node value definition propertyDefinitions
-					detect: [ :each | each name = #superclassName ]
-					ifFound: [ :found |
-						| superclassName |
-						superclassName := found propertyValue.
-						classIceNodes
-							detect: [:each | each value definition name = superclassName ]
-							ifNone: [ nil ] ]
-					ifNone: [ nil ] ] ].
-	canvas addAll: classShapes.
-
-	"Add method extensions with expanded parents"
-	canvas addAll: (query nodesForMethodExtensions
-		select: [ :each | renderer areAllParentsExpanded: each ]
-		thenCollect: [ :each | renderer shapeForClass: each ]).
-
-	"Add packages (only if those collapsed)"
-	packageShapes := query nodesForPackages
-		select: [ :each | (renderer isExpanded: each) not ]
-		thenCollect: [ :each | renderer shapeForPackage: each ].
-	canvas addAll: packageShapes.
-
-"	self rootModel showPackages ifTrue: [
-		| packageShapes |
-		packageShapes := query nodesForPackages
-			collect: [ :each | renderer shapeForPackage: each ].
-		RSEdgeBuilder line
-			border: self aesthetics innerBorder;
-			canvas: canvas;
-			shapes: packageShapes;
-			connectFromAll: [ :node | node children ].
-		canvas addAll: packageShapes ].
-"
+	"Classes outside a package, if any, are drawn on their own"
+	canvas addAll: (iceNodes reject: [ :each | drawnPackageIceNodes includes: each parent ] thenCollect: [ :each | renderer shapeFor: each ])
 ]
 
 { #category : 'canvas building' }
@@ -153,6 +137,29 @@ RiTorchDiffPresenter >> ensureRemoveShadowLayerFromAll: iceNodeCollection [
 ]
 
 { #category : 'canvas building' }
+RiTorchDiffPresenter >> hierarchyLinesBetween: classShapes [
+	"Answer a line from each shape of classShapes to the shape of its superclass, when it is one of classShapes."
+
+	| edgeBuilder |
+	edgeBuilder := renderer defaultEdgeBuilder.
+	^ classShapes
+		  collect: [ :shape |
+			  (self superclassNameOf: shape model) ifNotNil: [ :superclassName |
+				  classShapes detect: [ :each | each model value definition name = superclassName ] ifFound: [ :superclassShape | edgeBuilder edgeFrom: superclassShape to: shape ] ifNone: [ nil ] ] ]
+		  thenSelect: [ :each | each isNotNil ]
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> hierarchyOf: aShape lines: lines [
+	"Answer aShape and the shapes of its subclasses, in a group."
+
+	| group |
+	group := RSGroup with: aShape.
+	lines select: [ :line | line from == aShape ] thenDo: [ :line | group addAll: (self hierarchyOf: line to lines: lines) ].
+	^ group
+]
+
+{ #category : 'canvas building' }
 RiTorchDiffPresenter >> highlightChildrenOfExpandedNodes [
 
 	| previousExpandedIceNodes newIceNodes |
@@ -162,19 +169,17 @@ RiTorchDiffPresenter >> highlightChildrenOfExpandedNodes [
 
 	"First time, escape."
 	previousExpandedIceNodes ifNil: [ ^ self ].
-	
-	newIceNodes := Set new
-		"Expanded"
-		addAll: (expandedIceNodes difference: previousExpandedIceNodes);
-		"Collapsed"
-		addAll: (previousExpandedIceNodes difference: expandedIceNodes);
-		yourself.
 
-	"Packages are removed and classes are added at canvas level"
+	newIceNodes := Set new
+		               addAll: (expandedIceNodes difference: previousExpandedIceNodes);
+		               "Collapsed"addAll: (previousExpandedIceNodes difference: expandedIceNodes);
+		               yourself.
+	"Expanded"
+
+	"Unfolding a package draws its classes inside it"
 	newIceNodes addAll: (newIceNodes flatCollect: #children).
 
-	highlighingController
-		setTempraryOutlineToAll: (canvas shapesFromModels: newIceNodes).
+	highlighingController setTempraryOutlineToAll: (highlighingController shapesOf: newIceNodes)
 ]
 
 { #category : 'accessing' }
@@ -290,6 +295,24 @@ RiTorchDiffPresenter >> newSettingsToolBar [
 ]
 
 { #category : 'canvas building' }
+RiTorchDiffPresenter >> packHierarchiesOf: shapes lines: lines [
+	"Draw each hierarchy of shapes as a tree, subclasses under their superclass, then pack the trees and the classes without hierarchy in a rectangle."
+
+	| connected treeLayout hierarchies |
+	connected := shapes select: [ :shape | lines anySatisfy: [ :line | line from == shape or: [ line to == shape ] ] ].
+	treeLayout := self canvasLayout
+		              edges: lines;
+		              yourself.
+	treeLayout on: connected.
+	hierarchies := (treeLayout rootNodesFor: connected) collect: [ :root | self hierarchyOf: root lines: lines ].
+	RSRectanglePackLayout new
+		doNotUseProgressBar;
+		gap: self aesthetics gapBetweenHierarchies;
+		on: hierarchies , (shapes reject: [ :shape | connected includes: shape ]).
+	lines do: [ :line | line update ]
+]
+
+{ #category : 'canvas building' }
 RiTorchDiffPresenter >> packInteraction [
 	"Interaction to pack hierarachies."
 
@@ -322,6 +345,23 @@ RiTorchDiffPresenter >> selectIceNode: anIceNode [
 	highlighingController ifNil: [ ^ self ].
 	highlighingController setPrimaryOutlineTo: anIceNode.
 
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> shapeForPackage: packageIceNode containing: iceNodes [
+	"Answer the rectangle of an unfolded package around the shapes of iceNodes, its classes, traits and extensions. Subclasses are drawn under their superclass when it is in the same package."
+
+	| shapes lines |
+	shapes := iceNodes collect: [ :each | renderer shapeForClass: each ].
+	lines := self rootModel connectHierarchies ifTrue: [ self hierarchyLinesBetween: shapes ] ifFalse: [ #(  ) ].
+	self packHierarchiesOf: shapes lines: lines.
+	^ renderer shapeForExpandedPackage: packageIceNode shapes: shapes , lines
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> superclassNameOf: iceNode [
+
+	^ iceNode value definition propertyDefinitions detect: [ :each | each name = #superclassName ] ifFound: [ :found | found propertyValue ] ifNone: [ nil ]
 ]
 
 { #category : 'canvas building' }

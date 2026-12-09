@@ -367,6 +367,13 @@ RiAestheticsModel >> outlineSize [
 	^ 4
 ]
 
+{ #category : 'sizes' }
+RiAestheticsModel >> packagePadding [
+	"Answer the space between the rectangle of an unfolded package and its title and contents."
+
+	^ 10
+]
+
 { #category : 'diff morph creation' }
 RiAestheticsModel >> pathMorphWith: iceNode [
 
