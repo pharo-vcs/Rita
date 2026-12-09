@@ -33,6 +33,7 @@ RiTorchDiffPresenter >> buildCanvas [
 		when: RSMouseClick do: [ highlighingController setPrimaryOutlineTo: nil ] for: self.
 
 	self buildHelpIcon.
+	self buildLegend.
 
 	self highlightChildrenOfExpandedNodes
 ]
@@ -109,6 +110,15 @@ RiTorchDiffPresenter >> buildHelpIcon [
 	(canvas fixedShapes detect: [ :each | each class = RSLabel ])
 		text: '?'";
 		fontSize: 10."
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> buildLegend [
+
+	(RiLegend aesthetics: self aesthetics)
+		isExpanded: self rootModel showLegend;
+		whenToggledDo: [ :isExpanded | self rootModel showLegend: isExpanded ];
+		renderIn: canvas
 ]
 
 { #category : 'canvas building' }

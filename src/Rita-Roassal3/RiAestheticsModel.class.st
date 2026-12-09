@@ -452,16 +452,21 @@ RiAestheticsModel >> shapeForClassProperty: iceNode [
 
 { #category : 'icons' }
 RiAestheticsModel >> shapeForClassPropertyDefinition: iceDefinition color: aColor border: aBorder [
-	^ RiIconGenerator new
-		extent: self widthForMethod asPoint;
-		border: aBorder;
-		labelScale: 0.08;
-		addFilled: self geometryForClassProperty
-			color: aColor;
-		addLabel: (self iconTitleForClassPropertyDefinition: iceDefinition)
-			color: self foregroundColor;
-		newRSComposite
 
+	^ self shapeForClassPropertyLabeled: (self iconTitleForClassPropertyDefinition: iceDefinition) color: aColor border: aBorder
+]
+
+{ #category : 'icons' }
+RiAestheticsModel >> shapeForClassPropertyLabeled: aString color: aColor border: aBorder [
+	"Answer the pentagon that stands for a part of a class definition, such as its superclass, with aString inside."
+
+	^ RiIconGenerator new
+		  extent: self widthForMethod asPoint;
+		  border: aBorder;
+		  labelScale: 0.08;
+		  addFilled: self geometryForClassProperty color: aColor;
+		  addLabel: aString color: self foregroundColor;
+		  newRSComposite
 ]
 
 { #category : 'icons' }
@@ -474,25 +479,30 @@ RiAestheticsModel >> shapeForClassVariable: iceNode [
 
 { #category : 'icons' }
 RiAestheticsModel >> shapeForClassVariableDefinition: iceDefinition color: aColor border: aBorder [
-"	| shape |
+	"	| shape |
 	shape := RSPolygon new
 			points: {(-0.25@1.75). (0.616025403784439@0.25). (-1.1160254037844388@0.25)};
 			cornerRadii: 1.5;
 			yourself."
+
 	"^^^ Generated (initially) by: (RSPolygon 
 			generateUnitNgonPoints: 3
 			rotation: Float pi) collect: [ :each | each + (-0.25@0.75) ]"
-	
-	^ RiIconGenerator new
-		extent: self widthForMethod asPoint;
-		border: aBorder;
-		labelScale: 0.05;
-		addFilled: self geometryForClassVariable
-			color: aColor;
-		addLabel: (self iconTitleForClassVariableDefinition: iceDefinition)
-			color: self foregroundColor;
-		newRSComposite
 
+	^ self shapeForClassVariableLabeled: (self iconTitleForClassVariableDefinition: iceDefinition) color: aColor border: aBorder
+]
+
+{ #category : 'icons' }
+RiAestheticsModel >> shapeForClassVariableLabeled: aString color: aColor border: aBorder [
+	"Answer the triangle that stands for a variable of a class, with aString inside to tell its kind."
+
+	^ RiIconGenerator new
+		  extent: self widthForMethod asPoint;
+		  border: aBorder;
+		  labelScale: 0.05;
+		  addFilled: self geometryForClassVariable color: aColor;
+		  addLabel: aString color: self foregroundColor;
+		  newRSComposite
 ]
 
 { #category : 'icons' }

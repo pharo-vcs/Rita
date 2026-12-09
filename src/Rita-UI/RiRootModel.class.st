@@ -8,7 +8,8 @@ Class {
 		'repositories',
 		'considerOnlyChanged',
 		'connectHierarchies',
-		'actionsAnnouncer'
+		'actionsAnnouncer',
+		'showLegend'
 	],
 	#category : 'Rita-UI-Models',
 	#package : 'Rita-UI',
@@ -73,6 +74,7 @@ RiRootModel >> initialize [
 	super initialize.
 	considerOnlyChanged := true.
 	connectHierarchies := true.
+	showLegend := false.
 	actionsAnnouncer := Announcer new
 ]
 
@@ -84,6 +86,19 @@ RiRootModel >> repositories [
 { #category : 'accessing' }
 RiRootModel >> repositories: aCollection [ 
 	repositories := aCollection
+]
+
+{ #category : 'accessing' }
+RiRootModel >> showLegend [
+	"Answer whether the legend of the diff canvas is unfolded."
+
+	^ showLegend
+]
+
+{ #category : 'accessing' }
+RiRootModel >> showLegend: aBoolean [
+
+	showLegend := aBoolean
 ]
 
 { #category : 'accessing' }
