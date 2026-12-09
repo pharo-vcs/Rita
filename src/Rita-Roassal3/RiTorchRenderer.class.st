@@ -530,29 +530,25 @@ RiTorchRenderer >> shapeForTinyBox: iceNode [
 
 { #category : 'shape building' }
 RiTorchRenderer >> shapeForTitledBox: iceNode shapes: shapesArray [
+	"Answer the box of a class or a trait: its name at the top, in a box that shares its top edge with the outer box, then its contents."
 
 	| outerBox title titleBox aGroup |
-
-	"Do some magic to adjust title on top-center"
 	aGroup := self groupFor: shapesArray.
 	title := self titleFor: iceNode.
 	aGroup addFirst: title.
-	
-	"Distribute vertically"
-	RSVerticalLineLayout new gapSize: 0; on: aGroup.
-	
+	RSVerticalLineLayout new
+		gapSize: 0;
+		on: aGroup.
 	self adjustTitle: title on: aGroup.
-	
-	aGroup addFirst: (titleBox := self shapeForClassName: iceNode).
-	aGroup addLast: (outerBox := self classBoxShapeFor: iceNode).
+	outerBox := self classBoxShapeFor: iceNode.
 	self adjustBox: outerBox on: aGroup.
-	titleBox
-		position: outerBox position x @ title position y;
-		extent: outerBox width @ title height.
-
-	^ self 
-		configuredWithInteractions: aGroup asShape
-		model: iceNode
+	titleBox := (self shapeForClassName: iceNode)
+		            extent: outerBox width @ title height;
+		            yourself.
+	titleBox translateTo: outerBox position x @ (outerBox encompassingRectangle top + (title height / 2)).
+	aGroup addFirst: titleBox.
+	aGroup addLast: outerBox.
+	^ self configuredWithInteractions: aGroup asShape model: iceNode
 ]
 
 { #category : 'shape building' }
