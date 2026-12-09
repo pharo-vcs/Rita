@@ -1,5 +1,5 @@
 "
-I find, in the merged tree of a `RiceDiff`, the entities that moved or were renamed, and pair the removal at their former place with the addition at their new place. The addition becomes a `RiceMove` or a `RiceRename`, the removal a `RiceMoveOrigin`, and they know each other.
+I find, in the merged tree of a `RiceDiff`, the entities that moved or were renamed, and pair the removal at their former place with the addition at their new place. The addition becomes a `RiceMove` or a `RiceRename`, the removal a `RiceMoveOrigin`, and they know each other. An entity renamed in the same parent, such as a method renamed in its class, would have both places side by side: I remove the removal from the tree instead, and its `RiceRename` has no origin.
 
 `RiceDiff>>#buildForChanges:` runs me on its merged tree, before it keeps only the nodes with changes:
 ```
@@ -132,19 +132,19 @@ RiceMoveDetector >> diff: aRiceDiff [
 
 { #category : 'linking' }
 RiceMoveDetector >> link: removedNode to: addedNode [
-	"Make addedNode the new place of the entity removed at removedNode, and removedNode its former place."
+	"Make addedNode the new place of the entity removed at removedNode. When the entity was only renamed, in the same parent, its old name is dropped from the tree: the renamed entity is drawn in its place. Otherwise removedNode becomes its former place."
 
 	| move origin |
 	move := (removedNode definition name = addedNode definition name ifTrue: [ RiceMove ] ifFalse: [ RiceRename ]) newDefinition: addedNode definition oldDefinition: removedNode definition.
+	move originContainerName: (self containerNameOf: removedNode).
+	self mergeContentsOf: removedNode into: addedNode.
+	addedNode value: move.
+	(move isRename and: [ removedNode parent == addedNode parent ]) ifTrue: [ ^ removedNode parent removeChild: removedNode ].
 	origin := RiceMoveOrigin definition: removedNode definition.
-	move
-		origin: origin;
-		originContainerName: (self containerNameOf: removedNode).
+	move origin: origin.
 	origin
 		destination: move;
 		destinationContainerName: (self containerNameOf: addedNode).
-	self mergeContentsOf: removedNode into: addedNode.
-	addedNode value: move.
 	removedNode value: origin
 ]
 

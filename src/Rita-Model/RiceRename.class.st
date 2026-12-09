@@ -1,5 +1,5 @@
 "
-I am an entity that was renamed: a class or a trait, a method, a file. I may have moved too, for example a method renamed while it was pulled up to its superclass: my `#originContainerName` then differs from the name of my new container.
+I am an entity that was renamed: a class or a trait, a method, a file. I may have moved too, for example a method renamed while it was pulled up to its superclass: only then do I have an `#origin`, a former place in another parent. When I stayed in the same parent, my old name is dropped from the tree.
 
 I am a `RiceMove` that visitors and users tell apart, because a new name says more about a change than a new place.
 "
@@ -37,7 +37,7 @@ RiceRename >> moveDescription [
 		  stream
 			  nextPutAll: 'renamed from ';
 			  nextPutAll: oldDefinition name.
-		  originContainerName = origin destinationContainerName ifFalse: [
+		  origin ifNotNil: [
 			  stream
 				  nextPutAll: ' in ';
 				  nextPutAll: originContainerName ] ]

@@ -82,5 +82,5 @@ RiMoveDetectionTest >> testMethodRenamed [
 	self assert: renames size equals: 1.
 	self assert: renames first isRename.
 	self assert: renames first oldDefinition selector equals: #one.
-	self assert: (self operationsNamed: #one) first isMoveOrigin
+	self assertEmpty: (self operationsNamed: #one)
 ]

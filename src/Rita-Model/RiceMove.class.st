@@ -3,10 +3,10 @@ I am an entity that moved: a class or a trait to another package, a method or a 
 
 Like a `RiceModification`, I compare my old definition, the one at the former place, with my new one, and the children of my node compare the old contents with the new: a class that moved shows only what changed inside it.
 
-The former place keeps a node too, whose value is my `#origin`, a `RiceMoveOrigin`, so that a user can see where I come from.
+The former place keeps a node too, whose value is my `#origin`, a `RiceMoveOrigin`, so that a user can see where I come from. A `RiceRename` that stayed in the same parent has none: its old name is dropped from the tree, since it would stand at the same place.
 
 Instance variables:
-- origin: the `RiceMoveOrigin` at my former place.
+- origin: the `RiceMoveOrigin` at my former place, or nil for a rename in the same parent.
 - originContainerName: the name of the container I was in, such as the package of a class or the class of a method.
 "
 Class {

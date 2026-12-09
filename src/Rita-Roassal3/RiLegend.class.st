@@ -175,6 +175,13 @@ RiLegend >> methodRows [
 				    (#equal -> nil).
 				    (#equal -> nil) })
 			   label: 'Modified method: its added and removed lines').
+		  (self
+			   newRow: (RSBox new
+				    extent: aesthetics widthForMethod @ (8 * methodShapeCreator heightScale);
+				    color: aesthetics colorForLineNoModification;
+				    border: aesthetics renameBorder;
+				    yourself)
+			   label: 'Renamed method, in the same class').
 		  (self newRow: (aesthetics shapeForMethodStereotypeLabeled: 'C') label: 'Class-side method').
 		  (self newRow: (aesthetics shapeForMethodStereotypeLabeled: 'T') label: 'Test method') }
 ]

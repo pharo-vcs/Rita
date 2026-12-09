@@ -156,11 +156,36 @@ RiceMoveDetectorTest >> testClassRenamed [
 	self detect.
 
 	self assert: (self nodeAt: #( 'PackageA' 'Bar' )) value isRename.
-	self assert: (self nodeAt: #( 'PackageA' 'Foo' )) value isMoveOrigin.
+	self deny: ((self nodeAt: #( 'PackageA' )) includesKey: 'Foo').
 	self assert: (self nodeAt: {
 		 'PackageA'.
 		 'Bar'.
 		 (self methodKey: #d) }) value isAddition
+]
+
+{ #category : 'tests' }
+RiceMoveDetectorTest >> testClassRenamedInAnotherPackageKeepsItsFormerPlace [
+
+	| rename |
+	#( 'a ^ 1' 'b ^ 2' 'c ^ 3' ) do: [ :source |
+		self
+			methodIn: oldTree
+			package: 'PackageA'
+			class: 'Foo'
+			source: source ].
+	#( 'a ^ 1' 'b ^ 2' 'c ^ 3' ) do: [ :source |
+		self
+			methodIn: newTree
+			package: 'PackageB'
+			class: 'Bar'
+			source: source ].
+
+	self detect.
+
+	rename := (self nodeAt: #( 'PackageB' 'Bar' )) value.
+	self assert: rename isRename.
+	self assert: rename origin identicalTo: (self nodeAt: #( 'PackageA' 'Foo' )) value.
+	self assert: rename origin isMoveOrigin
 ]
 
 { #category : 'tests' }
@@ -171,7 +196,7 @@ RiceMoveDetectorTest >> testClassesAboveTheMinimumSimilarityArePaired [
 	self detectWithMinimumSimilarity: 6 / 10.
 
 	self assert: (self nodeAt: #( 'PackageA' 'Bar' )) value isRename.
-	self assert: (self nodeAt: #( 'PackageA' 'Foo' )) value isMoveOrigin
+	self deny: ((self nodeAt: #( 'PackageA' )) includesKey: 'Foo')
 ]
 
 { #category : 'tests' }
@@ -244,7 +269,7 @@ RiceMoveDetectorTest >> testFileRenamed [
 	self detect.
 
 	self assert: (self nodeAt: #( 'doc' 'README.md' )) value isRename.
-	self assert: (self nodeAt: #( 'doc' 'readme.txt' )) value isMoveOrigin
+	self deny: ((self nodeAt: #( 'doc' )) includesKey: 'readme.txt')
 ]
 
 { #category : 'tests' }
@@ -282,6 +307,7 @@ RiceMoveDetectorTest >> testMethodMovedToAnotherClass [
 { #category : 'tests' }
 RiceMoveDetectorTest >> testMethodRenamed [
 
+	| rename |
 	self
 		methodIn: oldTree
 		package: 'PackageA'
@@ -295,10 +321,41 @@ RiceMoveDetectorTest >> testMethodRenamed [
 
 	self detect.
 
-	self assert: (self nodeAt: {
-		 'PackageA'.
-		 'Foo'.
-		 (self methodKey: #qux:) }) value isRename.
+	rename := (self nodeAt: {
+		           'PackageA'.
+		           'Foo'.
+		           (self methodKey: #qux:) }) value.
+	self assert: rename isRename.
+	self assert: rename origin isNil.
+	self assert: rename moveDescription equals: 'renamed from bar:'.
+	self deny: ((self nodeAt: #( 'PackageA' 'Foo' )) includesKey: (self methodKey: #bar:))
+]
+
+{ #category : 'tests' }
+RiceMoveDetectorTest >> testMethodRenamedInAnotherClassKeepsItsFormerPlace [
+
+	| rename |
+	self
+		methodIn: oldTree
+		package: 'PackageA'
+		class: 'Foo'
+		source: 'bar: anObject ^ self baz: anObject + 1'.
+	self classIn: oldTree package: 'PackageA' named: 'Other'.
+	self classIn: newTree package: 'PackageA' named: 'Foo'.
+	self
+		methodIn: newTree
+		package: 'PackageA'
+		class: 'Other'
+		source: 'qux: anObject ^ self baz: anObject + 1'.
+
+	self detect.
+
+	rename := (self nodeAt: {
+		           'PackageA'.
+		           'Other'.
+		           (self methodKey: #qux:) }) value.
+	self assert: rename isRename.
+	self assert: rename moveDescription equals: 'renamed from bar: in Foo'.
 	self assert: (self nodeAt: {
 		 'PackageA'.
 		 'Foo'.

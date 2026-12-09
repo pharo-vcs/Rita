@@ -329,9 +329,10 @@ RiAestheticsModel >> innerBorder [
 
 { #category : 'accessing' }
 RiAestheticsModel >> innerBorderFor: iceNode [
-	^ iceNode value isOnlyLowImpact
-		ifTrue: [ innerBorderLowImpact ]
-		ifFalse: [ innerBorder ]
+	"Answer the border of a method, a variable or a property: purple when it was renamed, dashed when its change has no effect on behaviour."
+
+	iceNode value isRename ifTrue: [ ^ self renameBorder ].
+	^ iceNode value isOnlyLowImpact ifTrue: [ innerBorderLowImpact ] ifFalse: [ innerBorder ]
 ]
 
 { #category : 'accessing' }
@@ -442,6 +443,16 @@ RiAestheticsModel >> popupNoModificationMorphFor: iceNode [
 { #category : 'colors' }
 RiAestheticsModel >> removeColor [
 	^ "self backgroundColorMixedWith:" self currentTheme diffRemovedLinesBackgroundColor
+]
+
+{ #category : 'accessing' }
+RiAestheticsModel >> renameBorder [
+	"Answer the border of a renamed method: thicker than the others, so that its colour shows."
+
+	^ innerBorder copy
+		  color: self colorForLineRename;
+		  width: 2;
+		  yourself
 ]
 
 { #category : 'colors' }

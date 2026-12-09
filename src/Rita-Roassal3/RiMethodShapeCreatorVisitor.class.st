@@ -66,10 +66,17 @@ RiMethodShapeCreatorVisitor >> newForPatchSequence: patchSequence background: aC
 
 { #category : 'accessing' }
 RiMethodShapeCreatorVisitor >> newForPlain: anIceChange [
+
+	^ self newForPlain: anIceChange color: (aesthetics fillColorFor: anIceChange)
+]
+
+{ #category : 'accessing' }
+RiMethodShapeCreatorVisitor >> newForPlain: anIceChange color: aColor [
+
 	^ RSBox new
-		extent: self widthForMethod @ (self heightForMethod: anIceChange);
-		color: (aesthetics fillColorFor: anIceChange);
-		yourself
+		  extent: self widthForMethod @ (self heightForMethod: anIceChange);
+		  color: aColor;
+		  yourself
 ]
 
 { #category : 'visiting' }
@@ -113,8 +120,9 @@ RiMethodShapeCreatorVisitor >> visitRemoval: anIceRemoval [
 
 { #category : 'visiting' }
 RiMethodShapeCreatorVisitor >> visitRename: aRename [
+	"A renamed method has the body it had under its old selector, so it is a bar of an unchanged method. Its purple border, from RiAestheticsModel>>#innerBorderFor:, tells that it was renamed."
 
-	^ self visitMove: aRename
+	^ self newForPlain: aRename color: aesthetics colorForLineNoModification
 ]
 
 { #category : 'accessing' }
