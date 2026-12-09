@@ -1,8 +1,5 @@
 # AGENTS.md
 
-## Read first
-
-- Read `~/.opencode/AGENTS.md` if it exists, and every file it points to. It carries the machine-wide conventions (Pharo/Tonel rules, naming, testing rules). This project file wins on conflict.
 
 ## What Rita is
 
@@ -13,13 +10,14 @@ A Pharo tool that visualizes git changes so a commit can be reviewed with pictur
 - `BaselineOfRita` — the only baseline. It declares no Iceberg dependency: Rita uses only the Iceberg that ships with Pharo.
 - `Rita-Model` — headless. `RiRepository` walks an `IceLibGitRepository` into `RiElement`/`RiCommit`/`RiUncommitedWorkingCopy` decorated with `Ri*Mark`s (branch/tag/image/workdir). `RiDiffQuery` filters that diff tree.
 - `RiAbstractElement` — common superclass of `RiElement` and `RiCompositeElement`. Its whole API is the two endpoints of a range: `#sourceRiElement` (older) and `#targetRiElement` (newer). It deliberately has **no** `#diff`; the existing seam is `RiDiffModel>>iceDiffFrom:`, which already owns "base + target → diff", so a second `target diffTo: source` on the model would duplicate the rule. **No selector on `RiAbstractElement` has a production sender yet** — it is the agreed seam for upcoming multi-selection, not yet wired. `RiParentDiffModel`/`RiPinDiffModel` are not redundant: they wrap a fixed base for the "compare to X" pages.
+- Commit search: `RiCommitSearch` (Rita-Model) holds the filters of the search dialog, all empty by default and composed with AND, matched case-insensitively as "contains". `RiRepository>>commitsMatching:` filters the commits already known by the model, so a model processed before a new commit does not find it (use the refresh button). Text filters (id, message, author) are checked first, then the changed files (`RiCommit>>changedFilePaths`, libgit deltas, no pathspec), then the package/class/method nodes of `diffToParent`. The root commit never matches a file, package, class or method filter. The dialog is `RiRepositorySearchPresenter`; `RiRepositoryCommitsPresenter>>searchCommits:` runs it in the background.
 - `Rita-Roassal3` — Roassal3 canvas: `RiTorchRenderer`, `RiAestheticsModel`, `RiHighlightingController`, icon/colour visitors.
 - `Rita-UI` — Spec2 presenters. App entry point: `RitaBrowserPresenter class>>open` (the `<worldMenu>` pragma in that same class registers the menu item).
   - `RiRepositoryListPresenter` → home page; `RiRepositoryPresenter` → per-repository page (commit list + commit details + notebook of diffs).
   - `RiFullDiffPresenter` is the real diff page: it pairs `RiTreeDiffPresenter` (tree) with `RiTorchDiffPresenter` (canvas) and owns the source diff widget.
-- `Rita-Model-Tests` — headless tests of `Rita-Model` that need no backend: `RiModelIndependenceTest` (the model references no `Ice*`/`MC*`/`LGit*` class) and `RiceOperationContentsTest`.
-- `Rita-Iceberg-Tests` — the git-integration tests (`RiDiffQueryTest`, `RiRepositoryModelTest`, `RiCompositeElementTest`) on top of `RiTestCase`, a plain `TestCase` that creates an empty Iceberg repository in a temporary folder with `IceRepositoryCreator`. They use no Iceberg test package (`Iceberg-Tests`, `Iceberg-Memory`). `RiDiffQueryFixture` builds its 7 commits by writing Tonel files and committing through the git index. Each test repository gets its own local git identity, so no global git configuration is needed.
-- `Rita-UI-Tests` — tests of `Rita-UI` that need no window (today only `RiDatePrinterTest`). **Presenters have no test coverage.**
+- `Rita-Model-Tests` — headless tests of `Rita-Model` that need no backend: `RiModelIndependenceTest` (the model references no `Ice*`/`MC*`/`LGit*` class), `RiceOperationContentsTest` and `RiCommitSearchTest`.
+- `Rita-Iceberg-Tests` — the git-integration tests (`RiDiffQueryTest`, `RiRepositoryModelTest`, `RiCompositeElementTest`, `RiIcebergCommitSearchTest`) on top of `RiTestCase`, a plain `TestCase` that creates an empty Iceberg repository in a temporary folder with `IceRepositoryCreator`. They use no Iceberg test package (`Iceberg-Tests`, `Iceberg-Memory`). `RiDiffQueryFixture` builds its 7 commits by writing Tonel files and committing through the git index. Each test repository gets its own local git identity, so no global git configuration is needed.
+- `Rita-UI-Tests` — tests of `Rita-UI` that need no window (`RiDatePrinterTest`, `RiRepositorySearchPresenterTest`, and `RiTreeDiffPresenterTest` for the expansion bookkeeping of the tree presenter, built on a stand-alone presenter with a hand-made `RiceNode` tree). **Nothing else in the presenters is covered, and no test opens a window.**
 
 ## `Rice*` is a fork of Iceberg's `Ice*` metamodel
 
