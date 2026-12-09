@@ -470,7 +470,8 @@ RiRepositoryCommitsPresenter >> pullRequests [
 
 { #category : 'accessing' }
 RiRepositoryCommitsPresenter >> refreshOnAvatarsUpdate [
-	self defer: [table adapter widget refresh]
+
+	self defer: [ table withAdapterDo: [ :anAdapter | anAdapter widget refresh ] ]
 ]
 
 { #category : 'refreshing' }
