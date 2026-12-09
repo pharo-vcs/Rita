@@ -33,6 +33,18 @@ RiIceOperationColorVisitor >> visitModification: anIceModification [
 ]
 
 { #category : 'visiting' }
+RiIceOperationColorVisitor >> visitMove: aMove [
+
+	^ aesthetics colorForLineMove
+]
+
+{ #category : 'visiting' }
+RiIceOperationColorVisitor >> visitMoveOrigin: aMoveOrigin [
+
+	^ aesthetics colorForLineNoModification
+]
+
+{ #category : 'visiting' }
 RiIceOperationColorVisitor >> visitNoModification: anIceNoModification [
 	^ aesthetics colorForLineNoModification
 ]
@@ -40,4 +52,10 @@ RiIceOperationColorVisitor >> visitNoModification: anIceNoModification [
 { #category : 'visiting' }
 RiIceOperationColorVisitor >> visitRemoval: anIceRemoval [
 	^ aesthetics colorForLineRemove
+]
+
+{ #category : 'visiting' }
+RiIceOperationColorVisitor >> visitRename: aRename [
+
+	^ aesthetics colorForLineRename
 ]

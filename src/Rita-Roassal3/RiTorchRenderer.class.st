@@ -60,26 +60,6 @@ RiTorchRenderer >> areAllParentsExpanded: iceNode [
 ]
 
 { #category : 'private' }
-RiTorchRenderer >> blockForMouseClickOnIceNode [
-	^ [ :clickEvent | (model at: #blockWhenNodeSelected) value: clickEvent shape model ]
-]
-
-{ #category : 'private' }
-RiTorchRenderer >> blockForMouseDoubleClickOnIceNode [
-	^ [ :clickEvent | (model at: #blockWhenNodeExpandToggle) value: clickEvent shape model ]
-]
-
-{ #category : 'private' }
-RiTorchRenderer >> blockForMouseEnterOnIceNode [
-	^ [ :clickEvent | (model at: #blockWhenNodesHighlighted) value: { clickEvent shape model } ]
-]
-
-{ #category : 'private' }
-RiTorchRenderer >> blockForMouseLeaveOnIceNode [
-	^ [ :clickEvent | (model at: #blockWhenNodesHighlighted) value: #() ]
-]
-
-{ #category : 'private' }
 RiTorchRenderer >> classBoxMaxWidth [
 
 	^ 200
@@ -109,17 +89,17 @@ RiTorchRenderer >> configuredWithInteractions: aShape model: iceNode [
 
 	aShape model: iceNode.
 
-	self flag: #todo. "FIX this hack"		
-	RiShouldAddInteractions value == false ifTrue: [ ^aShape ].
+	self flag: #todo. "FIX this hack"
+	RiShouldAddInteractions value == false ifTrue: [ ^ aShape ].
 
 	^ aShape
-		when: RSMouseClick send: #blockForMouseClickOnIceNode to: self;
-		when: RSMouseEnter send: #blockForMouseEnterOnIceNode to: self;
-		when: RSMouseLeave send: #blockForMouseLeaveOnIceNode to: self;
-		when: RSMouseDoubleClick send: #blockForMouseDoubleClickOnIceNode to: self;
-		addInteraction: (self popupFor: iceNode);
-		addInteraction: highlighingController;
-		yourself
+		  when: RSMouseClick send: #selectNodeOf: to: self;
+		  when: RSMouseEnter send: #highlightNodeOf: to: self;
+		  when: RSMouseLeave send: #unhighlightNodes: to: self;
+		  when: RSMouseDoubleClick send: #toggleExpandNodeOf: to: self;
+		  addInteraction: (self popupFor: iceNode);
+		  addInteraction: highlighingController;
+		  yourself
 ]
 
 { #category : 'hooks' }
@@ -159,6 +139,12 @@ RiTorchRenderer >> defaultTextColor [
 	^ aesthetics foregroundColor
 ]
 
+{ #category : 'event handling' }
+RiTorchRenderer >> highlightNodeOf: aMouseEvent [
+
+	(model at: #blockWhenNodesHighlighted) value: { aMouseEvent shape model }
+]
+
 { #category : 'initialization' }
 RiTorchRenderer >> initializeWithModel: aModel highlighingController: aHighlighingController [
 
@@ -194,10 +180,9 @@ RiTorchRenderer >> popupDiffMorphFor: iceNode [
 
 { #category : 'popup building' }
 RiTorchRenderer >> popupFor: iceNode [
-	^ (self isExpanded: iceNode)
-		ifTrue: [ self popupForExpandedNode ]
-		ifFalse: [ self popupForCollapsedNode ]
 
+	iceNode value isMoveOrigin ifTrue: [ ^ self popupForMoveOrigin ].
+	^ (self isExpanded: iceNode) ifTrue: [ self popupForExpandedNode ] ifFalse: [ self popupForCollapsedNode ]
 ]
 
 { #category : 'popup building' }
@@ -257,6 +242,18 @@ RiTorchRenderer >> popupForExpandedNode [
 		yourself
 ]
 
+{ #category : 'popup building' }
+RiTorchRenderer >> popupForMoveOrigin [
+
+	^ RSPopup text: [ :iceNode | iceNode value definition ritaAsText asString , ': ' , iceNode value moveDescription ]
+]
+
+{ #category : 'event handling' }
+RiTorchRenderer >> selectNodeOf: aMouseEvent [
+
+	(model at: #blockWhenNodeSelected) value: aMouseEvent shape model
+]
+
 { #category : 'hooks' }
 RiTorchRenderer >> shapeFor: iceNode [
 	^ self shapeForClass: iceNode
@@ -264,12 +261,11 @@ RiTorchRenderer >> shapeFor: iceNode [
 
 { #category : 'hooks' }
 RiTorchRenderer >> shapeForClass: iceNode [
+
+	iceNode value isMoveOrigin ifTrue: [ ^ self configuredAsDraggable: (self shapeForMoveOrigin: iceNode) ].
 	^ self configuredAsDraggable: ((self isExpanded: iceNode)
-		ifTrue: [
-			iceNode hasChanges
-				ifTrue: [ self shapeForClassInExpandedMode: iceNode ]
-				ifFalse: [ self shapeForClassInTinyMode: iceNode ] ]
-		ifFalse: [ self shapeForClassInCollapsedMode: iceNode ])
+		   ifTrue: [ iceNode hasChanges ifTrue: [ self shapeForClassInExpandedMode: iceNode ] ifFalse: [ self shapeForClassInTinyMode: iceNode ] ]
+		   ifFalse: [ self shapeForClassInCollapsedMode: iceNode ])
 ]
 
 { #category : 'shape building' }
@@ -455,6 +451,18 @@ RiTorchRenderer >> shapeForMethodInExpandedMode: iceNode [
 ]
 
 { #category : 'shape building' }
+RiTorchRenderer >> shapeForMoveOrigin: iceNode [
+	"Answer the small square left at the former place of an entity that moved or was renamed. The entity is drawn in full at its new place."
+
+	^ self
+		  configuredWithInteractions: (RSBox new
+			   extent: aesthetics widthForMethod asPoint;
+			   color: (aesthetics fillColorFor: iceNode);
+			   yourself)
+		  model: iceNode
+]
+
+{ #category : 'shape building' }
 RiTorchRenderer >> shapeForPackage: iceNode [
 
 	| outerBox aGroup h |
@@ -512,9 +520,9 @@ RiTorchRenderer >> shapeForTitledBox: iceNode shapes: shapesArray [
 
 { #category : 'shape building' }
 RiTorchRenderer >> shapeForVariable: iceNode [
-	^ self
-		configuredWithInteractions: (aesthetics shapeForClassVariable: iceNode)
-		model: iceNode
+
+	iceNode value isMoveOrigin ifTrue: [ ^ self shapeForMoveOrigin: iceNode ].
+	^ self configuredWithInteractions: (aesthetics shapeForClassVariable: iceNode) model: iceNode
 ]
 
 { #category : 'hooks' }
@@ -547,6 +555,18 @@ RiTorchRenderer >> titleForString: title icon: icon [
 		shapes: shapes;
 		padding: 0@4;
 		yourself
+]
+
+{ #category : 'event handling' }
+RiTorchRenderer >> toggleExpandNodeOf: aMouseEvent [
+
+	(model at: #blockWhenNodeExpandToggle) value: aMouseEvent shape model
+]
+
+{ #category : 'event handling' }
+RiTorchRenderer >> unhighlightNodes: aMouseEvent [
+
+	(model at: #blockWhenNodesHighlighted) value: #(  )
 ]
 
 { #category : 'hooks' }

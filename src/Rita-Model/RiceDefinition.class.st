@@ -116,6 +116,12 @@ RiceDefinition >> isTraitDefinition [
 	^ false
 ]
 
+{ #category : 'testing' }
+RiceDefinition >> isVariableDefinition [
+
+	^ false
+]
+
 { #category : 'accessing' }
 RiceDefinition >> key [
 	

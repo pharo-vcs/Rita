@@ -40,16 +40,28 @@ RiMethodShapeCreatorVisitor >> initialize: aRiAestheticsModel [
 { #category : 'accessing' }
 RiMethodShapeCreatorVisitor >> newForPatchSequence: patchSequence [
 
+	^ self newForPatchSequence: patchSequence background: Color transparent
+]
+
+{ #category : 'accessing' }
+RiMethodShapeCreatorVisitor >> newForPatchSequence: patchSequence background: aColor [
+	"Answer a bar with a row per line of patchSequence: the colour of the added and removed lines, aColor for the others."
+
 	| scale canvas |
 	scale := self widthForMethod @ self heightScale.
- 	canvas := FormCanvas extent: (1 @ patchSequence size) * scale.
+	canvas := FormCanvas extent: 1 @ patchSequence size * scale.
+	canvas fillColor: aColor.
 	patchSequence withIndexDo: [ :each :index |
 		colorMap at: each key ifPresent: [ :color |
 			| rect |
-			rect := 0@(index-1) corner: 1@index.
+			rect := 0 @ (index - 1) corner: 1 @ index.
 			canvas fillRectangle: (rect scaleBy: scale) color: color ] ].
 
-	^ RSBitmap new form: (canvas finish; form); yourself
+	^ RSBitmap new
+		  form: (canvas
+			   finish;
+			   form);
+		  yourself
 ]
 
 { #category : 'accessing' }
@@ -72,6 +84,24 @@ RiMethodShapeCreatorVisitor >> visitModification: aModification [
 ]
 
 { #category : 'visiting' }
+RiMethodShapeCreatorVisitor >> visitMove: aMove [
+	"A method that only moved is a bar of the move colour. One that changed too shows its added and removed lines over that colour."
+
+	aMove hasContentChanges ifFalse: [ ^ self newForPlain: aMove ].
+	^ self newForPatchSequence: (RiTextDiffBuilder from: aMove oldDefinition sourceCode to: aMove definition sourceCode) buildPatchSequence background: (aesthetics fillColorFor: aMove)
+]
+
+{ #category : 'visiting' }
+RiMethodShapeCreatorVisitor >> visitMoveOrigin: aMoveOrigin [
+	"The former place of a method is a small square: its lines are drawn at its new place."
+
+	^ RSBox new
+		  extent: self widthForMethod asPoint;
+		  color: (aesthetics fillColorFor: aMoveOrigin);
+		  yourself
+]
+
+{ #category : 'visiting' }
 RiMethodShapeCreatorVisitor >> visitNoModification: anIceNoModification [ 
 	^ self newForPlain: anIceNoModification
 ]
@@ -79,6 +109,12 @@ RiMethodShapeCreatorVisitor >> visitNoModification: anIceNoModification [
 { #category : 'visiting' }
 RiMethodShapeCreatorVisitor >> visitRemoval: anIceRemoval [ 
 	^ self newForPlain: anIceRemoval
+]
+
+{ #category : 'visiting' }
+RiMethodShapeCreatorVisitor >> visitRename: aRename [
+
+	^ self visitMove: aRename
 ]
 
 { #category : 'accessing' }

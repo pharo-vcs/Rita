@@ -122,6 +122,20 @@ RiceOperation >> isModification [
 ]
 
 { #category : 'testing' }
+RiceOperation >> isMove [
+	"Answer whether I stand at the new place of an entity that moved or was renamed."
+
+	^ false
+]
+
+{ #category : 'testing' }
+RiceOperation >> isMoveOrigin [
+	"Answer whether I stand at the former place of an entity that moved or was renamed."
+
+	^ false
+]
+
+{ #category : 'testing' }
 RiceOperation >> isNoModification [
 	
 	^ false
@@ -139,6 +153,12 @@ RiceOperation >> isRemoval [
 ]
 
 { #category : 'testing' }
+RiceOperation >> isRename [
+
+	^ false
+]
+
+{ #category : 'testing' }
 RiceOperation >> isResolved [
 	
 	^ false
@@ -148,6 +168,13 @@ RiceOperation >> isResolved [
 RiceOperation >> key [
 	
 	^ definition key
+]
+
+{ #category : 'printing' }
+RiceOperation >> moveDescription [
+	"Answer where the entity of a move or a rename comes from or went to, or an empty string for the other operations."
+
+	^ ''
 ]
 
 { #category : 'accessing' }

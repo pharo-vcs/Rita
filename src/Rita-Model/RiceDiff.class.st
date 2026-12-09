@@ -54,28 +54,29 @@ RiceDiff >> build [
 	self buildForChanges: (source changesTo: target)
 ]
 
-{ #category : 'building' }
+{ #category : 'patching' }
 RiceDiff >> buildForChanges: aCollection [
 
 	| leftTree rightTree |
 	leftTree := RiceNode value: RiceRootDefinition new.
 	rightTree := RiceNode value: RiceRootDefinition new.
 
-	aCollection do: [ :change | 
+	aCollection do: [ :change | "displayingProgress: [ :change | change displayingProgressString ]"
 		change accept: (RiceChangeImporter new
-			version: source;
-			diff: self;
-			parentNode: leftTree;
-			yourself).
-			
+			 version: source;
+			 diff: self;
+			 parentNode: leftTree;
+			 yourself).
+
 		change accept: (RiceChangeImporter new
-			version: target;
-			diff: self;
-			parentNode: rightTree;
-			yourself) ] "displayingProgress: [ :change | change displayingProgressString ]".
+			 version: target;
+			 diff: self;
+			 parentNode: rightTree;
+			 yourself) ].
 
 	mergedTree := self mergedTreeOf: leftTree with: rightTree.
-	tree := mergedTree select: [ :operation | operation hasChanges ].
+	(RiceMoveDetector diff: self) detectIn: mergedTree.
+	tree := mergedTree select: [ :operation | operation hasChanges ]
 ]
 
 { #category : 'building' }

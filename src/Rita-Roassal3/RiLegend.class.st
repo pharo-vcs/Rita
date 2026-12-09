@@ -85,7 +85,11 @@ RiLegend >> changeRows [
 		  (self newRow: (self newFilledSample: aesthetics colorForLineInsert) label: 'Added').
 		  (self newRow: (self newFilledSample: aesthetics colorForLineRemove) label: 'Removed').
 		  (self newRow: (self newFilledSample: aesthetics colorForLineModification) label: 'Modified').
-		  (self newRow: (self newFilledSample: aesthetics colorForLineNoModification) label: 'Unchanged').
+		  (self newRow: (self newFilledSample: aesthetics colorForLineMove) label: 'Moved').
+		  (self newRow: (self newFilledSample: aesthetics colorForLineRename) label: 'Renamed').
+		  (self newRow: (self newFilledSample: aesthetics colorForLineNoModification) label: 'Unchanged,').
+		  (self newNote: 'or the former place of what moved;').
+		  (self newNote: 'hover it to see where it went').
 		  (self
 			   newRow: ((self newFilledSample: aesthetics backgroundColor)
 				    border: aesthetics innerBorderLowImpact;

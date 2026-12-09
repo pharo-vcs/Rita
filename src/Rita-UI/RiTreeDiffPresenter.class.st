@@ -195,7 +195,7 @@ RiTreeDiffPresenter >> initializePresenters [
 			 (SpImageTableColumn evaluated: [ :each | each value icon ]).
 			 (SpStringTableColumn evaluated: [ :each | ' ' , each value definition ritaAsTextForTree0 ]).
 			 (SpStringTableColumn evaluated: [ :each |
-				  (' ·  ' , each value definition ritaAsTextForTree1) asText
+				  (' ·  ' , each value definition ritaAsTextForTree1 , (each value moveDescription ifNotEmpty: [ :description | ' · ' , description ])) asText
 					  addAttribute: (TextFontReference toFont: StandardFonts balloonFont);
 					  makeAllColor: self aesthetics secondaryTextColor;
 					  yourself ]) });

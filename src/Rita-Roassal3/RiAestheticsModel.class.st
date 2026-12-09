@@ -61,6 +61,12 @@ RiAestheticsModel >> colorForLineModification [
 ]
 
 { #category : 'colors' }
+RiAestheticsModel >> colorForLineMove [
+
+	^ self moveColor mixed: 0.7 with: self foregroundColor
+]
+
+{ #category : 'colors' }
 RiAestheticsModel >> colorForLineNoModification [
 	^ Color gray
 ]
@@ -68,6 +74,12 @@ RiAestheticsModel >> colorForLineNoModification [
 { #category : 'colors' }
 RiAestheticsModel >> colorForLineRemove [
 	^ self removeColor mixed: 0.7 with: self foregroundColor
+]
+
+{ #category : 'colors' }
+RiAestheticsModel >> colorForLineRename [
+
+	^ self renameColor mixed: 0.7 with: self foregroundColor
 ]
 
 { #category : 'diff morph creation' }
@@ -88,6 +100,18 @@ RiAestheticsModel >> columnMorphWithAll: someMorphs [
 { #category : 'accessing' }
 RiAestheticsModel >> currentTheme [
 	^ Smalltalk ui theme
+]
+
+{ #category : 'colors' }
+RiAestheticsModel >> diffColorWithHue: anInteger [
+
+	| reference |
+	reference := self currentTheme diffRemovedLinesBackgroundColor.
+	^ Color
+		  h: anInteger
+		  s: reference saturation
+		  v: reference brightness
+		  alpha: reference alpha
 ]
 
 { #category : 'diff morph creation' }
@@ -322,14 +346,15 @@ RiAestheticsModel >> insertColor [
 
 { #category : 'colors' }
 RiAestheticsModel >> modificationColor [
-	| reference |
-	reference := self currentTheme diffRemovedLinesBackgroundColor.
-	^ "self backgroundColorMixedWith: "
-		(Color
-			h: 240
-			s: reference saturation
-			v: reference brightness
-			alpha: reference alpha)
+
+	^ self diffColorWithHue: 240
+]
+
+{ #category : 'colors' }
+RiAestheticsModel >> moveColor [
+	"Answer an amber with the saturation and brightness of the theme's diff colours."
+
+	^ self diffColorWithHue: 35
 ]
 
 { #category : 'colors' }
@@ -410,6 +435,13 @@ RiAestheticsModel >> popupNoModificationMorphFor: iceNode [
 { #category : 'colors' }
 RiAestheticsModel >> removeColor [
 	^ "self backgroundColorMixedWith:" self currentTheme diffRemovedLinesBackgroundColor
+]
+
+{ #category : 'colors' }
+RiAestheticsModel >> renameColor [
+	"Answer a purple with the saturation and brightness of the theme's diff colours."
+
+	^ self diffColorWithHue: 290
 ]
 
 { #category : 'accessing' }

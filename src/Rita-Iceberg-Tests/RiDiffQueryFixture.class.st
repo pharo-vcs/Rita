@@ -36,11 +36,7 @@ RiDiffQueryFixture class >> on: anIceRepository [
 RiDiffQueryFixture >> build [
 	"Commit the skeleton of a Tonel repository with two packages, then the 7 scripted commits"
 
-	self writeFileAt: '.project' with: '{' , String lf , '	''srcDirectory'' : ''''' , String lf , '}'.
-	self writeFileAt: '.properties' with: '{' , String lf , '	#format : #tonel' , String lf , '}'.
-	{
-		self packageName1.
-		self packageName2 } do: [ :packageName | self writeFileAt: packageName , '/package.st' with: 'Package { #name : ''' , packageName , ''' }' , String lf ].
+	self writeSkeleton.
 	self commitWithMessage: 'Initial commit'.
 
 	"Additions"
@@ -276,4 +272,15 @@ RiDiffQueryFixture >> writeFileAt: pathString with: aString [
 	file ensureDelete.
 	file ensureCreateFile writeStreamDo: [ :stream | stream << aString ].
 	repository index addPath: (file relativeTo: repository location)
+]
+
+{ #category : 'running' }
+RiDiffQueryFixture >> writeSkeleton [
+	"Write, without committing them, the files of a Tonel repository with two empty packages."
+
+	self writeFileAt: '.project' with: '{' , String lf , '	''srcDirectory'' : ''''' , String lf , '}'.
+	self writeFileAt: '.properties' with: '{' , String lf , '	#format : #tonel' , String lf , '}'.
+	{
+		self packageName1.
+		self packageName2 } do: [ :packageName | self writeFileAt: packageName , '/package.st' with: 'Package { #name : ''' , packageName , ''' }' , String lf ]
 ]

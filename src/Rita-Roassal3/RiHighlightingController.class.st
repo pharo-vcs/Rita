@@ -1,3 +1,18 @@
+"
+I draw on the canvas of a diff the feedback of the tree: the outline of the selected node, the outlines of the hovered nodes, the temporary outline of the nodes just folded or unfolded, and a shadow over the unchecked nodes. When a hovered node moved or was renamed, I also draw an arrow from its former place to its new place.
+
+I am an interaction added to every shape of a node, which lets me index the shapes by their node.
+
+Instance variables:
+- canvas: the canvas I draw on.
+- shapeByModel: the shape of each drawn node.
+- aesthetics: the colours and sizes to use.
+- primaryOutline: the outline of the selected node, or nil.
+- secondaryOutlines: the outlines of the hovered nodes.
+- shadowByIceNode: the shadow over each unchecked node.
+- moveArrowShapes: the arrows between the places of the hovered moves.
+- nodeByOperation: the nodes of the drawn tree, with their folded descendants, by their operation; built when first needed.
+"
 Class {
 	#name : 'RiHighlightingController',
 	#superclass : 'RSInteraction',
@@ -7,7 +22,9 @@ Class {
 		'aesthetics',
 		'primaryOutline',
 		'secondaryOutlines',
-		'shadowByIceNode'
+		'shadowByIceNode',
+		'moveArrowShapes',
+		'nodeByOperation'
 	],
 	#category : 'Rita-Roassal3',
 	#package : 'Rita-Roassal3'
@@ -18,6 +35,44 @@ RiHighlightingController class >> canvas: aRSCanvas aesthetics: aRiAestheticsMod
 	^ self basicNew
 		initializeWithCanvas: aRSCanvas aesthetics: aRiAestheticsModel;
 		yourself
+]
+
+{ #category : 'private' }
+RiHighlightingController >> addArrowFrom: aShape to: anotherShape color: aColor [
+	"Draw the arrow on top of the canvas, since the shapes may be inside different composites. The arrow is a plain line between fixed points: a line attached to shapes subscribes to them, so the mouse would hover them instead of the shape under the arrow, which would then lose and regain the hover at each move."
+
+	| attachedLine arrow |
+	attachedLine := RSLine new
+		                from: (self newBoxCovering: aShape);
+		                to: (self newBoxCovering: anotherShape);
+		                attachPoint: RSBorderAttachPoint new;
+		                yourself.
+	attachedLine update.
+	arrow := RSLine new
+		         startPoint: attachedLine startPoint;
+		         endPoint: attachedLine endPoint;
+		         color: aColor;
+		         width: aesthetics outlineSize / 2;
+		         markerEnd: (RSShapeFactory arrow
+			          size: aesthetics widthForMethod;
+			          color: aColor;
+			          yourself);
+		         yourself.
+	canvas add: arrow.
+	moveArrowShapes add: arrow
+]
+
+{ #category : 'private' }
+RiHighlightingController >> addMoveArrowFor: iceNode [
+	"When iceNode is either place of an entity that moved or was renamed, draw an arrow from its former place to its new place, in the colour of the move."
+
+	| move originShape moveShape |
+	(iceNode value isMove or: [ iceNode value isMoveOrigin ]) ifFalse: [ ^ self ].
+	move := iceNode value isMove ifTrue: [ iceNode value ] ifFalse: [ iceNode value destination ].
+	originShape := self shapeShowing: move origin.
+	moveShape := self shapeShowing: move.
+	(originShape isNil or: [ moveShape isNil or: [ originShape == moveShape ] ]) ifTrue: [ ^ self ].
+	self addArrowFrom: originShape to: moveShape color: (aesthetics fillColorFor: (self nodeByOperation at: move))
 ]
 
 { #category : 'private' }
@@ -167,12 +222,36 @@ RiHighlightingController >> ensureRemoveShadowLayerFromAll: iceNodes [
 
 { #category : 'initialization' }
 RiHighlightingController >> initializeWithCanvas: aRSCanvas aesthetics: aRiAestheticsModel [
+
 	self initialize.
 	canvas := aRSCanvas.
 	aesthetics := aRiAestheticsModel.
 	shapeByModel := IdentityDictionary new.
+	moveArrowShapes := OrderedCollection new.
 	self resetShadowByIceNode.
 	self resetSecondaryOutlines
+]
+
+{ #category : 'private' }
+RiHighlightingController >> newBoxCovering: aShape [
+
+	| rectangle |
+	rectangle := aShape globalEncompassingRectangle.
+	^ RSBox new
+		  noPaint;
+		  extent: rectangle extent;
+		  position: rectangle center;
+		  yourself
+]
+
+{ #category : 'private' }
+RiHighlightingController >> nodeByOperation [
+	"Answer the nodes of the drawn tree and their descendants by their operation. The canvas is rebuilt, with a new controller, when the tree changes, so this does not need to be updated."
+
+	^ nodeByOperation ifNil: [
+		  nodeByOperation := IdentityDictionary new.
+		  shapeByModel keysDo: [ :node | node withAllChildrenDo: [ :each | nodeByOperation at: each value ifAbsentPut: [ each ] ] ].
+		  nodeByOperation ]
 ]
 
 { #category : 'hooks' }
@@ -189,7 +268,10 @@ RiHighlightingController >> removePrimaryOutline [
 
 { #category : 'private' }
 RiHighlightingController >> removeSecondaryOutlines [
+
 	secondaryOutlines do: #remove.
+	moveArrowShapes do: #remove.
+	moveArrowShapes := OrderedCollection new.
 	self resetSecondaryOutlines
 ]
 
@@ -213,13 +295,13 @@ RiHighlightingController >> setPrimaryOutlineTo: anIceNode [
 ]
 
 { #category : 'public' }
-RiHighlightingController >> setSecondaryOutlineToAll: aCollection [ 
-	self removeSecondaryOutlines.
-	aCollection do: [ :each |
-		shapeByModel at: each ifPresent: [ :shape |
-			self addSecondaryOutlineTo: shape ] ].
-	canvas signalUpdate.
+RiHighlightingController >> setSecondaryOutlineToAll: aCollection [
+	"Outline the shapes of the nodes of aCollection, the hovered ones, and draw an arrow from the former place to the new place of those that moved or were renamed."
 
+	self removeSecondaryOutlines.
+	aCollection do: [ :each | shapeByModel at: each ifPresent: [ :shape | self addSecondaryOutlineTo: shape ] ].
+	aCollection do: [ :each | self addMoveArrowFor: each ].
+	canvas signalUpdate
 ]
 
 { #category : 'public' }
@@ -254,4 +336,14 @@ RiHighlightingController >> setTempraryOutlineToAll: aCollection [
 		when: RSAnimationEndEvent
 			do: [ UIManager default defer: [ outlines do: #remove ] ]
 			for: self.
+]
+
+{ #category : 'private' }
+RiHighlightingController >> shapeShowing: anOperation [
+	"Answer the shape of the node of anOperation, or, when this node is not drawn because a parent is folded, the shape of its closest drawn parent."
+
+	| node |
+	node := self nodeByOperation at: anOperation ifAbsent: [ ^ nil ].
+	node withAllParentNodes reverseDo: [ :each | shapeByModel at: each ifPresent: [ :shape | ^ shape ] ].
+	^ nil
 ]

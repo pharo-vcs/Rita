@@ -42,6 +42,12 @@ RiceVariableDefinition >> icon [
 	^ self iconNamed: #menuPin
 ]
 
+{ #category : 'testing' }
+RiceVariableDefinition >> isVariableDefinition [
+
+	^ true
+]
+
 { #category : 'accessing' }
 RiceVariableDefinition >> key [
 
