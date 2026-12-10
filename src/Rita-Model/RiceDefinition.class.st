@@ -104,6 +104,12 @@ RiceDefinition >> isPackageDefinition [
 	^ false
 ]
 
+{ #category : 'patching' }
+RiceDefinition >> isPropertyDefinition [
+
+	^ false
+]
+
 { #category : 'testing' }
 RiceDefinition >> isRootDefinition [
 	

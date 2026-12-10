@@ -1,7 +1,7 @@
 "
 I am the diff of a range of commits the user selected together: the cumulative diff from the first ancestor outside the range up to its newest member.
 
-I am built from a fixed RiCompositeElement, so unlike RiParentDiffModel and RiPinDiffModel I do not need to be told what to diff to: my own endpoints are the base and the tip. This is why #iceDiffFrom: ignores its argument.
+I am built from a fixed RiCompositeElement, so unlike RiParentDiffModel and RiPinDiffModel I do not need to be told what to diff to: my own endpoints are the base and the tip. This is why #iceDiffFrom:showing: ignores its argument.
 "
 Class {
 	#name : 'RiCompositeDiffModel',
@@ -23,10 +23,10 @@ RiCompositeDiffModel class >> riCompositeElement: aRiCompositeElement [
 ]
 
 { #category : 'accessing' }
-RiCompositeDiffModel >> iceDiffFrom: anIgnoredRiElement [
+RiCompositeDiffModel >> iceDiffFrom: anIgnoredRiElement showing: aRiUnchangedEntitiesScope [
 	"I already know both ends of my range, so the element I am asked to diff to is irrelevant."
 
-	^ riCompositeElement targetRiElement diffTo: riCompositeElement sourceRiElement
+	^ riCompositeElement targetRiElement diffTo: riCompositeElement sourceRiElement showing: aRiUnchangedEntitiesScope
 ]
 
 { #category : 'accessing' }

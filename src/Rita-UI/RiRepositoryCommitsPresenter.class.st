@@ -593,6 +593,13 @@ RiRepositoryCommitsPresenter >> selectScope: aScope [
 	table selectFirst
 ]
 
+{ #category : 'accessing' }
+RiRepositoryCommitsPresenter >> selectedElements [
+	"Answer the selected elements in the order of the rows, the one `RiCompositeElement` expects."
+
+	^ table items select: [ :element | table selectedItems includes: element ]
+]
+
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> showSearchResults: aCollectionOfCommits [
 

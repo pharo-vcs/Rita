@@ -7,7 +7,8 @@ Class {
 }
 
 { #category : 'accessing' }
-RiDiffModel >> iceDiffFrom: targetRiElement [
+RiDiffModel >> iceDiffFrom: targetRiElement showing: aRiUnchangedEntitiesScope [
+	"Answer the RiceDiff of my page, from targetRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses."
 
 	^ self subclassResponsibility
 ]

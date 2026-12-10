@@ -29,11 +29,12 @@ RiRepositoryPresenter >> connectPresenters [
 
 	super connectPresenters.
 	repositoryCommitsPresenter whenSelectionChangedDo: [ :selectedRiElements | self selectElements: selectedRiElements ].
+	RiSettings announcer weak when: RiSettingsChanged send: #refreshOnSettingsChanged to: self.
 
 	"Bindings are not added before building."
 	self whenBuiltDo: [
-			self bindKeyCombination: $n meta toAction: [ (model at: #blockForIterateNext) value ].
-			self bindKeyCombination: $b meta toAction: [ (model at: #blockForIterateBack) value ] ]
+		self bindKeyCombination: $n meta toAction: [ (model at: #blockForIterateNext) value ].
+		self bindKeyCombination: $b meta toAction: [ (model at: #blockForIterateBack) value ] ]
 ]
 
 { #category : 'private' }
@@ -59,19 +60,22 @@ RiRepositoryPresenter >> defaultLayout [
 { #category : 'private' }
 RiRepositoryPresenter >> diffPresenterFor: aRiDiffModel to: targetRiElement [
 
-	| iceDiff expandedNodes |
-	iceDiff := aRiDiffModel iceDiffFrom: targetRiElement.
+	| scope iceDiff expandedNodes |
+	scope := RiSettings newUnchangedEntitiesScope.
+	iceDiff := aRiDiffModel iceDiffFrom: targetRiElement showing: scope.
 
 	"Using an identity set because we will look a lot in this collection and elements are slow to compare since they also compare their children. Identity comparison is much much faster.
 	If you need to change this one day, do a profiling on big repositories with a commit updating a lot of elements at once (like the merge of a big pull request)."
-	expandedNodes := IdentitySet withAll: (Array streamContents: [ :stream | iceDiff tree withAllChildrenDo: [ :each | stream nextPut: each ] ]).
+	expandedNodes := IdentitySet withAll: (Array streamContents: [ :stream |
+		                  iceDiff tree withAllChildrenDo: [ :each |
+			                  (scope foldsUnchangedPackages and: [ each value definition isPackageDefinition and: [ each hasChanges not ] ]) ifFalse: [ stream nextPut: each ] ] ]).
 
 	^ (self instantiate: RiFullDiffPresenter)
 		  model: (model copy
-				   add: #iceDiff -> iceDiff;
-				   add: #shadowedIceNodes -> IdentitySet new;
-				   add: #expandedIceNodes -> expandedNodes;
-				   yourself);
+			   add: #iceDiff -> iceDiff;
+			   add: #shadowedIceNodes -> IdentitySet new;
+			   add: #expandedIceNodes -> expandedNodes;
+			   yourself);
 		  yourself
 ]
 
@@ -109,6 +113,13 @@ RiRepositoryPresenter >> refreshOnModelUpdate [
 
 	repositoryCommitsPresenter model: model.
 
+]
+
+{ #category : 'updating' }
+RiRepositoryPresenter >> refreshOnSettingsChanged [
+	"Build the diffs of the selection again, with the new settings."
+
+	self selectElements: repositoryCommitsPresenter selectedElements
 ]
 
 { #category : 'accessing' }

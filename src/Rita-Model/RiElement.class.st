@@ -120,6 +120,13 @@ RiElement >> diffTo: aRiElement [
 	^ self repository newDiffFrom: self to: aRiElement
 ]
 
+{ #category : 'diffing' }
+RiElement >> diffTo: aRiElement showing: aRiUnchangedEntitiesScope [
+	"Answer the RiceDiff from me to aRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses, such as the other classes of the changed packages."
+
+	^ self repository newDiffFrom: self to: aRiElement showing: aRiUnchangedEntitiesScope
+]
+
 { #category : 'accessing' }
 RiElement >> id [
 	^ self subclassResponsibility

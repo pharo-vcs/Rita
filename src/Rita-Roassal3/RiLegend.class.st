@@ -74,7 +74,8 @@ RiLegend >> boxRows [
 				    size: aesthetics widthForMethod;
 				    border: aesthetics tinyBoxBorder;
 				    yourself)
-			   label: 'Unfolded class without change').
+			   label: 'Untouched class, method or variable,').
+		  (self newNote: 'shown as chosen in the settings').
 		  (self newRow: self newSubclassSample label: 'Subclass, under its superclass').
 		  (self newNote: 'in the same package').
 		  (self newNote: 'Double-click a box to fold or unfold it') }

@@ -60,6 +60,12 @@ RicePropertyDefinition >> isLowImpactAppliedTo: anIcePropertyDefinition [
 	^ #(category comment commentStamp timeStamp) includes: self propertyName
 ]
 
+{ #category : 'patching' }
+RicePropertyDefinition >> isPropertyDefinition [
+
+	^ true
+]
+
 { #category : 'accessing' }
 RicePropertyDefinition >> key [
 	^ '>Property: ', name

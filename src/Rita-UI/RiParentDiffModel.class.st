@@ -17,9 +17,9 @@ RiParentDiffModel class >> parentRiElement: aRiCommit [
 ]
 
 { #category : 'accessing' }
-RiParentDiffModel >> iceDiffFrom: targetRiElement [
+RiParentDiffModel >> iceDiffFrom: targetRiElement showing: aRiUnchangedEntitiesScope [
 
-	^ targetRiElement diffTo: parentRiElement
+	^ targetRiElement diffTo: parentRiElement showing: aRiUnchangedEntitiesScope
 ]
 
 { #category : 'accessing' }

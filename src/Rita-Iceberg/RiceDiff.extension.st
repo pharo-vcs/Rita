@@ -9,3 +9,11 @@ RiceDiff >> buildForAllFiles [
 	
 	self buildForChanges: changes
 ]
+
+{ #category : '*Rita-Iceberg' }
+RiceDiff >> buildShowingUnchanged: aRiUnchangedEntitiesScope [
+	"Build me like #build, with the entities without changes aRiUnchangedEntitiesScope chooses in my tree."
+
+	self buildForChanges: ((RiUntouchedPackagesReader diff: self) changesShowing: aRiUnchangedEntitiesScope from: (source changesTo: target) asArray).
+	self diffTree: (aRiUnchangedEntitiesScope selectFrom: mergedTree)
+]

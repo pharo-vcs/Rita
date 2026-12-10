@@ -113,6 +113,13 @@ RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 ]
 
 { #category : 'accessing' }
+RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
+	"Answer a RiceDiff between two of my elements, with the entities without changes aRiUnchangedEntitiesScope chooses."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
 RiRepository >> openInNativeBrowser [
 
 	^ self subclassResponsibility

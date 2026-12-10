@@ -67,6 +67,16 @@ RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 	^ RiceDiff from: (self iceObjectFor: aSourceRiElement) to: (self iceObjectFor: aTargetRiElement)
 ]
 
+{ #category : 'accessing' }
+RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
+
+	^ RiceDiff new
+		  sourceVersion: (self iceObjectFor: aSourceRiElement);
+		  targetVersion: (self iceObjectFor: aTargetRiElement);
+		  buildShowingUnchanged: aRiUnchangedEntitiesScope;
+		  yourself
+]
+
 { #category : 'private' }
 RiIcebergRepository >> newIceCommitWalk [
 	"Answer a IceLibgitCommitWalk. Requires that #processTips was executed before."

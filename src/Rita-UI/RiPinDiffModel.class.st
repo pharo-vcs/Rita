@@ -18,9 +18,9 @@ RiPinDiffModel class >> sourceRiElement: aRiElement [
 ]
 
 { #category : 'accessing' }
-RiPinDiffModel >> iceDiffFrom: targetRiElement [
+RiPinDiffModel >> iceDiffFrom: targetRiElement showing: aRiUnchangedEntitiesScope [
 
-	^ targetRiElement diffTo: sourceRiElement
+	^ targetRiElement diffTo: sourceRiElement showing: aRiUnchangedEntitiesScope
 ]
 
 { #category : 'accessing' }

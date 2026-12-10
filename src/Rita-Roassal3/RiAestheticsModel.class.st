@@ -130,6 +130,13 @@ RiAestheticsModel >> fillColorFor: iceNode [
 	^ iceNode value accept: iceOperationColorVisitor
 ]
 
+{ #category : 'colors' }
+RiAestheticsModel >> fillColorOrTransparentFor: iceNode [
+	"Answer the colour of the change of iceNode, or no colour when it has no change, as an untouched element."
+
+	^ iceNode value hasChanges ifTrue: [ self fillColorFor: iceNode ] ifFalse: [ Color transparent ]
+]
+
 { #category : 'diff morph creation' }
 RiAestheticsModel >> fillUnifiedDiff: textArea from: from to: to [
 
@@ -181,6 +188,13 @@ RiAestheticsModel >> foregroundColorMixedWith: aColor [
 	^ aColor
 		mixed: 0.8
 		with: self foregroundColor
+]
+
+{ #category : 'accessing' }
+RiAestheticsModel >> gapBetweenClassesOfPackage [
+	"Answer the gap, in pixels, between the hierarchies and the classes without hierarchy inside an unfolded package."
+
+	^ self gapFromClassToSubclass
 ]
 
 { #category : 'accessing' }
@@ -329,8 +343,9 @@ RiAestheticsModel >> innerBorder [
 
 { #category : 'accessing' }
 RiAestheticsModel >> innerBorderFor: iceNode [
-	"Answer the border of a method, a variable or a property: purple when it was renamed, dashed when its change has no effect on behaviour."
+	"Answer the border of a method, a variable or a property: dashed and thin when it has no change, purple when it was renamed, dashed when its change has no effect on behaviour."
 
+	iceNode value hasChanges ifFalse: [ ^ self tinyBoxBorder ].
 	iceNode value isRename ifTrue: [ ^ self renameBorder ].
 	^ iceNode value isOnlyLowImpact ifTrue: [ innerBorderLowImpact ] ifFalse: [ innerBorder ]
 ]
@@ -494,10 +509,9 @@ RiAestheticsModel >> secondaryTextColor [
 
 { #category : 'icons' }
 RiAestheticsModel >> shapeForClassProperty: iceNode [
-	^ self
-		shapeForClassPropertyDefinition: iceNode value definition
-		color: (self fillColorFor: iceNode)
-		border: (self innerBorderFor: iceNode)
+	"Answer the badge of a property of a class, such as its superclass, empty when it has no change."
+
+	^ self shapeForClassPropertyDefinition: iceNode value definition color: (self fillColorOrTransparentFor: iceNode) border: (self innerBorderFor: iceNode)
 ]
 
 { #category : 'icons' }
@@ -521,10 +535,9 @@ RiAestheticsModel >> shapeForClassPropertyLabeled: aString color: aColor border:
 
 { #category : 'icons' }
 RiAestheticsModel >> shapeForClassVariable: iceNode [
-	^ self
-		shapeForClassVariableDefinition: iceNode value definition
-		color: (self fillColorFor: iceNode)
-		border: (self innerBorderFor: iceNode)
+	"Answer the shape of a variable, empty when it has no change."
+
+	^ self shapeForClassVariableDefinition: iceNode value definition color: (self fillColorOrTransparentFor: iceNode) border: (self innerBorderFor: iceNode)
 ]
 
 { #category : 'icons' }

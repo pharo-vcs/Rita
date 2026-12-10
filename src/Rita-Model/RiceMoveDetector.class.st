@@ -7,7 +7,7 @@ I find, in the merged tree of a `RiceDiff`, the entities that moved or were rena
 ```
 
 I pair, in this order:
-1. classes, traits and extensions: the same name in another package is a move; another name with enough methods and variables in common is a rename. Enough is the setting ""Similarity of a renamed class"" of the group ""Git change visualiser - Rita"" in the Tools settings, 70% by default, kept in `RiceMoveDetector class>>#minimumSimilarityPercentage`;
+1. classes, traits and extensions: the same name in another package is a move; another name with enough methods and variables in common is a rename. Enough is the setting ""Similarity of a renamed class"" of the group ""Git change visualiser - Rita"" in the Tools settings, 70% by default, kept in `RiceMoveDetector class>>#minimumSimilarityPercentage` and declared by `RiSettings`;
 2. methods: the same source in another class is a move; the same body under another selector is a rename, even in another class;
 3. variables: the same name and kind in another class is a move, such as a pulled up instance variable;
 4. files that are not code: the same name in another directory is a move; the same contents under another name is a rename.
@@ -65,24 +65,6 @@ RiceMoveDetector class >> minimumSimilarityPercentage [
 RiceMoveDetector class >> minimumSimilarityPercentage: anInteger [
 
 	minimumSimilarityPercentage := anInteger
-]
-
-{ #category : 'settings' }
-RiceMoveDetector class >> settingsOn: aBuilder [
-
-	<systemsettings>
-	(aBuilder group: #rita)
-		label: 'Git change visualiser - Rita';
-		parentName: #tools;
-		description: 'Settings of Rita, which shows the changes of git commits as pictures';
-		with: [
-			(aBuilder range: #minimumSimilarityPercentage)
-				target: self;
-				label: 'Similarity of a renamed class (%)';
-				description:
-					'A class removed and a class added are shown as one class renamed when at least this percentage of their methods and variables are the same. Methods, variables and files are renamed only when their contents are the same.';
-				defaultValue: self defaultMinimumSimilarityPercentage;
-				range: (0 to: 100 by: 5) ]
 ]
 
 { #category : 'private' }

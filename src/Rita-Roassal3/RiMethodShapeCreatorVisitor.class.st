@@ -109,8 +109,13 @@ RiMethodShapeCreatorVisitor >> visitMoveOrigin: aMoveOrigin [
 ]
 
 { #category : 'visiting' }
-RiMethodShapeCreatorVisitor >> visitNoModification: anIceNoModification [ 
-	^ self newForPlain: anIceNoModification
+RiMethodShapeCreatorVisitor >> visitNoModification: aNoModification [
+	"An unchanged method, shown when the setting asks for the unchanged members of a changed class, is a small empty square: its border comes from RiAestheticsModel>>#innerBorderFor:."
+
+	^ RSBox new
+		  noPaint;
+		  extent: self widthForMethod asPoint;
+		  yourself
 ]
 
 { #category : 'visiting' }

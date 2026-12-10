@@ -1,5 +1,5 @@
 "
-I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a toolbar to refresh, fold, unfold and zoom.
+I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a toolbar to refresh, fold, unfold, zoom and open the settings of Rita (`RiSettings`).
 
 Each unfolded package is a rectangle around its classes, traits and method extensions, in which subclasses are drawn under their superclass when it is in the same package. Each folded package is a small titled box, and the plain files share one box. The canvas then packs these shapes to fill its width.
 
@@ -222,7 +222,7 @@ RiTorchDiffPresenter >> newRootModelToggleButtonFor: aSymbol label: label icon: 
 { #category : 'initialization' }
 RiTorchDiffPresenter >> newSettingsToolBar [
 
-	| connectHierarchiesButton iterateNextButton iterateBackButton zoomToFitButton zoomInButton zoomOutButton expandAllButton refreshButton collapseAllButton |
+	| settingsButton connectHierarchiesButton iterateNextButton iterateBackButton zoomToFitButton zoomInButton zoomOutButton expandAllButton refreshButton collapseAllButton |
 	connectHierarchiesButton := self
 		                            newRootModelToggleButtonFor: #connectHierarchies
 		                            label: 'Hierarchy'
@@ -278,37 +278,61 @@ RiTorchDiffPresenter >> newSettingsToolBar [
 		                 icon: (self iconNamed: #glamorousRefresh);
 		                 help: 'Redraw the canvas.';
 		                 action: [
-				                 roassalPresenter refresh.
-				                 canvas morph resumeAfterDrawError ];
+			                 roassalPresenter refresh.
+			                 canvas morph resumeAfterDrawError ];
 		                 yourself.
 
+
+	settingsButton := (self instantiate: SpToolbarButtonPresenter)
+		                  label: 'Settings';
+		                  icon: (self iconNamed: #configuration);
+		                  help: 'Open the settings of Rita, such as the unchanged classes to show.';
+		                  action: [ self openSettings ];
+		                  yourself.
 
 	^ self newToolbar
 		  addItem: refreshButton;
 		  addItem: expandAllButton;
 		  addItem: collapseAllButton;
 		  addItem: connectHierarchiesButton;
+		  addItem: settingsButton;
 		  addItemRight: zoomInButton;
 		  addItemRight: zoomOutButton;
 		  addItemRight: zoomToFitButton;
 		  yourself
 ]
 
+{ #category : 'actions' }
+RiTorchDiffPresenter >> openSettings [
+	"Open the settings browser on the group of Rita, whose changes build the diffs again."
+
+	StSettingsBrowser open presenter selectPath: #( #tools #rita )
+]
+
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> packHierarchiesOf: shapes lines: lines [
-	"Draw each hierarchy of shapes as a tree, subclasses under their superclass, then pack the trees and the classes without hierarchy in a rectangle."
+	"Draw each hierarchy of shapes as a tree, subclasses under their superclass, and the classes without hierarchy in rows, as one block. Then lay out the trees and this block in rows, the tallest first, no wider than #packingWidthFor: answers, so that a package is about as wide as it is high."
 
-	| connected treeLayout hierarchies |
+	| connected treeLayout blocks lone width gap |
+	gap := self aesthetics gapBetweenClassesOfPackage.
 	connected := shapes select: [ :shape | lines anySatisfy: [ :line | line from == shape or: [ line to == shape ] ] ].
 	treeLayout := self canvasLayout
 		              edges: lines;
 		              yourself.
 	treeLayout on: connected.
-	hierarchies := (treeLayout rootNodesFor: connected) collect: [ :root | self hierarchyOf: root lines: lines ].
-	RSRectanglePackLayout new
-		doNotUseProgressBar;
-		gap: self aesthetics gapBetweenHierarchies;
-		on: hierarchies , (shapes reject: [ :shape | connected includes: shape ]).
+	blocks := (treeLayout rootNodesFor: connected) collect: [ :root | self hierarchyOf: root lines: lines ] as: OrderedCollection.
+	lone := shapes reject: [ :shape | connected includes: shape ].
+	width := self packingWidthFor: blocks , lone.
+	lone ifNotEmpty: [
+		RSFlowLayout new
+			maxWidth: width;
+			gapSize: gap;
+			on: (lone asSortedCollection: [ :a :b | a height >= b height ]).
+		blocks add: (RSGroup withAll: lone) ].
+	RSFlowLayout new
+		maxWidth: width;
+		gapSize: gap;
+		on: (blocks asSortedCollection: [ :a :b | a encompassingRectangle height >= b encompassingRectangle height ]).
 	lines do: [ :line | line update ]
 ]
 
@@ -321,6 +345,19 @@ RiTorchDiffPresenter >> packInteraction [
 	packer rectanglePackLayout gap: self aesthetics gapBetweenHierarchies.
 	^ packer
 
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> packingWidthFor: blocks [
+	"Answer the width of the rows of a package: that of a rectangle half again as wide as it is high holding the area of blocks, but no less than the widest of them."
+
+	| gap area |
+	gap := self aesthetics gapBetweenClassesOfPackage.
+	area := blocks inject: 0 into: [ :sum :each |
+		        | blockExtent |
+		        blockExtent := each encompassingRectangle extent + gap.
+		        sum + (blockExtent x * blockExtent y) ].
+	^ (area * 1.5) sqrt max: (blocks inject: 0 into: [ :widest :each | widest max: each encompassingRectangle width ])
 ]
 
 { #category : 'accessing' }
