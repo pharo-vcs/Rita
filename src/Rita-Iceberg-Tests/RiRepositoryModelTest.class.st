@@ -264,3 +264,28 @@ RiRepositoryModelTest >> testUnknownReferenceCommit [
 	self assert: (repository elements noneSatisfy: [ :each | each marks anySatisfy: [ :mark | mark isKindOf: RiImageMark ] ]).
 	self assert: (repository elements anySatisfy: [ :each | each marks anySatisfy: [ :mark | mark isKindOf: RiWorkdirMark ] ])
 ]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testUnknownReferenceCommitWithModifiedFiles [
+	"Iceberg cannot compare a working copy whose reference commit is unknown: the files modified on disk must not add an uncommitted element, whose diff would read every package and fail."
+
+	| file commit |
+	file := self repository location / 'file.txt'.
+	file writeStreamDo: [ :stream | stream << 'before' ].
+	self repository index addPath: (file relativeTo: self repository location).
+	commit := self repository commitIndexWithMessage: '1' andParents: #(  ).
+	file ensureDelete.
+	file writeStreamDo: [ :stream | stream << 'after, and longer' ].
+
+	self buildRepository.
+	self assert: repository elements size equals: 2.
+
+	self repository workingCopy referenceCommit: (IceUnknownCommit new
+		 repository: self repository;
+		 id: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef';
+		 yourself).
+	self buildRepository.
+
+	self assertCollection: repository elements hasSameElements: { (repository elementByCommit at: commit) }.
+	self assert: (repository elements first marks anySatisfy: [ :mark | mark description = 'Workdir mark' ])
+]

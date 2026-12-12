@@ -211,7 +211,8 @@ RiIcebergRepository >> processTips [
 { #category : 'processing' }
 RiIcebergRepository >> processWorkdirMark [
 	"Add a WORKDIR mark to the commit of my HEAD, or to an uncommitted working copy when there are changes in the working directory.
-	When the HEAD commit is unknown (e.g. it is not present in the local clone), there is nothing to mark."
+	When the HEAD commit is unknown (e.g. it is not present in the local clone), there is nothing to mark.
+	When the reference commit of the working copy is unknown, the mark stays on the HEAD commit even with changes in the working directory: Iceberg cannot compare such a working copy. It sees every package of the repository as removed, which takes minutes to read in a large repository, then fails on the changed files."
 
 	| aRiCommit diff |
 	iceRepository headCommit isNoCommit ifTrue: [ ^ self ].
@@ -222,15 +223,15 @@ RiIcebergRepository >> processWorkdirMark [
 		        diffIndexToWorkDir;
 		        yourself.
 
-	diff numberOfDeltas > 0 ifTrue: [
-			| tmp |
-			tmp := RiUncommitedWorkingCopy new referenceCommit: aRiCommit.
-			elements add: tmp before: aRiCommit.
-			aRiCommit := tmp ].
+	(diff numberOfDeltas > 0 and: [ iceRepository workingCopy referenceCommit isUnknownCommit not ]) ifTrue: [
+		| tmp |
+		tmp := RiUncommitedWorkingCopy new referenceCommit: aRiCommit.
+		elements add: tmp before: aRiCommit.
+		aRiCommit := tmp ].
 
 	aRiCommit addMark: (RiWorkdirMark new
-			 element: aRiCommit;
-			 yourself)
+		 element: aRiCommit;
+		 yourself)
 ]
 
 { #category : 'accessing' }
