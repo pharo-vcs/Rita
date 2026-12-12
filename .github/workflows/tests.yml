@@ -25,6 +25,8 @@ jobs:
           git config --global user.email "rita-tests@example.org"
           git config --global user.name "Rita Tests"
         shell: bash
+      - name: Install unzip, which smalltalkCI needs to extract Pharo
+        run: choco install unzip -y --no-progress
       - name: Load in New Image and Run Tests
         run: smalltalkci -s ${{ matrix.smalltalk }} .ci.ston
         shell: bash
