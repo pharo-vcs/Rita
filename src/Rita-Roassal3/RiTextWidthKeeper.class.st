@@ -4,8 +4,9 @@ I help to abbreviate text according into a maximum width.
 Class {
 	#name : 'RiTextWidthKeeper',
 	#superclass : 'Object',
-	#category : 'Rita-Roassal3',
-	#package : 'Rita-Roassal3'
+	#category : 'Rita-Roassal3-Rendering',
+	#package : 'Rita-Roassal3',
+	#tag : 'Rendering'
 }
 
 { #category : 'convenience' }

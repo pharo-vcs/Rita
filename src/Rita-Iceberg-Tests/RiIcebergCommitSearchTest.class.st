@@ -15,8 +15,9 @@ Class {
 	#instVars : [
 		'fixture'
 	],
-	#category : 'Rita-Iceberg-Tests',
-	#package : 'Rita-Iceberg-Tests'
+	#category : 'Rita-Iceberg-Tests-Search',
+	#package : 'Rita-Iceberg-Tests',
+	#tag : 'Search'
 }
 
 { #category : 'helpers' }

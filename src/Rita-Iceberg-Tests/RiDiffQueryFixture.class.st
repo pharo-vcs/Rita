@@ -18,8 +18,9 @@ Class {
 		'riRepository',
 		'lastCommit'
 	],
-	#category : 'Rita-Iceberg-Tests',
-	#package : 'Rita-Iceberg-Tests'
+	#category : 'Rita-Iceberg-Tests-Support',
+	#package : 'Rita-Iceberg-Tests',
+	#tag : 'Support'
 }
 
 { #category : 'instance creation' }

@@ -26,8 +26,9 @@ Class {
 		'moveArrowShapes',
 		'nodeByOperation'
 	],
-	#category : 'Rita-Roassal3',
-	#package : 'Rita-Roassal3'
+	#category : 'Rita-Roassal3-Interactions',
+	#package : 'Rita-Roassal3',
+	#tag : 'Interactions'
 }
 
 { #category : 'instance creation' }

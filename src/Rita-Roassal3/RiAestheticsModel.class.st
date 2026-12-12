@@ -10,8 +10,9 @@ Class {
 		'iceDefinitionIconVisitor',
 		'iceOperationColorVisitor'
 	],
-	#category : 'Rita-Roassal3',
-	#package : 'Rita-Roassal3'
+	#category : 'Rita-Roassal3-Aesthetics',
+	#package : 'Rita-Roassal3',
+	#tag : 'Aesthetics'
 }
 
 { #category : 'diff morph creation' }

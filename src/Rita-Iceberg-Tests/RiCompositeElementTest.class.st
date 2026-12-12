@@ -1,8 +1,9 @@
 Class {
 	#name : 'RiCompositeElementTest',
 	#superclass : 'RiTestCase',
-	#category : 'Rita-Iceberg-Tests',
-	#package : 'Rita-Iceberg-Tests'
+	#category : 'Rita-Iceberg-Tests-Repository',
+	#package : 'Rita-Iceberg-Tests',
+	#tag : 'Repository'
 }
 
 { #category : 'tests' }

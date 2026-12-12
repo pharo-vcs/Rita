@@ -5,8 +5,9 @@ Class {
 		'colorMap',
 		'aesthetics'
 	],
-	#category : 'Rita-Roassal3',
-	#package : 'Rita-Roassal3'
+	#category : 'Rita-Roassal3-Rendering',
+	#package : 'Rita-Roassal3',
+	#tag : 'Rendering'
 }
 
 { #category : 'instance creation' }

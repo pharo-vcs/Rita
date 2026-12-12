@@ -4,8 +4,9 @@ I am polymorphic to RSUMLClassDescriptor.
 Class {
 	#name : 'RiTorchModelDescriptor',
 	#superclass : 'Object',
-	#category : 'Rita-Roassal3',
-	#package : 'Rita-Roassal3'
+	#category : 'Rita-Roassal3-Rendering',
+	#package : 'Rita-Roassal3',
+	#tag : 'Rendering'
 }
 
 { #category : 'private' }
