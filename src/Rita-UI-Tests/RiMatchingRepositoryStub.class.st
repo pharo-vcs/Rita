@@ -48,6 +48,12 @@ RiMatchingRepositoryStub >> failWith: anError [
 ]
 
 { #category : 'accessing' }
+RiMatchingRepositoryStub >> name [
+
+	^ 'Stub'
+]
+
+{ #category : 'accessing' }
 RiMatchingRepositoryStub >> results: aCollection [
 
 	results := aCollection

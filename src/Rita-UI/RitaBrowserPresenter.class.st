@@ -56,6 +56,13 @@ RitaBrowserPresenter class >> worldMenuItemOn: aBuilder [
 		order: 1
 ]
 
+{ #category : 'initialization' }
+RitaBrowserPresenter >> connectPresenters [
+
+	super connectPresenters.
+	notebook whenPageRemovedDo: [ :page | self pageClosed: page ]
+]
+
 { #category : 'layout' }
 RitaBrowserPresenter >> defaultLayout [
 	^ SpBoxLayout newVertical
@@ -89,7 +96,9 @@ RitaBrowserPresenter >> initializeWindow: aWindow [
 
 	super initializeWindow: aWindow.
 
-	aWindow whenClosedDo: [ self releaseAllRepositories ]
+	aWindow whenClosedDo: [
+		notebook pages do: [ :page | self pageClosed: page ].
+		self releaseAllRepositories ]
 ]
 
 { #category : 'private' }
@@ -127,6 +136,13 @@ RitaBrowserPresenter >> openRepository: aRiRepository [
 	notebook
 		addPage: page;
 		selectPage: page
+]
+
+{ #category : 'private' }
+RitaBrowserPresenter >> pageClosed: aSpNotebookPage [
+	"Tell the presenter of a closed page. There is none when the page was never shown."
+
+	aSpNotebookPage activePresenter ifNotNil: [ :presenter | presenter pageClosed ]
 ]
 
 { #category : 'private' }

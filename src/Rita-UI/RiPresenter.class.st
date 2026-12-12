@@ -30,6 +30,13 @@ RiPresenter >> model: anObject [
 ]
 
 { #category : 'updating' }
+RiPresenter >> pageClosed [
+	"Sent when the page of the browser that shows me is closed, with its tab or with the window. Do nothing by default."
+
+	
+]
+
+{ #category : 'updating' }
 RiPresenter >> refreshOnModelUpdate [
 	"Refresh the presenter after model was (possibly) updated. Assumes widgets are already built."
 ]
