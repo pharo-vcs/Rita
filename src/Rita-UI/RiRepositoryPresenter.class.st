@@ -72,10 +72,9 @@ RiRepositoryPresenter >> diffPresenterFor: aRiDiffModel to: targetRiElement [
 			                  (scope foldsUnchangedPackages and: [ each value definition isPackageDefinition and: [ each hasChanges not ] ]) ifFalse: [ stream nextPut: each ] ] ]).
 
 	^ (self instantiate: RiFullDiffPresenter)
+		  expandedIceNodes: expandedNodes;
 		  model: (model copy
-			   add: #iceDiff -> iceDiff;
-			   add: #shadowedIceNodes -> IdentitySet new;
-			   add: #expandedIceNodes -> expandedNodes;
+			   at: #iceDiff put: iceDiff;
 			   yourself);
 		  yourself
 ]

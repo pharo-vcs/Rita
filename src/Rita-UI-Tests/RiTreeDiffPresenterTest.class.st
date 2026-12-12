@@ -1,5 +1,5 @@
 "
-I check how `RiTreeDiffPresenter` keeps the expanded nodes shared with the canvas when the tree announces expansions and collapses.
+I check how `RiTreeDiffPresenter` keeps the expanded nodes shared with the canvas when the tree announces expansions and collapses, and which nodes it keeps unchecked.
 
 The tree announces each item on its own, also the ancestors of a newly selected item, so an announcement must never change the nodes below the announced item.
 
@@ -71,12 +71,33 @@ RiTreeDiffPresenterTest >> setUp [
 	presenter := RiTreeDiffPresenter newApplication: SpApplication new.
 	presenter
 		whenExpandedIceNodesChangedDo: [ refreshCount := refreshCount + 1 ];
+		expandedIceNodes: expandedNodes;
 		model: (Dictionary new
-			 at: #expandedIceNodes put: expandedNodes;
 			 at: #iceDiff put: (RiceDiff basicNew
 				  instVarNamed: #tree put: root;
 				  yourself);
 			 yourself)
+]
+
+{ #category : 'tests' }
+RiTreeDiffPresenterTest >> testCheckAlsoChecksTheParents [
+
+	presenter doUncheck: parent.
+
+	presenter doCheck: child.
+
+	self assertEmpty: presenter shadowedIceNodes
+]
+
+{ #category : 'tests' }
+RiTreeDiffPresenterTest >> testCheckedSelectionChangeIsAnnouncedAfterTheUpdate [
+
+	| uncheckedNodes |
+	presenter whenCheckedSelectionChangedDo: [ uncheckedNodes := presenter shadowedIceNodes copy ].
+
+	presenter doUncheck: sibling.
+
+	self assertCollection: uncheckedNodes hasSameElements: { sibling }
 ]
 
 { #category : 'tests' }
@@ -119,4 +140,14 @@ RiTreeDiffPresenterTest >> testRefreshesTheCanvasOnlyWhenTheExpandedNodesChange 
 
 	self announce: parent expanded: false.
 	self assert: refreshCount equals: 1
+]
+
+{ #category : 'tests' }
+RiTreeDiffPresenterTest >> testUncheckAlsoUnchecksTheChildren [
+
+	presenter doUncheck: parent.
+
+	self assertCollection: presenter shadowedIceNodes hasSameElements: {
+		parent.
+		child }
 ]

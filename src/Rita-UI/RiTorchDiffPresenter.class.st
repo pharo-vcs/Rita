@@ -3,7 +3,7 @@ I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a too
 
 Each unfolded package is a rectangle around its classes, traits and method extensions, in which subclasses are drawn under their superclass when it is in the same package. Each folded package is a small titled box, and the plain files share one box. The canvas then packs these shapes to fill its width.
 
-`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. This presenter subscribes with my `when...Do:` methods to what the user does on the shapes and the toolbar: I never fold or unfold a node myself.
+`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`, which also gives me the unfolded nodes of the tree with `#expandedIceNodes:`. This presenter subscribes with my `when...Do:` methods to what the user does on the shapes and the toolbar: I never fold or unfold a node myself.
 
 Instance variables:
 - roassalPresenter: the presenter of the canvas, which rebuilds it on refresh.
@@ -11,7 +11,8 @@ Instance variables:
 - highlighingController: the controller of the outlines, shadows and move arrows of the current canvas.
 - canvas: the current canvas.
 - renderer: the builder of the shapes of the current canvas.
-- expandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
+- expandedIceNodes: the nodes to draw unfolded, the same set as the one the tree updates.
+- previousExpandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
 - nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
@@ -32,7 +33,8 @@ Class {
 		'nodesHighlightedBlock',
 		'nodeExpandToggledBlock',
 		'expandAllBlock',
-		'collapseAllBlock'
+		'collapseAllBlock',
+		'previousExpandedIceNodes'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -146,6 +148,13 @@ RiTorchDiffPresenter >> ensureRemoveShadowLayerFromAll: iceNodeCollection [
 
 ]
 
+{ #category : 'accessing' }
+RiTorchDiffPresenter >> expandedIceNodes: anIdentitySet [
+	"Set the nodes to draw unfolded: the set that the tree updates. Send me before #model:."
+
+	expandedIceNodes := anIdentitySet
+]
+
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> hierarchyLinesBetween: classShapes [
 	"Answer a line from each shape of classShapes to the shape of its superclass, when it is one of classShapes."
@@ -171,20 +180,20 @@ RiTorchDiffPresenter >> hierarchyOf: aShape lines: lines [
 
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> highlightChildrenOfExpandedNodes [
+	"Outline for a moment the nodes folded or unfolded since the canvas was last built."
 
-	| previousExpandedIceNodes newIceNodes |
-	previousExpandedIceNodes := expandedIceNodes.
-
-	expandedIceNodes := (model at: #expandedIceNodes) copy.
+	| lastExpandedIceNodes newIceNodes |
+	lastExpandedIceNodes := previousExpandedIceNodes.
+	previousExpandedIceNodes := expandedIceNodes copy.
 
 	"First time, escape."
-	previousExpandedIceNodes ifNil: [ ^ self ].
+	lastExpandedIceNodes ifNil: [ ^ self ].
 
+	"The expanded nodes, then the collapsed ones"
 	newIceNodes := Set new
-		               addAll: (expandedIceNodes difference: previousExpandedIceNodes);
-		               "Collapsed"addAll: (previousExpandedIceNodes difference: expandedIceNodes);
+		               addAll: (expandedIceNodes difference: lastExpandedIceNodes);
+		               addAll: (lastExpandedIceNodes difference: expandedIceNodes);
 		               yourself.
-	"Expanded"
 
 	"Unfolding a package draws its classes inside it"
 	newIceNodes addAll: (newIceNodes flatCollect: #children).
@@ -203,6 +212,8 @@ RiTorchDiffPresenter >> highlightIceNode: iceNodeCollection [
 RiTorchDiffPresenter >> initialize [
 
 	super initialize.
+
+	expandedIceNodes := IdentitySet new.
 
 	"Do nothing until someone subscribes with the when...Do: methods."
 	nodeSelectedBlock := [ :iceNode |  ].
@@ -223,6 +234,7 @@ RiTorchDiffPresenter >> initializePresenters [
 RiTorchDiffPresenter >> newRenderer [
 
 	^ (RiTorchRenderer model: model aesthetics: self aesthetics highlighingController: highlighingController)
+		  expandedIceNodes: expandedIceNodes;
 		  whenNodeSelectedDo: nodeSelectedBlock;
 		  whenNodesHighlightedDo: nodesHighlightedBlock;
 		  whenNodeExpandToggledDo: nodeExpandToggledBlock;
@@ -380,12 +392,6 @@ RiTorchDiffPresenter >> packingWidthFor: blocks [
 	^ (area * 1.5) sqrt max: (blocks inject: 0 into: [ :widest :each | widest max: each encompassingRectangle width ])
 ]
 
-{ #category : 'accessing' }
-RiTorchDiffPresenter >> refreshOnCheckedIceNodesChanged [
-	highlighingController
-		setShadowedIceNodes: (model at: #shadowedIceNodes)
-]
-
 { #category : 'updating' }
 RiTorchDiffPresenter >> refreshOnModelUpdate [
 
@@ -402,6 +408,13 @@ RiTorchDiffPresenter >> selectIceNode: anIceNode [
 	highlighingController ifNil: [ ^ self ].
 	highlighingController setPrimaryOutlineTo: anIceNode.
 
+]
+
+{ #category : 'accessing' }
+RiTorchDiffPresenter >> shadowIceNodes: iceNodes [
+	"Put a shadow over the shapes of iceNodes, and over no other."
+
+	highlighingController setShadowedIceNodes: iceNodes
 ]
 
 { #category : 'canvas building' }

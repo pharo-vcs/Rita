@@ -10,6 +10,7 @@ Instance variables:
 - highlighingController: the controller that indexes the shapes and draws on them.
 - aesthetics: the colours, sizes and borders to use.
 - model: the dictionary of the diff presenter.
+- expandedIceNodes: the nodes to draw unfolded.
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
 - nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
@@ -24,7 +25,8 @@ Class {
 		'model',
 		'nodeSelectedBlock',
 		'nodesHighlightedBlock',
-		'nodeExpandToggledBlock'
+		'nodeExpandToggledBlock',
+		'expandedIceNodes'
 	],
 	#category : 'Rita-Roassal3-Rendering',
 	#package : 'Rita-Roassal3',
@@ -159,6 +161,12 @@ RiTorchRenderer >> defaultTextColor [
 	^ aesthetics foregroundColor
 ]
 
+{ #category : 'accessing' }
+RiTorchRenderer >> expandedIceNodes: anIdentitySet [
+
+	expandedIceNodes := anIdentitySet
+]
+
 { #category : 'event handling' }
 RiTorchRenderer >> highlightNodeOf: aMouseEvent [
 
@@ -189,7 +197,8 @@ RiTorchRenderer >> initializeWithModel: aModel highlighingController: aHighlighi
 
 { #category : 'testing' }
 RiTorchRenderer >> isExpanded: iceNode [
-	^  (model at: #expandedIceNodes) includes: iceNode
+
+	^ expandedIceNodes includes: iceNode
 ]
 
 { #category : 'hooks' }

@@ -3,14 +3,14 @@ I am the page of a diff: the canvas on the left, and on the right the tree of th
 
 I keep the canvas and the tree in step. They show the same nodes and do not know each other: each one tells me what the user did through its `when...Do:` methods, and I pass it on to the other. The tree owns the expansion, so a double-click on the canvas asks the tree to fold or unfold the node, and the canvas is then rebuilt.
 
-My model is the dictionary built by `RiRepositoryPresenter>>#diffPresenterFor:to:`. I give a copy of it to the canvas and the tree, with a `RiDiffQuery` added.
+My model is the dictionary built by `RiRepositoryPresenter>>#diffPresenterFor:to:`. I give a copy of it to the canvas and the tree, with a `RiDiffQuery` added. The nodes unfolded at first come from `#expandedIceNodes:`, sent before `#model:`.
 
 ## Variables
 
 ### Instance variables
 
 - **torchDiffPresenter** (`RiTorchDiffPresenter`): the canvas.
-- **treeDiffPresenter** (`RiTreeDiffPresenter`): the tree.
+- **treeDiffPresenter** (`RiTreeDiffPresenter`): the tree, which keeps the unfolded and the unchecked nodes.
 - **sourceDiffWidget** (`SpDiffPresenter`): the source of the selected node, compared with its former contents.
 "
 Class {
@@ -45,7 +45,7 @@ RiFullDiffPresenter >> connectPresenters [
 		whenNodeSelectedDo: [ :iceNode | self selectIceNode: iceNode ];
 		whenNodesHighlightedDo: [ :iceNodes | self highlightIceNodes: iceNodes ];
 		whenExpandedIceNodesChangedDo: [ self refreshOnExpandedIceNodesChanged ];
-		whenCheckedSelectionChangedDo: [ torchDiffPresenter refreshOnCheckedIceNodesChanged ].
+		whenCheckedSelectionChangedDo: [ self refreshShadows ].
 
 	torchDiffPresenter
 		whenNodeSelectedDo: [ :iceNode | self selectIceNode: iceNode ];
@@ -78,6 +78,13 @@ RiFullDiffPresenter >> expandAll [
 			doExpandWithAllChildren ]
 ]
 
+{ #category : 'accessing' }
+RiFullDiffPresenter >> expandedIceNodes: anIdentitySet [
+	"Set the nodes unfolded at first. Send me before #model:."
+
+	treeDiffPresenter expandedIceNodes: anIdentitySet
+]
+
 { #category : 'actions' }
 RiFullDiffPresenter >> highlightIceNodes: iceNodes [
 
@@ -105,9 +112,8 @@ RiFullDiffPresenter >> nodesToIterate [
 { #category : 'updating' }
 RiFullDiffPresenter >> refreshOnExpandedIceNodesChanged [
 
-	torchDiffPresenter
-		refreshOnModelUpdate;
-		refreshOnCheckedIceNodesChanged.
+	torchDiffPresenter refreshOnModelUpdate.
+	self refreshShadows.
 	treeDiffPresenter refreshOnCheckedIceNodesChanged
 ]
 
@@ -122,8 +128,17 @@ RiFullDiffPresenter >> refreshOnModelUpdate [
 			              yourself);
 		             yourself.
 
-	torchDiffPresenter model: modelCopy.
+	torchDiffPresenter
+		expandedIceNodes: treeDiffPresenter expandedIceNodes;
+		model: modelCopy.
 	treeDiffPresenter model: modelCopy
+]
+
+{ #category : 'updating' }
+RiFullDiffPresenter >> refreshShadows [
+	"Shadow on the canvas the nodes unchecked in the tree."
+
+	torchDiffPresenter shadowIceNodes: treeDiffPresenter shadowedIceNodes
 ]
 
 { #category : 'actions' }

@@ -1,7 +1,7 @@
 "
 I am the tree of the changes of a diff, next to its canvas in `RiFullDiffPresenter`. I decide which nodes are unfolded and which are unchecked, and the canvas follows: it draws an unfolded node with its contents, and a shadow over an unchecked one.
 
-My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. I change its `#expandedIceNodes` and `#shadowedIceNodes` in place, because the canvas reads the same collections.
+My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. The nodes unfolded at first come from `#expandedIceNodes:`, sent before `#model:`. I then update this set in place, because the canvas reads the same one.
 
 ## Implementation Notes
 
@@ -12,6 +12,8 @@ Highlighting the rows of the nodes hovered on the canvas bypasses the public API
 ### Instance variables
 
 - **treeTable** (`SpTreeTablePresenter`): the tree, with a checkbox for each node.
+- **expandedIceNodes** (`IdentitySet of RiceNode`): the unfolded nodes, shared with the canvas.
+- **shadowedIceNodes** (`IdentitySet of RiceNode`): the unchecked nodes.
 - **highlightDeferrer** (`OmDeferrer`): delays the highlight of the hovered nodes.
 - **iceNodeCollectionToHighlight** (`Collection of RiceNode`): the nodes to highlight next, empty to remove the highlight.
 - **checkedSelectionUpdateBlock** (`BlockClosure`): evaluated when the user checks or unchecks a node.
@@ -27,7 +29,9 @@ Class {
 		'iceNodeCollectionToHighlight',
 		'checkedSelectionUpdateBlock',
 		'nodesHighlightedBlock',
-		'expandedIceNodesChangedBlock'
+		'expandedIceNodesChangedBlock',
+		'expandedIceNodes',
+		'shadowedIceNodes'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -168,7 +172,14 @@ RiTreeDiffPresenter >> doValueOnSelectedFastTableItemToExpandOrCollapse: aBlock 
 { #category : 'expand/collapse' }
 RiTreeDiffPresenter >> expandedIceNodes [
 
-	^ model at: #expandedIceNodes
+	^ expandedIceNodes
+]
+
+{ #category : 'expand/collapse' }
+RiTreeDiffPresenter >> expandedIceNodes: anIdentitySet [
+	"Set the nodes unfolded at first. Send me before #model:. I update this set when the user folds or unfolds nodes, and the canvas reads the same one."
+
+	expandedIceNodes := anIdentitySet
 ]
 
 { #category : 'highlighting' }
@@ -192,6 +203,10 @@ RiTreeDiffPresenter >> initialize [
 	super initialize.
 
 	highlightDeferrer := OmDeferrer send: #refreshHighlight to: self after: 100 milliSeconds.
+
+	"Identity sets because they are searched a lot, and comparing two nodes with #= compares their children too."
+	expandedIceNodes := IdentitySet new.
+	shadowedIceNodes := IdentitySet new.
 
 	"Do nothing until someone subscribes with the when...Do: methods."
 	nodesHighlightedBlock := [ :iceNodes |  ].
@@ -301,7 +316,9 @@ RiTreeDiffPresenter >> selectedIceNode [
 
 { #category : 'check/uncheck' }
 RiTreeDiffPresenter >> shadowedIceNodes [
-	^ model at: #shadowedIceNodes
+	"Answer the unchecked nodes."
+
+	^ shadowedIceNodes
 ]
 
 { #category : 'check/uncheck' }
