@@ -69,14 +69,14 @@ RiTreeDiffPresenterTest >> setUp [
 		                 child }.
 	refreshCount := 0.
 	presenter := RiTreeDiffPresenter newApplication: SpApplication new.
-	presenter model: (Dictionary new
-		 at: #expandedIceNodes put: expandedNodes;
-		 at: #blockWhenExpandedIceNodesChanged put: [ refreshCount := refreshCount + 1 ];
-		 at: #blockWhenNodeSelected put: [ :iceNode |  ];
-		 at: #iceDiff put: (RiceDiff basicNew
-			  instVarNamed: #tree put: root;
-			  yourself);
-		 yourself)
+	presenter
+		whenExpandedIceNodesChangedDo: [ refreshCount := refreshCount + 1 ];
+		model: (Dictionary new
+			 at: #expandedIceNodes put: expandedNodes;
+			 at: #iceDiff put: (RiceDiff basicNew
+				  instVarNamed: #tree put: root;
+				  yourself);
+			 yourself)
 ]
 
 { #category : 'tests' }

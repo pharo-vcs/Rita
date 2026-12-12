@@ -1,7 +1,7 @@
 "
 I build the shapes of the canvas of a diff, one per node of the tree: the model of each shape is its node. Classes and traits are titled boxes holding badges for their properties, their variables and a bar per method; an unfolded package is a rectangle around its classes; the former place of what moved is a small gray square.
 
-I add to each shape the interactions that reach the tree through the closures of the model: a click selects its node, a hover highlights it, and a double-click folds or unfolds it. I also add the popup of the shape and the `RiHighlightingController`, which indexes the shapes by node.
+I add to each shape the interactions that reach the tree through the blocks given to my `when...Do:` methods: a click selects its node, a hover highlights it, and a double-click folds or unfolds it. I also add the popup of the shape and the `RiHighlightingController`, which indexes the shapes by node.
 
 I reuse the layout of the boxes of `RSAbstractUMLClassRenderer`, and read classes through a `RiTorchModelDescriptor`.
 
@@ -9,7 +9,10 @@ Instance variables:
 - methodShapeCreatorVisitor: the builder of the bar of each method.
 - highlighingController: the controller that indexes the shapes and draws on them.
 - aesthetics: the colours, sizes and borders to use.
-- model: the dictionary of the diff presenter, with the closures to call on clicks, hovers and double-clicks.
+- model: the dictionary of the diff presenter.
+- nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
+- nodesHighlightedBlock: the block to evaluate with the hovered nodes.
+- nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
 "
 Class {
 	#name : 'RiTorchRenderer',
@@ -18,7 +21,10 @@ Class {
 		'methodShapeCreatorVisitor',
 		'highlighingController',
 		'aesthetics',
-		'model'
+		'model',
+		'nodeSelectedBlock',
+		'nodesHighlightedBlock',
+		'nodeExpandToggledBlock'
 	],
 	#category : 'Rita-Roassal3',
 	#package : 'Rita-Roassal3'
@@ -155,7 +161,18 @@ RiTorchRenderer >> defaultTextColor [
 { #category : 'event handling' }
 RiTorchRenderer >> highlightNodeOf: aMouseEvent [
 
-	(model at: #blockWhenNodesHighlighted) value: { aMouseEvent shape model }
+	nodesHighlightedBlock value: { aMouseEvent shape model }
+]
+
+{ #category : 'initialization' }
+RiTorchRenderer >> initialize [
+
+	super initialize.
+
+	"Do nothing until someone subscribes with the when...Do: methods."
+	nodeSelectedBlock := [ :iceNode |  ].
+	nodesHighlightedBlock := [ :iceNodes |  ].
+	nodeExpandToggledBlock := [ :iceNode |  ]
 ]
 
 { #category : 'initialization' }
@@ -264,7 +281,7 @@ RiTorchRenderer >> popupForMoveOrigin [
 { #category : 'event handling' }
 RiTorchRenderer >> selectNodeOf: aMouseEvent [
 
-	(model at: #blockWhenNodeSelected) value: aMouseEvent shape model
+	nodeSelectedBlock value: aMouseEvent shape model
 ]
 
 { #category : 'hooks' }
@@ -593,13 +610,13 @@ RiTorchRenderer >> titleForString: title icon: icon [
 { #category : 'event handling' }
 RiTorchRenderer >> toggleExpandNodeOf: aMouseEvent [
 
-	(model at: #blockWhenNodeExpandToggle) value: aMouseEvent shape model
+	nodeExpandToggledBlock value: aMouseEvent shape model
 ]
 
 { #category : 'event handling' }
 RiTorchRenderer >> unhighlightNodes: aMouseEvent [
 
-	(model at: #blockWhenNodesHighlighted) value: #(  )
+	nodesHighlightedBlock value: #(  )
 ]
 
 { #category : 'hooks' }
@@ -612,4 +629,25 @@ RiTorchRenderer >> varsFor: iceNode [
 	^ (super varsFor: iceNode)
 		padding: aesthetics classRowMargin;
 		yourself
+]
+
+{ #category : 'enumerating' }
+RiTorchRenderer >> whenNodeExpandToggledDo: aBlock [
+	"aBlock receives the node of a double-clicked shape."
+
+	nodeExpandToggledBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchRenderer >> whenNodeSelectedDo: aBlock [
+	"aBlock receives the node of a clicked shape."
+
+	nodeSelectedBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchRenderer >> whenNodesHighlightedDo: aBlock [
+	"aBlock receives a collection with the node of the hovered shape, empty when the mouse leaves it."
+
+	nodesHighlightedBlock := aBlock
 ]

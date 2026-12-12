@@ -3,7 +3,7 @@ I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a too
 
 Each unfolded package is a rectangle around its classes, traits and method extensions, in which subclasses are drawn under their superclass when it is in the same package. Each folded package is a small titled box, and the plain files share one box. The canvas then packs these shapes to fill its width.
 
-`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`, which also holds the closures I call when a shape is clicked, hovered or double-clicked.
+`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. This presenter subscribes with my `when...Do:` methods to what the user does on the shapes and the toolbar: I never fold or unfold a node myself.
 
 Instance variables:
 - roassalPresenter: the presenter of the canvas, which rebuilds it on refresh.
@@ -12,6 +12,11 @@ Instance variables:
 - canvas: the current canvas.
 - renderer: the builder of the shapes of the current canvas.
 - expandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
+- nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
+- nodesHighlightedBlock: the block to evaluate with the hovered nodes.
+- nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
+- expandAllBlock: the block to evaluate to unfold all the nodes.
+- collapseAllBlock: the block to evaluate to fold all the nodes.
 "
 Class {
 	#name : 'RiTorchDiffPresenter',
@@ -22,7 +27,12 @@ Class {
 		'highlighingController',
 		'canvas',
 		'renderer',
-		'expandedIceNodes'
+		'expandedIceNodes',
+		'nodeSelectedBlock',
+		'nodesHighlightedBlock',
+		'nodeExpandToggledBlock',
+		'expandAllBlock',
+		'collapseAllBlock'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -35,7 +45,7 @@ RiTorchDiffPresenter >> buildCanvas [
 	canvas color: self aesthetics backgroundColor.
 
 	highlighingController := RiHighlightingController canvas: canvas aesthetics: self aesthetics.
-	renderer := RiTorchRenderer model: model aesthetics: self aesthetics highlighingController: highlighingController.
+	renderer := self newRenderer.
 
 	self buildClassesTraitsExtensionsAndConnections.
 	self buildFileStructureAndConnections.
@@ -190,10 +200,33 @@ RiTorchDiffPresenter >> highlightIceNode: iceNodeCollection [
 ]
 
 { #category : 'initialization' }
+RiTorchDiffPresenter >> initialize [
+
+	super initialize.
+
+	"Do nothing until someone subscribes with the when...Do: methods."
+	nodeSelectedBlock := [ :iceNode |  ].
+	nodesHighlightedBlock := [ :iceNodes |  ].
+	nodeExpandToggledBlock := [ :iceNode |  ].
+	expandAllBlock := [ ].
+	collapseAllBlock := [ ]
+]
+
+{ #category : 'initialization' }
 RiTorchDiffPresenter >> initializePresenters [
 
 	toolBar := self newSettingsToolBar.
 	roassalPresenter := self newRoassalPresenter.
+]
+
+{ #category : 'canvas building' }
+RiTorchDiffPresenter >> newRenderer [
+
+	^ (RiTorchRenderer model: model aesthetics: self aesthetics highlighingController: highlighingController)
+		  whenNodeSelectedDo: nodeSelectedBlock;
+		  whenNodesHighlightedDo: nodesHighlightedBlock;
+		  whenNodeExpandToggledDo: nodeExpandToggledBlock;
+		  yourself
 ]
 
 { #category : 'initialization' }
@@ -222,25 +255,12 @@ RiTorchDiffPresenter >> newRootModelToggleButtonFor: aSymbol label: label icon: 
 { #category : 'initialization' }
 RiTorchDiffPresenter >> newSettingsToolBar [
 
-	| settingsButton connectHierarchiesButton iterateNextButton iterateBackButton zoomToFitButton zoomInButton zoomOutButton expandAllButton refreshButton collapseAllButton |
+	| settingsButton connectHierarchiesButton zoomToFitButton zoomInButton zoomOutButton expandAllButton refreshButton collapseAllButton |
 	connectHierarchiesButton := self
 		                            newRootModelToggleButtonFor: #connectHierarchies
 		                            label: 'Hierarchy'
 		                            icon: #hierarchy
 		                            help: 'Whether connect subclasses or leave them free.'.
-	iterateNextButton := (self instantiate: SpToolbarButtonPresenter)
-		                     label: 'Next';
-		                     icon: (self iconNamed: #forward);
-		                     help: 'Select next leaf in the tree';
-		                     action: [ (model at: #blockForIterateNext) value ];
-		                     yourself.
-	iterateBackButton := (self instantiate: SpToolbarButtonPresenter)
-		                     label: 'Back';
-		                     icon: (self iconNamed: #back);
-		                     help: 'Select previous leaf in the tree';
-		                     action: [ (model at: #blockForIterateBack) value ];
-		                     yourself.
-
 	zoomToFitButton := (self instantiate: SpToolbarButtonPresenter)
 		                   label: 'Fit Zoom';
 		                   icon: (self iconNamed: #glamorousZoomToFit);
@@ -264,13 +284,13 @@ RiTorchDiffPresenter >> newSettingsToolBar [
 		                     label: 'Collapse All';
 		                     icon: (self iconNamed: #haloDup);
 		                     help: 'Collapse all visual objects.';
-		                     action: [ (model at: #blockWhenNodeCollapseAll) value ];
+		                     action: [ collapseAllBlock value ];
 		                     yourself.
 	expandAllButton := (self instantiate: SpToolbarButtonPresenter)
 		                   label: 'Expand All';
 		                   icon: (self iconNamed: #haloDrag);
 		                   help: 'Expand all visual objects.';
-		                   action: [ (model at: #blockWhenNodeExpandAll) value ];
+		                   action: [ expandAllBlock value ];
 		                   yourself.
 
 	refreshButton := (self instantiate: SpToolbarButtonPresenter)
@@ -399,6 +419,41 @@ RiTorchDiffPresenter >> shapeForPackage: packageIceNode containing: iceNodes [
 RiTorchDiffPresenter >> superclassNameOf: iceNode [
 
 	^ iceNode value definition propertyDefinitions detect: [ :each | each name = #superclassName ] ifFound: [ :found | found propertyValue ] ifNone: [ nil ]
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenCollapseAllDo: aBlock [
+	"aBlock is evaluated when the user asks to fold all the nodes."
+
+	collapseAllBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenExpandAllDo: aBlock [
+	"aBlock is evaluated when the user asks to unfold all the nodes."
+
+	expandAllBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenNodeExpandToggledDo: aBlock [
+	"aBlock receives the node of a double-clicked shape, to fold or unfold."
+
+	nodeExpandToggledBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenNodeSelectedDo: aBlock [
+	"aBlock receives the node of a clicked shape."
+
+	nodeSelectedBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenNodesHighlightedDo: aBlock [
+	"aBlock receives a collection with the node of the hovered shape, empty when the mouse leaves it."
+
+	nodesHighlightedBlock := aBlock
 ]
 
 { #category : 'canvas building' }

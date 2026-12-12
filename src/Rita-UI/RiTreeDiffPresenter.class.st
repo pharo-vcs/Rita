@@ -5,7 +5,9 @@ Class {
 		'treeTable',
 		'highlightDeferrer',
 		'iceNodeCollectionToHighlight',
-		'checkedSelectionUpdateBlock'
+		'checkedSelectionUpdateBlock',
+		'nodesHighlightedBlock',
+		'expandedIceNodesChangedBlock'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -151,15 +153,11 @@ RiTreeDiffPresenter >> expandedIceNodes [
 
 { #category : 'highlighting' }
 RiTreeDiffPresenter >> hackFastTableForSecondaryHighligthing: table [
+
 	table beRitaContainer.
 	table container
-		blockForMouseEnter: [ :rowIndex | 
-			(model at: #blockWhenNodesHighlighted)
-				value: {(table dataSource realElementAt: rowIndex)} ];
-		blockForMouseLeave: [ :rowIndex |
-			(model at: #blockWhenNodesHighlighted) value: #() ].
-
-
+		blockForMouseEnter: [ :rowIndex | nodesHighlightedBlock value: { (table dataSource realElementAt: rowIndex) } ];
+		blockForMouseLeave: [ :rowIndex | nodesHighlightedBlock value: #(  ) ]
 ]
 
 { #category : 'highlighting' }
@@ -173,7 +171,12 @@ RiTreeDiffPresenter >> initialize [
 
 	super initialize.
 
-	highlightDeferrer := OmDeferrer send: #refreshHighlight to: self after: 100 milliSeconds
+	highlightDeferrer := OmDeferrer send: #refreshHighlight to: self after: 100 milliSeconds.
+
+	"Do nothing until someone subscribes with the when...Do: methods."
+	nodesHighlightedBlock := [ :iceNodes |  ].
+	expandedIceNodesChangedBlock := [ ].
+	checkedSelectionUpdateBlock := [ ]
 ]
 
 { #category : 'initialization' }
@@ -182,7 +185,6 @@ RiTreeDiffPresenter >> initializePresenters [
 	treeTable := self newTreeTable.
 	treeTable
 		children: [ :each | each children ];
-		whenSelectionChangedDo: [ :selection | (model at: #blockWhenNodeSelected) value: selection selectedItem ];
 		contextMenu: [ self contextMenuForTable ];
 		addColumn: (SpCompositeTableColumn withAll: {
 			 (SpCheckBoxTableColumn new
@@ -223,9 +225,10 @@ RiTreeDiffPresenter >> model: aModel [
 
 { #category : 'expand/collapse' }
 RiTreeDiffPresenter >> refreshExpand [
+
 	self flag: #todo. "Try to avoid race conditions..."
 	highlightDeferrer flush.
-	(model at: #blockWhenExpandedIceNodesChanged) value
+	expandedIceNodesChangedBlock value
 ]
 
 { #category : 'highlighting' }
@@ -307,4 +310,25 @@ RiTreeDiffPresenter >> whenCheckedSelectionChangedDo: aBlock [
 	"I save an action to execute when the use click the checkboxes of the tree."
 
 	checkedSelectionUpdateBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTreeDiffPresenter >> whenExpandedIceNodesChangedDo: aBlock [
+	"aBlock is evaluated when the user folds or unfolds nodes, after I updated #expandedIceNodes."
+
+	expandedIceNodesChangedBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTreeDiffPresenter >> whenNodeSelectedDo: aBlock [
+	"aBlock receives the selected node, or nil when the selection is empty."
+
+	treeTable whenSelectionChangedDo: [ :selection | aBlock value: selection selectedItem ]
+]
+
+{ #category : 'enumerating' }
+RiTreeDiffPresenter >> whenNodesHighlightedDo: aBlock [
+	"aBlock receives a collection with the hovered node, empty when the mouse leaves it."
+
+	nodesHighlightedBlock := aBlock
 ]

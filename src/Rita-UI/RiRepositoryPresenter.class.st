@@ -33,8 +33,9 @@ RiRepositoryPresenter >> connectPresenters [
 
 	"Bindings are not added before building."
 	self whenBuiltDo: [
-		self bindKeyCombination: $n meta toAction: [ (model at: #blockForIterateNext) value ].
-		self bindKeyCombination: $b meta toAction: [ (model at: #blockForIterateBack) value ] ]
+		self
+			bindKeyCombination: $n meta toAction: [ self currentFullDiffPresenterIfPresent: [ :fullDiffPresenter | fullDiffPresenter selectNextIceNode ] ];
+			bindKeyCombination: $b meta toAction: [ self currentFullDiffPresenterIfPresent: [ :fullDiffPresenter | fullDiffPresenter selectBackIceNode ] ] ]
 ]
 
 { #category : 'private' }
@@ -98,21 +99,9 @@ RiRepositoryPresenter >> isForRepository: aRiRepository [
 
 { #category : 'updating' }
 RiRepositoryPresenter >> refreshOnModelUpdate [
+
 	model at: #pinDiffModels put: OrderedCollection new.
-	
-	model at: #blockWhenPinsChanged put: [
-		"Refresh only table to show the pin: the detail will refresh on next table selection."
-		repositoryCommitsPresenter refreshOnPinsUpdate ].
-
-	model at: #blockForIterateNext put: [
-		self currentFullDiffPresenterIfPresent: [ :p |
-			p selectNextIceNode ] ].
-	model at: #blockForIterateBack put: [
-		self currentFullDiffPresenterIfPresent: [ :p |
-			p selectBackIceNode ] ].
-
-	repositoryCommitsPresenter model: model.
-
+	repositoryCommitsPresenter model: model
 ]
 
 { #category : 'updating' }

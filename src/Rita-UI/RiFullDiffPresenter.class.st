@@ -11,12 +11,33 @@ Class {
 	#tag : 'Spec-Diff'
 }
 
+{ #category : 'actions' }
+RiFullDiffPresenter >> collapseAll [
+
+	(model at: #iceDiff) tree childrenDo: [ :iceNode |
+		treeDiffPresenter
+			selectIceNode: iceNode;
+			doCollapseWithAllChildren ]
+]
+
 { #category : 'initialization' }
 RiFullDiffPresenter >> connectPresenters [
+	"The canvas never folds or unfolds a node itself: it asks the tree, which then tells that the expanded nodes changed."
 
 	super connectPresenters.
 
-	treeDiffPresenter whenCheckedSelectionChangedDo: [ torchDiffPresenter refreshOnCheckedIceNodesChanged ]
+	treeDiffPresenter
+		whenNodeSelectedDo: [ :iceNode | self selectIceNode: iceNode ];
+		whenNodesHighlightedDo: [ :iceNodes | self highlightIceNodes: iceNodes ];
+		whenExpandedIceNodesChangedDo: [ self refreshOnExpandedIceNodesChanged ];
+		whenCheckedSelectionChangedDo: [ torchDiffPresenter refreshOnCheckedIceNodesChanged ].
+
+	torchDiffPresenter
+		whenNodeSelectedDo: [ :iceNode | self selectIceNode: iceNode ];
+		whenNodesHighlightedDo: [ :iceNodes | self highlightIceNodes: iceNodes ];
+		whenNodeExpandToggledDo: [ :iceNode | self toggleExpandIceNode: iceNode ];
+		whenExpandAllDo: [ self expandAll ];
+		whenCollapseAllDo: [ self collapseAll ]
 ]
 
 { #category : 'layout' }
@@ -31,6 +52,22 @@ RiFullDiffPresenter >> defaultLayout [
 				   add: sourceDiffWidget;
 				   yourself);
 		  yourself
+]
+
+{ #category : 'actions' }
+RiFullDiffPresenter >> expandAll [
+
+	(model at: #iceDiff) tree childrenDo: [ :iceNode |
+		treeDiffPresenter
+			selectIceNode: iceNode;
+			doExpandWithAllChildren ]
+]
+
+{ #category : 'actions' }
+RiFullDiffPresenter >> highlightIceNodes: iceNodes [
+
+	treeDiffPresenter highlightIceNode: iceNodes.
+	torchDiffPresenter highlightIceNode: iceNodes
 ]
 
 { #category : 'initialization' }
@@ -51,35 +88,23 @@ RiFullDiffPresenter >> nodesToIterate [
 ]
 
 { #category : 'updating' }
+RiFullDiffPresenter >> refreshOnExpandedIceNodesChanged [
+
+	torchDiffPresenter
+		refreshOnModelUpdate;
+		refreshOnCheckedIceNodesChanged.
+	treeDiffPresenter refreshOnCheckedIceNodesChanged
+]
+
+{ #category : 'updating' }
 RiFullDiffPresenter >> refreshOnModelUpdate [
 
 	| modelCopy |
 	modelCopy := model copy
-		             add: #blockWhenNodeSelected -> [ :iceNode | self selectIceNode: iceNode ];
-		             add: #blockWhenNodeExpandToggle -> [ :iceNode | "Note this is uni-directional: It delegates from
-			double-click on a box to the tree toggle."
-					             treeDiffPresenter selectIceNode: iceNode.
-					             treeDiffPresenter doToggleExpandOneLevel ];
-		             add: #blockWhenNodeExpandAll -> [
-					             (model at: #iceDiff) tree childrenDo: [ :each |
-								             treeDiffPresenter selectIceNode: each.
-								             treeDiffPresenter doExpandWithAllChildren ] ];
-		             add: #blockWhenNodeCollapseAll -> [
-					             (model at: #iceDiff) tree childrenDo: [ :each |
-								             treeDiffPresenter selectIceNode: each.
-								             treeDiffPresenter doCollapseWithAllChildren ] ];
-		             add: #blockWhenNodesHighlighted -> [ :iceNodeCollection |
-					             treeDiffPresenter highlightIceNode: iceNodeCollection.
-					             torchDiffPresenter highlightIceNode: iceNodeCollection ];
-		             add: #blockWhenExpandedIceNodesChanged -> [
-					             torchDiffPresenter
-						             refreshOnModelUpdate;
-						             refreshOnCheckedIceNodesChanged.
-					             treeDiffPresenter refreshOnCheckedIceNodesChanged ];
-		             add: #diffQuery -> (RiDiffQuery new
-				              diff: (model at: #iceDiff);
-				              onlyConsiderChanged: (model at: #root) considerOnlyChanged;
-				              yourself);
+		             at: #diffQuery put: (RiDiffQuery new
+			              diff: (model at: #iceDiff);
+			              onlyConsiderChanged: (model at: #root) considerOnlyChanged;
+			              yourself);
 		             yourself.
 
 	torchDiffPresenter model: modelCopy.
@@ -133,4 +158,12 @@ RiFullDiffPresenter >> selectNextIceNode [
 			iceNodes at: index + 1 ].
 
 	self selectIceNode: iceNode
+]
+
+{ #category : 'actions' }
+RiFullDiffPresenter >> toggleExpandIceNode: iceNode [
+
+	treeDiffPresenter
+		selectIceNode: iceNode;
+		doToggleExpandOneLevel
 ]

@@ -40,9 +40,9 @@ Class {
 
 { #category : 'pin/unpin commits' }
 RiRepositoryCommitsPresenter >> actionAddPin: aRiElement [
-	(model at: #pinDiffModels)
-		add: (RiPinDiffModel sourceRiElement: aRiElement).
-	(model at: #blockWhenPinsChanged) value
+
+	(model at: #pinDiffModels) add: (RiPinDiffModel sourceRiElement: aRiElement).
+	self refreshOnPinsUpdate
 ]
 
 { #category : 'search' }
@@ -119,9 +119,9 @@ RiRepositoryCommitsPresenter >> actionLoadCommit: aRiCommit [
 
 { #category : 'pin/unpin commits' }
 RiRepositoryCommitsPresenter >> actionRemovePin: aRiElement [
-	(model at: #pinDiffModels)
-		removeAllSuchThat: [ :each | each sourceRiElement = aRiElement ].
-	(model at: #blockWhenPinsChanged) value
+
+	(model at: #pinDiffModels) removeAllSuchThat: [ :pinDiffModel | pinDiffModel sourceRiElement = aRiElement ].
+	self refreshOnPinsUpdate
 ]
 
 { #category : 'search' }
@@ -508,6 +508,8 @@ RiRepositoryCommitsPresenter >> refreshOnModelUpdate [
 
 { #category : 'accessing' }
 RiRepositoryCommitsPresenter >> refreshOnPinsUpdate [
+	"Refresh only the table to show the pins: the pages of the diffs will refresh on the next selection."
+
 	self refreshOnAvatarsUpdate
 ]
 
