@@ -100,7 +100,6 @@ RiRepositoryPresenter >> isForRepository: aRiRepository [
 { #category : 'updating' }
 RiRepositoryPresenter >> refreshOnModelUpdate [
 
-	model at: #pinDiffModels put: OrderedCollection new.
 	repositoryCommitsPresenter model: model
 ]
 
@@ -134,7 +133,7 @@ RiRepositoryPresenter >> selectElements: aCollectionOfRiElement [
 	aCollectionOfRiElement ifEmpty: [ ^ self ].
 	selectedRiAbstractElement := self riElementFor: aCollectionOfRiElement.
 	notebook removeAll.
-	(selectedRiAbstractElement diffModelsWithPins: (model at: #pinDiffModels)) do: [ :diffModel | self addPageFor: diffModel to: selectedRiAbstractElement ].
+	(selectedRiAbstractElement diffModelsWithPins: repositoryCommitsPresenter pinDiffModels) do: [ :diffModel | self addPageFor: diffModel to: selectedRiAbstractElement ].
 	notebook pages ifNotEmpty: [ notebook selectPage: notebook pages first ].
 	commitDetailsWidget text: selectedRiAbstractElement commitText
 ]

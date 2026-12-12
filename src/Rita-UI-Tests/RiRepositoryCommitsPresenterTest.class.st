@@ -1,5 +1,5 @@
 "
-I check how `RiRepositoryCommitsPresenter>>#searchCommits:` runs a search in the background: the search button is disabled until the answer, the results are kept in the model, and the button is enabled again after a failure.
+I check how `RiRepositoryCommitsPresenter>>#searchCommits:` runs a search in the background: the search button is disabled until the answer, the results are kept, and the button is enabled again after a failure. I also check the pins it keeps.
 
 The presenter is not built and searches a `RiMatchingRepositoryStub`. The answer comes from a future, so the tests wait for it with a timeout.
 
@@ -40,6 +40,28 @@ RiRepositoryCommitsPresenterTest >> setUp [
 ]
 
 { #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testAddPinPinsOnlyTheGivenCommit [
+
+	| commit |
+	commit := RiCommit new.
+	presenter actionAddPin: commit.
+	self assert: (presenter isPinned: commit).
+	self deny: (presenter isPinned: RiCommit new).
+	self assert: presenter pinDiffModels size equals: 1
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testRemovePinUnpinsTheCommit [
+
+	| commit |
+	commit := RiCommit new.
+	presenter actionAddPin: commit.
+	presenter actionRemovePin: commit.
+	self deny: (presenter isPinned: commit).
+	self assertEmpty: presenter pinDiffModels
+]
+
+{ #category : 'tests' }
 RiRepositoryCommitsPresenterTest >> testSearchCommitsDisablesTheSearchButtonUntilTheResultsAreShown [
 
 	| search |
@@ -63,15 +85,17 @@ RiRepositoryCommitsPresenterTest >> testSearchCommitsEnablesTheSearchButtonAfter
 ]
 
 { #category : 'tests' }
-RiRepositoryCommitsPresenterTest >> testSearchCommitsShowsTheResultsInTheModel [
+RiRepositoryCommitsPresenterTest >> testSearchCommitsKeepsTheResults [
 
-	| search |
+	| search commit |
+	commit := RiCommit new.
 	search := RiCommitSearch new.
 	search commitId: 'abc'.
-	repository results: #(  ).
+	repository results: { commit }.
+	self deny: presenter hasSearchResults.
 	presenter searchCommits: search.
-	self waitUntil: [ presenter model includesKey: #elementsInSearchResult ].
-	self assert: (presenter model at: #elementsInSearchResult) equals: #(  )
+	self waitUntil: [ presenter hasSearchResults ].
+	self assert: (presenter searchResultIncudes: commit)
 ]
 
 { #category : 'private' }

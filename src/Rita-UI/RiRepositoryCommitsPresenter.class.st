@@ -14,6 +14,8 @@ Selecting a scope fills my table with the elements of that scope (see `RiScope>>
 The local clone, branch and tag scopes come directly from the repository marks. Pull requests require the GitHub API and a slow network request, so I do not fetch them by default: the button at the right of the scope drop down fetches them in the background and adds one scope per open pull request. That button is only enabled for repositories with a GitHub remote, and it is disabled once the pull requests are fetched.
 
 I also have a toolbar with some actions such as a search, previous, next...
+
+I keep the pinned commits and the results of the last search. `RiRepositoryPresenter` asks me the pins to add a page of diff for each of them. A refresh keeps the pins and forgets the search results.
 "
 Class {
 	#name : 'RiRepositoryCommitsPresenter',
@@ -31,7 +33,9 @@ Class {
 		'pullRequests',
 		'fetchPullRequestsButton',
 		'fetchingPullRequests',
-		'searchButton'
+		'searchButton',
+		'pinDiffModels',
+		'searchResults'
 	],
 	#category : 'Rita-UI-Spec-Repository',
 	#package : 'Rita-UI',
@@ -41,13 +45,14 @@ Class {
 { #category : 'pin/unpin commits' }
 RiRepositoryCommitsPresenter >> actionAddPin: aRiElement [
 
-	(model at: #pinDiffModels) add: (RiPinDiffModel sourceRiElement: aRiElement).
+	pinDiffModels add: (RiPinDiffModel sourceRiElement: aRiElement).
 	self refreshOnPinsUpdate
 ]
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionCleanSearchResults [
-	model at: #elementsInSearchResult put: #().
+
+	searchResults := #(  ).
 	self refreshOnSearchResultsUpdate
 ]
 
@@ -80,27 +85,18 @@ RiRepositoryCommitsPresenter >> actionForceRefresh [
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionJumpToNextInSearchResults [
-	| results elementToJump |
-	results := model at: #elementsInSearchResult.
-	elementToJump := table selection isEmpty
-		ifTrue: [ results first ]
-		ifFalse: [ | selectedElement |
-			selectedElement := table selection selectedItem.
-			results after: selectedElement ifAbsent: [ results first ] ].
+
+	| elementToJump |
+	elementToJump := table selection isEmpty ifTrue: [ searchResults first ] ifFalse: [ searchResults after: table selection selectedItem ifAbsent: [ searchResults first ] ].
 	table selectItem: elementToJump scrollToSelection: true
 ]
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionJumpToPreviousInSearchResults [
-	| results elementToJump |
-	results := model at: #elementsInSearchResult.
-	elementToJump := table selection isEmpty
-		ifTrue: [ results last ]
-		ifFalse: [ | selectedElement |
-			selectedElement := table selection selectedItem.
-			results before: selectedElement ifAbsent: [ results last ] ].
-	table selectItem: elementToJump scrollToSelection: true
 
+	| elementToJump |
+	elementToJump := table selection isEmpty ifTrue: [ searchResults last ] ifFalse: [ searchResults before: table selection selectedItem ifAbsent: [ searchResults last ] ].
+	table selectItem: elementToJump scrollToSelection: true
 ]
 
 { #category : 'actions' }
@@ -120,7 +116,7 @@ RiRepositoryCommitsPresenter >> actionLoadCommit: aRiCommit [
 { #category : 'pin/unpin commits' }
 RiRepositoryCommitsPresenter >> actionRemovePin: aRiElement [
 
-	(model at: #pinDiffModels) removeAllSuchThat: [ :pinDiffModel | pinDiffModel sourceRiElement = aRiElement ].
+	pinDiffModels removeAllSuchThat: [ :pinDiffModel | pinDiffModel sourceRiElement = aRiElement ].
 	self refreshOnPinsUpdate
 ]
 
@@ -303,7 +299,8 @@ RiRepositoryCommitsPresenter >> hasGitHubRemote [
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> hasSearchResults [
-	^ (model at: #elementsInSearchResult) notEmpty
+
+	^ searchResults isNotEmpty
 ]
 
 { #category : 'initialization' }
@@ -313,7 +310,9 @@ RiRepositoryCommitsPresenter >> initialize [
 
 	avatarByEmail := Dictionary new.
 	presenterWidthInPercent := 15.
-	fetchingPullRequests := false
+	fetchingPullRequests := false.
+	pinDiffModels := OrderedCollection new.
+	searchResults := #(  )
 ]
 
 { #category : 'initialization' }
@@ -441,7 +440,14 @@ RiRepositoryCommitsPresenter >> invalidatePullRequests [
 { #category : 'pin/unpin commits' }
 RiRepositoryCommitsPresenter >> isPinned: aRiElement [
 
-	^ (model at: #pinDiffModels ifAbsent: [ OrderedCollection new ]) anySatisfy: [ :each | each sourceRiElement = aRiElement ]
+	^ pinDiffModels anySatisfy: [ :pinDiffModel | pinDiffModel sourceRiElement = aRiElement ]
+]
+
+{ #category : 'accessing' }
+RiRepositoryCommitsPresenter >> pinDiffModels [
+	"Answer a `RiPinDiffModel` for each commit the user pinned."
+
+	^ pinDiffModels
 ]
 
 { #category : 'accessing' }
@@ -496,7 +502,7 @@ RiRepositoryCommitsPresenter >> refreshOnModelUpdate [
 
 	self riRepository ensureProcessed.
 
-	model at: #elementsInSearchResult put: #(  ).
+	searchResults := #(  ).
 	rowBuilder refresh.
 
 	self refreshOnScopeDropDown.
@@ -575,8 +581,8 @@ RiRepositoryCommitsPresenter >> searchCommits: aRiCommitSearch [
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> searchResultIncudes: aRiElement [
-	^ aRiElement isUncommited not
-		and: [ (model at: #elementsInSearchResult) includes: aRiElement ]
+
+	^ aRiElement isUncommited not and: [ searchResults includes: aRiElement ]
 ]
 
 { #category : 'actions' }
@@ -607,7 +613,7 @@ RiRepositoryCommitsPresenter >> showSearchResults: aCollectionOfCommits [
 
 	searchButton enabled: true.
 	self inform: aCollectionOfCommits size asString , ' commits found'.
-	model at: #elementsInSearchResult put: aCollectionOfCommits.
+	searchResults := aCollectionOfCommits.
 	self refreshOnSearchResultsUpdate.
 	aCollectionOfCommits ifNotEmpty: [ self actionJumpToNextInSearchResults ]
 ]
