@@ -86,17 +86,13 @@ RiRepositoryCommitsPresenter >> actionForceRefresh [
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionJumpToNextInSearchResults [
 
-	| elementToJump |
-	elementToJump := table selection isEmpty ifTrue: [ searchResults first ] ifFalse: [ searchResults after: table selection selectedItem ifAbsent: [ searchResults first ] ].
-	table selectItem: elementToJump scrollToSelection: true
+	self selectRiElement: (table selection isEmpty ifTrue: [ searchResults first ] ifFalse: [ searchResults after: table selection selectedItem ifAbsent: [ searchResults first ] ])
 ]
 
 { #category : 'search' }
 RiRepositoryCommitsPresenter >> actionJumpToPreviousInSearchResults [
 
-	| elementToJump |
-	elementToJump := table selection isEmpty ifTrue: [ searchResults last ] ifFalse: [ searchResults before: table selection selectedItem ifAbsent: [ searchResults last ] ].
-	table selectItem: elementToJump scrollToSelection: true
+	self selectRiElement: (table selection isEmpty ifTrue: [ searchResults last ] ifFalse: [ searchResults before: table selection selectedItem ifAbsent: [ searchResults last ] ])
 ]
 
 { #category : 'actions' }
@@ -587,7 +583,11 @@ RiRepositoryCommitsPresenter >> searchResultIncudes: aRiElement [
 
 { #category : 'actions' }
 RiRepositoryCommitsPresenter >> selectRiElement: aRiElement [
-	table selectItem: aRiElement scrollToSelection: true
+	"Select only aRiElement. The table accepts several selected commits, and would otherwise add it to the selection."
+
+	table
+		unselectAll;
+		selectItem: aRiElement scrollToSelection: true
 ]
 
 { #category : 'actions' }

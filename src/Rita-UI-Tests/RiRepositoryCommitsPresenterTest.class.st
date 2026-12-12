@@ -51,6 +51,32 @@ RiRepositoryCommitsPresenterTest >> testAddPinPinsOnlyTheGivenCommit [
 ]
 
 { #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testJumpInSearchResultsMovesTheSelection [
+
+	| table first second other |
+	first := RiCommit new.
+	second := RiCommit new.
+	other := RiCommit new.
+	table := presenter instVarNamed: 'table'.
+	table
+		items: {
+			other.
+			first.
+			second };
+		selectItem: other.
+	presenter showSearchResults: {
+		first.
+		second }.
+	self assertCollection: presenter selectedElements hasSameElements: { first }.
+	presenter actionJumpToNextInSearchResults.
+	self assertCollection: presenter selectedElements hasSameElements: { second }.
+	presenter actionJumpToNextInSearchResults.
+	self assertCollection: presenter selectedElements hasSameElements: { first }.
+	presenter actionJumpToPreviousInSearchResults.
+	self assertCollection: presenter selectedElements hasSameElements: { second }
+]
+
+{ #category : 'tests' }
 RiRepositoryCommitsPresenterTest >> testRemovePinUnpinsTheCommit [
 
 	| commit |
