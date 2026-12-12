@@ -3,7 +3,7 @@ I am the canvas of a diff, next to its tree in `RiFullDiffPresenter`, with a too
 
 Each unfolded package is a rectangle around its classes, traits and method extensions, in which subclasses are drawn under their superclass when it is in the same package. Each folded package is a small titled box, and the plain files share one box. The canvas then packs these shapes to fill its width.
 
-`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`, which also gives me the unfolded nodes of the tree with `#expandedIceNodes:`. This presenter subscribes with my `when...Do:` methods to what the user does on the shapes and the toolbar: I never fold or unfold a node myself.
+`RiTorchRenderer` builds the shapes, and `RiHighlightingController` draws on them what the tree selects, hovers or unchecks. My model is the `RiDiffQuery` I share with the tree. `RiFullDiffPresenter>>#refreshOnModelUpdate` also gives me the unfolded nodes of the tree with `#expandedIceNodes:`. This presenter subscribes with my `when...Do:` methods to what the user does on the shapes and the toolbar: I never fold or unfold a node myself.
 
 Instance variables:
 - roassalPresenter: the presenter of the canvas, which rebuilds it on refresh.
@@ -11,6 +11,7 @@ Instance variables:
 - highlighingController: the controller of the outlines, shadows and move arrows of the current canvas.
 - canvas: the current canvas.
 - renderer: the builder of the shapes of the current canvas.
+- rootModel: the `RiRootModel` that keeps the choices shared by all the diffs: whether to show the hierarchies and the legend.
 - expandedIceNodes: the nodes to draw unfolded, the same set as the one the tree updates.
 - shadowedIceNodes: the nodes unchecked in the tree, to shadow each time the canvas is drawn.
 - previousExpandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
@@ -36,7 +37,8 @@ Class {
 		'expandAllBlock',
 		'collapseAllBlock',
 		'previousExpandedIceNodes',
-		'shadowedIceNodes'
+		'shadowedIceNodes',
+		'rootModel'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -72,11 +74,10 @@ RiTorchDiffPresenter >> buildCanvas [
 RiTorchDiffPresenter >> buildClassesTraitsExtensionsAndConnections [
 	"Draw each unfolded package as a rectangle around its classes, traits and method extensions, and each folded package as a titled box."
 
-	| query iceNodes drawnPackageIceNodes |
-	query := model at: #diffQuery.
-	iceNodes := query nodesForBehaviors , query nodesForMethodExtensions select: [ :each | renderer areAllParentsExpanded: each ].
+	| iceNodes drawnPackageIceNodes |
+	iceNodes := model nodesForBehaviors , model nodesForMethodExtensions select: [ :each | renderer areAllParentsExpanded: each ].
 	drawnPackageIceNodes := IdentitySet new.
-	query nodesForPackages do: [ :packageIceNode |
+	model nodesForPackages do: [ :packageIceNode |
 		(renderer isExpanded: packageIceNode)
 			ifTrue: [
 				(renderer areAllParentsExpanded: packageIceNode) ifTrue: [
@@ -90,16 +91,11 @@ RiTorchDiffPresenter >> buildClassesTraitsExtensionsAndConnections [
 
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> buildFileStructureAndConnections [
-	| query iceNodes |
-	query := model at: #diffQuery.
 
-	iceNodes := query nodesForFiles
-		select: [ :each | renderer areAllParentsExpanded: each ].
+	| iceNodes |
+	iceNodes := model nodesForFiles select: [ :each | renderer areAllParentsExpanded: each ].
 
-	iceNodes ifNotEmpty: [
-		canvas add: (renderer shapeForFilesBox: iceNodes) ]
-	
-	
+	iceNodes ifNotEmpty: [ canvas add: (renderer shapeForFilesBox: iceNodes) ]
 ]
 
 { #category : 'canvas building' }
@@ -216,6 +212,7 @@ RiTorchDiffPresenter >> initialize [
 
 	super initialize.
 
+	rootModel := RiRootModel new.
 	expandedIceNodes := IdentitySet new.
 	shadowedIceNodes := IdentitySet new.
 
@@ -237,7 +234,7 @@ RiTorchDiffPresenter >> initializePresenters [
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> newRenderer [
 
-	^ (RiTorchRenderer model: model aesthetics: self aesthetics highlighingController: highlighingController)
+	^ (RiTorchRenderer rootModel: rootModel aesthetics: self aesthetics highlighingController: highlighingController)
 		  expandedIceNodes: expandedIceNodes;
 		  whenNodeSelectedDo: nodeSelectedBlock;
 		  whenNodesHighlightedDo: nodesHighlightedBlock;
@@ -404,7 +401,15 @@ RiTorchDiffPresenter >> refreshOnModelUpdate [
 
 { #category : 'accessing' }
 RiTorchDiffPresenter >> rootModel [
-	^ model at: #root
+
+	^ rootModel
+]
+
+{ #category : 'accessing' }
+RiTorchDiffPresenter >> rootModel: aRiRootModel [
+	"Set the model that keeps the choices shared by all the diffs, such as whether to show the hierarchies and the legend. Send me before #model:."
+
+	rootModel := aRiRootModel
 ]
 
 { #category : 'accessing' }

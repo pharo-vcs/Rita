@@ -9,7 +9,7 @@ Instance variables:
 - methodShapeCreatorVisitor: the builder of the bar of each method.
 - highlighingController: the controller that indexes the shapes and draws on them.
 - aesthetics: the colours, sizes and borders to use.
-- model: the dictionary of the diff presenter.
+- rootModel: announces the popups the user opens.
 - expandedIceNodes: the nodes to draw unfolded.
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
@@ -22,11 +22,11 @@ Class {
 		'methodShapeCreatorVisitor',
 		'highlighingController',
 		'aesthetics',
-		'model',
 		'nodeSelectedBlock',
 		'nodesHighlightedBlock',
 		'nodeExpandToggledBlock',
-		'expandedIceNodes'
+		'expandedIceNodes',
+		'rootModel'
 	],
 	#category : 'Rita-Roassal3-Rendering',
 	#package : 'Rita-Roassal3',
@@ -34,11 +34,11 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiTorchRenderer class >> model: aModel aesthetics: aestetics highlighingController: highlighingController [
+RiTorchRenderer class >> rootModel: aRiRootModel aesthetics: aestetics highlighingController: highlighingController [
 
 	^ self basicNew
 		  aesthetics: aestetics;
-		  initializeWithModel: aModel highlighingController: highlighingController;
+		  initializeWithRootModel: aRiRootModel highlighingController: highlighingController;
 		  yourself
 ]
 
@@ -59,7 +59,7 @@ RiTorchRenderer >> aesthetics: anObject [
 { #category : 'popup building' }
 RiTorchRenderer >> announceAction: aSymbol iceNode: iceNode [
 
-	(model at: #root) announceAction: aSymbol iceNode: iceNode
+	rootModel announceAction: aSymbol iceNode: iceNode
 ]
 
 { #category : 'hooks' }
@@ -185,11 +185,11 @@ RiTorchRenderer >> initialize [
 ]
 
 { #category : 'initialization' }
-RiTorchRenderer >> initializeWithModel: aModel highlighingController: aHighlighingController [
+RiTorchRenderer >> initializeWithRootModel: aRiRootModel highlighingController: aHighlighingController [
 
 	self initialize.
 
-	model := aModel.
+	rootModel := aRiRootModel.
 	highlighingController := aHighlighingController.
 	methodShapeCreatorVisitor := RiMethodShapeCreatorVisitor aesthetics: aesthetics.
 	modelDescriptor := RiTorchModelDescriptor new

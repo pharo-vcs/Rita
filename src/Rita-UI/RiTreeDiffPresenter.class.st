@@ -1,7 +1,7 @@
 "
 I am the tree of the changes of a diff, next to its canvas in `RiFullDiffPresenter`. I decide which nodes are unfolded and which are unchecked, and the canvas follows: it draws an unfolded node with its contents, and a shadow over an unchecked one.
 
-My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. The nodes unfolded at first come from `#expandedIceNodes:`, sent before `#model:`. I then update this set in place, because the canvas reads the same one.
+My model is the `RiDiffQuery` I share with the canvas. The nodes unfolded at first come from `#expandedIceNodes:`, sent before `#model:`. I then update this set in place, because the canvas reads the same one.
 
 ## Implementation Notes
 
@@ -252,12 +252,6 @@ RiTreeDiffPresenter >> isChecked: anIceNode [
 	^ (self shadowedIceNodes includes: anIceNode) not
 ]
 
-{ #category : 'accessing' }
-RiTreeDiffPresenter >> model: aModel [
-
-	super model: aModel
-]
-
 { #category : 'expand/collapse' }
 RiTreeDiffPresenter >> refreshExpand [
 
@@ -294,10 +288,8 @@ RiTreeDiffPresenter >> refreshOnCheckedIceNodesChanged [
 
 { #category : 'updating' }
 RiTreeDiffPresenter >> refreshOnModelUpdate [
-	| iceNodes |
-	iceNodes := (model at: #iceDiff) tree children.
-	treeTable roots: iceNodes.
 
+	treeTable roots: model treeToQuery children
 ]
 
 { #category : 'highlighting' }

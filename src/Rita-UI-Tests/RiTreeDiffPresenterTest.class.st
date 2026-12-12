@@ -72,8 +72,8 @@ RiTreeDiffPresenterTest >> setUp [
 	presenter
 		whenExpandedIceNodesChangedDo: [ refreshCount := refreshCount + 1 ];
 		expandedIceNodes: expandedNodes;
-		model: (Dictionary new
-			 at: #iceDiff put: (RiceDiff basicNew
+		model: (RiDiffQuery new
+			 diff: (RiceDiff basicNew
 				  instVarNamed: #tree put: root;
 				  yourself);
 			 yourself)

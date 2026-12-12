@@ -3,7 +3,7 @@ I am the page of a diff: the canvas on the left, and on the right the tree of th
 
 I keep the canvas and the tree in step. They show the same nodes and do not know each other: each one tells me what the user did through its `when...Do:` methods, and I pass it on to the other. The tree owns the expansion, so a double-click on the canvas asks the tree to fold or unfold the node, and the canvas is then rebuilt.
 
-My model is the dictionary built by `RiRepositoryPresenter>>#diffPresenterFor:to:`. I give a copy of it to the canvas and the tree, with a `RiDiffQuery` added. The nodes unfolded at first come from `#expandedIceNodes:`, sent before `#model:`.
+My model is the `RiceDiff` to show. I give the canvas and the tree the same `RiDiffQuery` on it. `RiRepositoryPresenter>>#diffPresenterFor:to:` creates me, and sends `#rootModel:` and `#expandedIceNodes:`, the nodes unfolded at first, before `#model:`.
 
 ## Variables
 
@@ -11,6 +11,7 @@ My model is the dictionary built by `RiRepositoryPresenter>>#diffPresenterFor:to
 
 - **torchDiffPresenter** (`RiTorchDiffPresenter`): the canvas.
 - **treeDiffPresenter** (`RiTreeDiffPresenter`): the tree, which keeps the unfolded and the unchecked nodes.
+- **rootModel** (`RiRootModel`): keeps the choices shared by all the diffs, and announces the selected nodes.
 - **sourceDiffWidget** (`SpDiffPresenter`): the source of the selected node, compared with its former contents.
 "
 Class {
@@ -19,7 +20,8 @@ Class {
 	#instVars : [
 		'torchDiffPresenter',
 		'treeDiffPresenter',
-		'sourceDiffWidget'
+		'sourceDiffWidget',
+		'rootModel'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -29,7 +31,7 @@ Class {
 { #category : 'actions' }
 RiFullDiffPresenter >> collapseAll [
 
-	(model at: #iceDiff) tree childrenDo: [ :iceNode |
+	model tree childrenDo: [ :iceNode |
 		treeDiffPresenter
 			selectIceNode: iceNode;
 			doCollapseWithAllChildren ]
@@ -72,7 +74,7 @@ RiFullDiffPresenter >> defaultLayout [
 { #category : 'actions' }
 RiFullDiffPresenter >> expandAll [
 
-	(model at: #iceDiff) tree childrenDo: [ :iceNode |
+	model tree childrenDo: [ :iceNode |
 		treeDiffPresenter
 			selectIceNode: iceNode;
 			doExpandWithAllChildren ]
@@ -93,6 +95,13 @@ RiFullDiffPresenter >> highlightIceNodes: iceNodes [
 ]
 
 { #category : 'initialization' }
+RiFullDiffPresenter >> initialize [
+
+	super initialize.
+	rootModel := RiRootModel new
+]
+
+{ #category : 'initialization' }
 RiFullDiffPresenter >> initializePresenters [
 
 	torchDiffPresenter := self instantiate: RiTorchDiffPresenter.
@@ -106,7 +115,8 @@ RiFullDiffPresenter >> initializePresenters [
 
 { #category : 'private' }
 RiFullDiffPresenter >> nodesToIterate [
-	^ (treeDiffPresenter model at: #diffQuery) allLeafChildren
+
+	^ treeDiffPresenter model allLeafChildren
 ]
 
 { #category : 'updating' }
@@ -118,19 +128,19 @@ RiFullDiffPresenter >> refreshOnExpandedIceNodesChanged [
 
 { #category : 'updating' }
 RiFullDiffPresenter >> refreshOnModelUpdate [
+	"The canvas and the tree share one query, so that they show the same nodes."
 
-	| modelCopy |
-	modelCopy := model copy
-		             at: #diffQuery put: (RiDiffQuery new
-			              diff: (model at: #iceDiff);
-			              onlyConsiderChanged: (model at: #root) considerOnlyChanged;
-			              yourself);
-		             yourself.
+	| query |
+	query := RiDiffQuery new
+		         diff: model;
+		         onlyConsiderChanged: rootModel considerOnlyChanged;
+		         yourself.
 
 	torchDiffPresenter
+		rootModel: rootModel;
 		expandedIceNodes: treeDiffPresenter expandedIceNodes;
-		model: modelCopy.
-	treeDiffPresenter model: modelCopy
+		model: query.
+	treeDiffPresenter model: query
 ]
 
 { #category : 'updating' }
@@ -138,6 +148,13 @@ RiFullDiffPresenter >> refreshShadows [
 	"Shadow on the canvas the nodes unchecked in the tree."
 
 	torchDiffPresenter shadowIceNodes: treeDiffPresenter shadowedIceNodes
+]
+
+{ #category : 'accessing' }
+RiFullDiffPresenter >> rootModel: aRiRootModel [
+	"Set the model that keeps the choices shared by all the diffs, and to which I tell the selected nodes. Send me before #model:."
+
+	rootModel := aRiRootModel
 ]
 
 { #category : 'actions' }
@@ -161,7 +178,7 @@ RiFullDiffPresenter >> selectBackIceNode [
 RiFullDiffPresenter >> selectIceNode: iceNode [
 
 	iceNode ifNil: [ ^ self ].
-	(model at: #root) announceAction: #select iceNode: iceNode.
+	rootModel announceAction: #select iceNode: iceNode.
 
 	treeDiffPresenter selectIceNode: iceNode.
 	torchDiffPresenter selectIceNode: iceNode.

@@ -33,20 +33,15 @@ RiTorchDiffPresenterTest >> drawCanvas [
 { #category : 'running' }
 RiTorchDiffPresenterTest >> setUp [
 
-	| root diff |
+	| root |
 	super setUp.
 	root := RiceNode value: (RiceNoModification definition: RiceRootDefinition new).
 	packageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Foo')).
 	otherPackageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Bar')).
-	diff := RiceDiff basicNew
-		        instVarNamed: #tree put: root;
-		        yourself.
 	presenter := RiTorchDiffPresenter newApplication: RiSpApplication new.
-	presenter model: (Dictionary new
-		 at: #root put: RiRootModel new;
-		 at: #iceDiff put: diff;
-		 at: #diffQuery put: (RiDiffQuery new
-			  diff: diff;
+	presenter model: (RiDiffQuery new
+		 diff: (RiceDiff basicNew
+			  instVarNamed: #tree put: root;
 			  yourself);
 		 yourself).
 	self drawCanvas
