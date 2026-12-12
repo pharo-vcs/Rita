@@ -1,3 +1,8 @@
+"
+I open a browser on the code of a commit without loading it in the image: I import the packages of the commit in a Ring environment and browse that environment.
+
+I have only class-side methods, used by the context menus of the list of repositories and of the list of commits. I read all the packages of the commit, which takes time on a large repository.
+"
 Class {
 	#name : 'RiCommitBrowseUtility',
 	#superclass : 'Object',

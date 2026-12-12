@@ -1,3 +1,12 @@
+"
+I mark the commit a tag points to.
+
+## Variables
+
+### Instance variables
+
+- **tag** (`Object`): the tag, as given by the backend.
+"
 Class {
 	#name : 'RiTagMark',
 	#superclass : 'RiMark',

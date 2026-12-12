@@ -1,3 +1,12 @@
+"
+I compare the selected commit with a commit the user pinned in the list of commits. I stay until the user removes the pin, and add a page to each single commit selected meanwhile, except the pinned commit itself.
+
+## Variables
+
+### Instance variables
+
+- **sourceRiElement** (`RiElement`): the pinned commit, which is the base of the comparison.
+"
 Class {
 	#name : 'RiPinDiffModel',
 	#superclass : 'RiDiffModel',

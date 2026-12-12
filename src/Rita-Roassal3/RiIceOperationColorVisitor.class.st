@@ -1,3 +1,14 @@
+"
+I visit a `RiceOperation`, such as an addition or a rename, and answer its colour. Use me through `RiAestheticsModel>>#fillColorFor:`.
+
+The former place of a moved entity has the gray of unchanged elements, because the change is drawn at its new place.
+
+## Variables
+
+### Instance variables
+
+- **aesthetics** (`RiAestheticsModel`): gives the colours.
+"
 Class {
 	#name : 'RiIceOperationColorVisitor',
 	#superclass : 'Object',

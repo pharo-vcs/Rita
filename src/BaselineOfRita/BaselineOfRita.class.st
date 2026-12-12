@@ -1,3 +1,8 @@
+"
+I load Rita, a tool that shows git changes as pictures next to their text.
+
+I declare no external dependency. Rita uses the Iceberg, Roassal and Spec that are in the image, and loading the full Roassal project is avoided on purpose.
+"
 Class {
 	#name : 'BaselineOfRita',
 	#superclass : 'BaselineOf',

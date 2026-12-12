@@ -1,3 +1,13 @@
+"
+I mark the commit a branch points to. A local branch and a remote branch of the same short name on the same commit share one mark, so at least one of my two variables is set.
+
+## Variables
+
+### Instance variables
+
+- **local** (`Object`): the local branch, as given by the backend, or nil when the branch is only on a remote.
+- **remote** (`Object`): the remote branch, as given by the backend, or nil when the branch is only local.
+"
 Class {
 	#name : 'RiBranchMark',
 	#superclass : 'RiMark',

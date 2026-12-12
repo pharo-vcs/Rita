@@ -1,3 +1,14 @@
+"
+I announce what the user did on a node of a diff, so that a tool can record how Rita is used. `RiRootModel>>#announceAction:iceNode:` announces me on `RiRootModel>>#actionsAnnouncer`. Nothing in Rita listens to me.
+
+## Variables
+
+### Instance variables
+
+- **timestamp** (`Float`): the time of the action, in seconds since midnight.
+- **kind** (`Symbol`): the action: `#select` for a selected node, `#torchPopup` for the popup of an unfolded node.
+- **data** (`String`): the key of the node.
+"
 Class {
 	#name : 'RiActionAnnouncement',
 	#superclass : 'Announcement',

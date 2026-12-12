@@ -1,3 +1,14 @@
+"
+I visit a `RiceDefinition` and answer its icon, from the icons of Pharo or, for the properties and variables of a class, a badge drawn by `RiAestheticsModel`. Use me through `RiAestheticsModel>>#iconForDefinition:`.
+
+A new kind of definition needs a method here and in `RiDetailedPopupHackyVisitor`.
+
+## Variables
+
+### Instance variables
+
+- **aesthetics** (`RiAestheticsModel`): draws the badges of the properties and variables.
+"
 Class {
 	#name : 'RiIceDefinitionIconVisitor',
 	#superclass : 'Object',

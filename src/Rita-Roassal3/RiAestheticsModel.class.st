@@ -1,3 +1,26 @@
+"
+I decide how a diff looks: the colours, borders, sizes, icons and badges of the canvas, and the text diffs of its popups. The renderer, the legend and the tree all ask me, so that the same change looks the same everywhere.
+
+`RiSpApplication` creates one instance of me, and the presenters reach it with `RiPresenter>>#aesthetics`.
+
+## Implementation Notes
+
+My colours come from the theme of the image. The borders and the colours of the text diffs are computed once, when I am created: after a change of theme, they stay as they were until Rita is opened again.
+
+`RiLegend` uses my methods for its samples but has its own list of rows: a new shape, colour or border needs a row there too.
+
+## Variables
+
+### Instance variables
+
+- **innerBorder** (`RSBorder`): the border of a method, variable or property with a change.
+- **innerBorderLowImpact** (`RSBorder`): the dashed border of a change without effect on behaviour.
+- **tinyBoxBorder** (`RSBorder`): the thin dashed border of an element without change.
+- **colorMap** (`Dictionary of Symbol to Color`): the colour of the added and removed lines of a text diff.
+- **inlinecolorMap** (`Dictionary of Symbol to Color`): the colour of what changed inside the lines of a text diff.
+- **iceDefinitionIconVisitor** (`RiIceDefinitionIconVisitor`): gives the icon of each kind of entity.
+- **iceOperationColorVisitor** (`RiIceOperationColorVisitor`): gives the colour of each kind of change.
+"
 Class {
 	#name : 'RiAestheticsModel',
 	#superclass : 'Object',

@@ -1,3 +1,15 @@
+"
+I build the shape of a method on the canvas from the operation that changed it. A method is a bar whose height follows its number of lines: plain when the method was added or removed, with a coloured row per changed line when it was modified. An unchanged method and the former place of a moved one are small squares.
+
+`RiTorchRenderer` uses me for the canvas, and `RiLegend` for its samples.
+
+## Variables
+
+### Instance variables
+
+- **colorMap** (`Dictionary of Symbol to Color`): the colour of the rows of the added and removed lines.
+- **aesthetics** (`RiAestheticsModel`): gives the colours and the width of the bars.
+"
 Class {
 	#name : 'RiMethodShapeCreatorVisitor',
 	#superclass : 'RiceTreeVisitor',

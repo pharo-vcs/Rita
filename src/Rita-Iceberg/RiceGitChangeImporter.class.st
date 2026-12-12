@@ -1,3 +1,20 @@
+"
+I import one changed path of a git version into the tree of a `RiceDiff`. I go down the path one segment at a time, with a new importer per segment, and add the directories I meet. I stop at a file, which I add, or at a package, which I give to a `RiceMCPackageImporter`.
+
+`RiceChangeImporter>>#visitGitChange:` creates me, once for each version of the diff. A path that does not exist in my version adds nothing: the merge of both trees then shows an addition or a removal.
+
+## Implementation Notes
+
+For a commit stored in Tonel, I read only the changed file of a package, because reading whole packages is slow. The working copy and the other formats read the whole package. A change whose path is the directory of a package also reads it whole: this is how `RiUntouchedPackagesReader` asks for the untouched elements.
+
+## Variables
+
+### Instance variables
+
+- **path** (`RelativePath`): what remains of the changed path, from the node I import on.
+- **diff** (`RiceDiff`): the diff being built, which knows the repository and its code directory.
+- **version** (`Object`): the Iceberg version to read, a commit or the working copy.
+"
 Class {
 	#name : 'RiceGitChangeImporter',
 	#superclass : 'Object',

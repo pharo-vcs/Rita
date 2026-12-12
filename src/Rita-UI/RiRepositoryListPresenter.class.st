@@ -1,3 +1,14 @@
+"
+I am the home page of Rita: the list of the git repositories known by the image. Activating one tells `RitaBrowserPresenter`, through `#whenOpeningRepositoryDo:`, to open its page.
+
+My model is the collection of `RiRepository` to show.
+
+## Variables
+
+### Instance variables
+
+- **table** (`SpTablePresenter`): the list of repositories.
+"
 Class {
 	#name : 'RiRepositoryListPresenter',
 	#superclass : 'RiPresenter',

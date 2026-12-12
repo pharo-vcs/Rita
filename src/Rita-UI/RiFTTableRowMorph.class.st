@@ -1,3 +1,10 @@
+"
+I am a row of a `RiFTTableContainer`, which tells when the mouse enters or leaves it.
+
+## Implementation Notes
+
+The container changes the class of existing rows to mine, which requires the same instance variables as `FTTableRowMorph`. This is why I keep what to evaluate in morph properties: do not add instance variables to me.
+"
 Class {
 	#name : 'RiFTTableRowMorph',
 	#superclass : 'FTTableRowMorph',

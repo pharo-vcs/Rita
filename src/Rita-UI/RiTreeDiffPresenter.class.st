@@ -1,3 +1,23 @@
+"
+I am the tree of the changes of a diff, next to its canvas in `RiFullDiffPresenter`. I decide which nodes are unfolded and which are unchecked, and the canvas follows: it draws an unfolded node with its contents, and a shadow over an unchecked one.
+
+My model is the dictionary of `RiFullDiffPresenter>>#refreshOnModelUpdate`. I change its `#expandedIceNodes` and `#shadowedIceNodes` in place, because the canvas reads the same collections.
+
+## Implementation Notes
+
+Highlighting the rows of the nodes hovered on the canvas bypasses the public API of FastTable on purpose: the public one scrolls to the highlighted row, and the tree would move under the mouse. It is also deferred, to not refresh the table for each shape the mouse crosses.
+
+## Variables
+
+### Instance variables
+
+- **treeTable** (`SpTreeTablePresenter`): the tree, with a checkbox for each node.
+- **highlightDeferrer** (`OmDeferrer`): delays the highlight of the hovered nodes.
+- **iceNodeCollectionToHighlight** (`Collection of RiceNode`): the nodes to highlight next, empty to remove the highlight.
+- **checkedSelectionUpdateBlock** (`BlockClosure`): evaluated when the user checks or unchecks a node.
+- **nodesHighlightedBlock** (`BlockClosure`): evaluated with the hovered nodes, empty when the mouse leaves them.
+- **expandedIceNodesChangedBlock** (`BlockClosure`): evaluated when nodes were folded or unfolded.
+"
 Class {
 	#name : 'RiTreeDiffPresenter',
 	#superclass : 'RiPresenter',

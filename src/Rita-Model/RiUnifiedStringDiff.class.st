@@ -1,3 +1,18 @@
+"
+I compute the unified diff of two strings: one text with the removed lines above the added ones, and the ranges of this text to colour. `RiAestheticsModel>>#fillUnifiedDiff:from:to:` shows me in a text area.
+
+Give me both strings, then send `#build` before asking for a result.
+
+## Variables
+
+### Instance variables
+
+- **oldString** (`String`): the text before the change.
+- **newString** (`String`): the text after the change.
+- **unifiedString** (`String`): the text to show, with the lines of both strings.
+- **lineJoins** (`OrderedCollection of RiLinesJoin`): the range of each line of the unified string, unchanged lines included.
+- **inlineJoins** (`OrderedCollection of RiLinesJoin`): the ranges of what changed inside the lines, only where added lines directly follow removed ones.
+"
 Class {
 	#name : 'RiUnifiedStringDiff',
 	#superclass : 'Object',

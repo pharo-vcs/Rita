@@ -1,3 +1,18 @@
+"
+I am the page of a diff: the canvas on the left, and on the right the tree of the changes above the source of the selected one.
+
+I keep the canvas and the tree in step. They show the same nodes and do not know each other: each one tells me what the user did through its `when...Do:` methods, and I pass it on to the other. The tree owns the expansion, so a double-click on the canvas asks the tree to fold or unfold the node, and the canvas is then rebuilt.
+
+My model is the dictionary built by `RiRepositoryPresenter>>#diffPresenterFor:to:`. I give a copy of it to the canvas and the tree, with a `RiDiffQuery` added.
+
+## Variables
+
+### Instance variables
+
+- **torchDiffPresenter** (`RiTorchDiffPresenter`): the canvas.
+- **treeDiffPresenter** (`RiTreeDiffPresenter`): the tree.
+- **sourceDiffWidget** (`SpDiffPresenter`): the source of the selected node, compared with its former contents.
+"
 Class {
 	#name : 'RiFullDiffPresenter',
 	#superclass : 'RiPresenter',

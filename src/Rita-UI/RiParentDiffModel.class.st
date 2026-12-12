@@ -1,3 +1,12 @@
+"
+I compare a commit with its first parent. This is the page that is always there when a single commit with a parent is selected.
+
+## Variables
+
+### Instance variables
+
+- **parentRiElement** (`RiElement`): the parent, which is the base of the comparison.
+"
 Class {
 	#name : 'RiParentDiffModel',
 	#superclass : 'RiDiffModel',

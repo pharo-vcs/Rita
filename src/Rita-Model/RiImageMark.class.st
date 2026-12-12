@@ -1,3 +1,8 @@
+"
+I mark what is loaded in the image: the commit its packages come from, or a `RiUncommitedWorkingCopy` when they were modified since. A repository without loaded package has no such mark.
+
+I can be on another element than the `RiWorkdirMark`, when the image and the files on disk do not have the same version of the code.
+"
 Class {
 	#name : 'RiImageMark',
 	#superclass : 'RiMark',
