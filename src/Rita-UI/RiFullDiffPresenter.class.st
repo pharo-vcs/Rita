@@ -113,7 +113,6 @@ RiFullDiffPresenter >> nodesToIterate [
 RiFullDiffPresenter >> refreshOnExpandedIceNodesChanged [
 
 	torchDiffPresenter refreshOnModelUpdate.
-	self refreshShadows.
 	treeDiffPresenter refreshOnCheckedIceNodesChanged
 ]
 

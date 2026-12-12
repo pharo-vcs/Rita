@@ -12,6 +12,7 @@ Instance variables:
 - canvas: the current canvas.
 - renderer: the builder of the shapes of the current canvas.
 - expandedIceNodes: the nodes to draw unfolded, the same set as the one the tree updates.
+- shadowedIceNodes: the nodes unchecked in the tree, to shadow each time the canvas is drawn.
 - previousExpandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
@@ -34,7 +35,8 @@ Class {
 		'nodeExpandToggledBlock',
 		'expandAllBlock',
 		'collapseAllBlock',
-		'previousExpandedIceNodes'
+		'previousExpandedIceNodes',
+		'shadowedIceNodes'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -62,7 +64,8 @@ RiTorchDiffPresenter >> buildCanvas [
 	self buildHelpIcon.
 	self buildLegend.
 
-	self highlightChildrenOfExpandedNodes
+	self highlightChildrenOfExpandedNodes.
+	highlighingController setShadowedIceNodes: shadowedIceNodes
 ]
 
 { #category : 'canvas building' }
@@ -214,6 +217,7 @@ RiTorchDiffPresenter >> initialize [
 	super initialize.
 
 	expandedIceNodes := IdentitySet new.
+	shadowedIceNodes := IdentitySet new.
 
 	"Do nothing until someone subscribes with the when...Do: methods."
 	nodeSelectedBlock := [ :iceNode |  ].
@@ -412,9 +416,10 @@ RiTorchDiffPresenter >> selectIceNode: anIceNode [
 
 { #category : 'accessing' }
 RiTorchDiffPresenter >> shadowIceNodes: iceNodes [
-	"Put a shadow over the shapes of iceNodes, and over no other."
+	"Put a shadow over the shapes of iceNodes, and over no other. I keep them to shadow them again each time the canvas is drawn."
 
-	highlighingController setShadowedIceNodes: iceNodes
+	shadowedIceNodes := iceNodes.
+	highlighingController ifNotNil: [ highlighingController setShadowedIceNodes: iceNodes ]
 ]
 
 { #category : 'canvas building' }

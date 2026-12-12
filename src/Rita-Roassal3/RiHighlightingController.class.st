@@ -181,17 +181,21 @@ RiHighlightingController >> addTempraryOutlineTo: aRSShape border: aRSBorder [
 
 { #category : 'private' }
 RiHighlightingController >> ensureAddShadowLayerOver: aRSShape [
-	shadowByIceNode
-		at: aRSShape model
-		ifAbsentPut: [
-			| shadow |
-			shadow := RSBox new
-				color: (aesthetics backgroundColor alpha: 0.75);
-				extent: aRSShape extent + aesthetics outlineSize;
-				position: aRSShape position;
-				yourself.
-			aRSShape parent add: shadow.
-			shadow ]
+
+	shadowByIceNode at: aRSShape model ifAbsentPut: [
+		| shadow |
+		shadow := RSBox new
+			          model: aRSShape;
+			          color: (aesthetics backgroundColor alpha: 0.75);
+			          extent: aRSShape extent + aesthetics outlineSize;
+			          position: aRSShape position;
+			          yourself.
+
+		"Follow any movement of the target shape, such as the packing of the canvas when its size changes"
+		aRSShape announcer weak when: RSPositionChangedEvent send: #ritaUpdatePositionFromModelShape to: shadow.
+
+		aRSShape parent add: shadow.
+		shadow ]
 ]
 
 { #category : 'private' }
