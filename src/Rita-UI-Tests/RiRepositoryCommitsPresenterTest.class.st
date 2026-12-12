@@ -22,6 +22,13 @@ Class {
 	#tag : 'Spec2-Repository'
 }
 
+{ #category : 'running' }
+RiRepositoryCommitsPresenterTest >> performTest [
+	"SUnit terminates the processes a test starts. Run the futures out of the shared pool of TaskIt, whose workers would be terminated and leave the next futures waiting."
+
+	TKTConfiguration runner: TKTNewProcessTaskRunner new during: [ super performTest ]
+]
+
 { #category : 'private' }
 RiRepositoryCommitsPresenterTest >> searchButton [
 
