@@ -34,9 +34,7 @@ RiRepositoryCommitsPresenterTest >> setUp [
 	super setUp.
 	repository := RiMatchingRepositoryStub new.
 	presenter := RiRepositoryCommitsPresenter newApplication: SpApplication new.
-	presenter model: (Dictionary new
-		 at: #repository put: repository;
-		 yourself)
+	presenter model: repository
 ]
 
 { #category : 'tests' }

@@ -15,7 +15,7 @@ The local clone, branch and tag scopes come directly from the repository marks. 
 
 I also have a toolbar with some actions such as a search, previous, next...
 
-I keep the pinned commits and the results of the last search. `RiRepositoryPresenter` asks me the pins to add a page of diff for each of them. A refresh keeps the pins and forgets the search results.
+My model is the `RiRepository`. I keep the pinned commits and the results of the last search. `RiRepositoryPresenter` asks me the pins to add a page of diff for each of them. A refresh keeps the pins and forgets the search results.
 "
 Class {
 	#name : 'RiRepositoryCommitsPresenter',
@@ -121,7 +121,6 @@ RiRepositoryCommitsPresenter >> actionSearch [
 
 	| searchPresenter |
 	searchPresenter := self instantiate: RiRepositorySearchPresenter.
-	searchPresenter model: model.
 	searchPresenter openModal isCancelled ifTrue: [ ^ self ].
 	searchPresenter checkIfInvalid: [ :message | ^ self inform: message ].
 	self searchCommits: searchPresenter search
@@ -540,7 +539,8 @@ RiRepositoryCommitsPresenter >> refreshOnSearchResultsUpdate [
 
 { #category : 'accessing' }
 RiRepositoryCommitsPresenter >> riRepository [
-	^ model at: #repository
+
+	^ model
 ]
 
 { #category : 'accessing' }

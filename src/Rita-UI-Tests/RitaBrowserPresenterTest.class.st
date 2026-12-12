@@ -1,5 +1,5 @@
 "
-I check that the page of a repository follows the settings of Rita only while it is open. No window is opened: the page shows a `RiMatchingRepositoryStub`, which has no commits.
+I check that the page of a repository gets its repository and the root model of the browser, and follows the settings of Rita only while it is open. No window is opened: the page shows a `RiMatchingRepositoryStub`, which has no commits.
 
 ## Variables
 
@@ -7,13 +7,15 @@ I check that the page of a repository follows the settings of Rita only while it
 
 - **browser** (`RitaBrowserPresenter`): the browser under test, with the page of one repository open.
 - **page** (`SpNotebookPage`): the page of the repository.
+- **repository** (`RiMatchingRepositoryStub`): the repository of the page.
 "
 Class {
 	#name : 'RitaBrowserPresenterTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'browser',
-		'page'
+		'page',
+		'repository'
 	],
 	#category : 'Rita-UI-Tests-Spec2-Repository',
 	#package : 'Rita-UI-Tests',
@@ -36,10 +38,11 @@ RitaBrowserPresenterTest >> pageFollowsTheSettings [
 RitaBrowserPresenterTest >> setUp [
 
 	super setUp.
+	repository := RiMatchingRepositoryStub new.
 	browser := RitaBrowserPresenter newApplication: RiSpApplication new.
 	"A page has no presenter until it is shown."
 	self notebook pages first retrievePresenter.
-	browser openRepository: RiMatchingRepositoryStub new.
+	browser openRepository: repository.
 	page := self notebook pages last.
 	page retrievePresenter
 ]
@@ -81,4 +84,22 @@ RitaBrowserPresenterTest >> testClosingAPageNeverShown [
 	self notebook removePage: self notebook pages last.
 
 	self assert: self notebook pages last identicalTo: page
+]
+
+{ #category : 'tests' }
+RitaBrowserPresenterTest >> testOpeningARepositoryTwiceKeepsOnePage [
+
+	| pageCount |
+	pageCount := self notebook pages size.
+
+	browser openRepository: repository.
+
+	self assert: self notebook pages size equals: pageCount
+]
+
+{ #category : 'tests' }
+RitaBrowserPresenterTest >> testPageGetsTheRepositoryAndTheRootModel [
+
+	self assert: page activePresenter repository identicalTo: repository.
+	self assert: (page activePresenter instVarNamed: 'rootModel') identicalTo: browser model
 ]

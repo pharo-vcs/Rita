@@ -3,7 +3,16 @@ I am a presenter to browse a repository.
 
 I'll display the list of commits of the project (including a virtual commit of uncommited changes), info on the selected commit and a visualization to see the diff of this commit (to its parent or to some pinned commits).
 
+My model is the `RiRepository` to browse. `RitaBrowserPresenter>>#newRepositoryPageFor:` creates me, and sends `#rootModel:` before `#model:`.
 
+## Variables
+
+### Instance variables
+
+- **repositoryCommitsPresenter** (`RiRepositoryCommitsPresenter`): the list of commits, which also keeps the pins.
+- **commitDetailsWidget** (`SpTextPresenter`): the info on the selected commit.
+- **notebook** (`SpNotebookPresenter`): one page per diff of the selection.
+- **rootModel** (`RiRootModel`): keeps the choices shared by all the diffs, given to each diff page.
 "
 Class {
 	#name : 'RiRepositoryPresenter',
@@ -11,7 +20,8 @@ Class {
 	#instVars : [
 		'commitDetailsWidget',
 		'repositoryCommitsPresenter',
-		'notebook'
+		'notebook',
+		'rootModel'
 	],
 	#category : 'Rita-UI-Spec-Repository',
 	#package : 'Rita-UI',
@@ -72,10 +82,17 @@ RiRepositoryPresenter >> diffPresenterFor: aRiDiffModel to: targetRiElement [
 			                  (scope foldsUnchangedPackages and: [ each value definition isPackageDefinition and: [ each hasChanges not ] ]) ifFalse: [ stream nextPut: each ] ] ]).
 
 	^ (self instantiate: RiFullDiffPresenter)
-		  rootModel: (model at: #root);
+		  rootModel: rootModel;
 		  expandedIceNodes: expandedNodes;
 		  model: iceDiff;
 		  yourself
+]
+
+{ #category : 'initialization' }
+RiRepositoryPresenter >> initialize [
+
+	super initialize.
+	rootModel := RiRootModel new
 ]
 
 { #category : 'initialization' }
@@ -119,7 +136,7 @@ RiRepositoryPresenter >> refreshOnSettingsChanged [
 { #category : 'accessing' }
 RiRepositoryPresenter >> repository [
 
-	^ self model at: #repository
+	^ model
 ]
 
 { #category : 'private' }
@@ -129,6 +146,13 @@ RiRepositoryPresenter >> riElementFor: aCollectionOfRiElement [
 	^ aCollectionOfRiElement size = 1
 		  ifTrue: [ aCollectionOfRiElement first ]
 		  ifFalse: [ RiCompositeElement of: aCollectionOfRiElement ]
+]
+
+{ #category : 'accessing' }
+RiRepositoryPresenter >> rootModel: aRiRootModel [
+	"Set the model that keeps the choices shared by all the diffs. Send me before #model:."
+
+	rootModel := aRiRootModel
 ]
 
 { #category : 'initialization' }

@@ -3,13 +3,13 @@ I am the dialog to search the commits of a repository. I show one empty field pe
 
 ## Life cycle
 
-1. `RiRepositoryCommitsPresenter>>#actionSearch` instantiates me, gives me its model and opens me as a modal dialog.
+1. `RiRepositoryCommitsPresenter>>#actionSearch` instantiates me and opens me as a modal dialog.
 2. When the user confirms, `RiRepositoryCommitsPresenter>>#actionSearch` asks me `checkIfInvalid:` to refuse a search without any filled field.
 3. It then asks me for the search with `search` and runs it with `RiRepositoryCommitsPresenter>>#searchCommits:`.
 
 ## Usage
 
-My model needs the key `#repository`. I do not run the search: I only build the `RiCommitSearch`.
+I have no model. I do not run the search: I only build the `RiCommitSearch`.
 
 ## Variables
 

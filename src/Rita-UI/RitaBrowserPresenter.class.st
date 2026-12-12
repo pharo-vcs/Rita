@@ -115,11 +115,10 @@ RitaBrowserPresenter >> newHomePage [
 RitaBrowserPresenter >> newRepositoryPageFor: aRiRepository [
 
 	^ SpNotebookPage title: aRiRepository name icon: (self iconNamed: #git) provider: [
-			  RiRepositoryPresenter new
-				  model: {
-						  (#repository -> aRiRepository).
-						  (#root -> model) } asDictionary;
-				  yourself ]
+		  RiRepositoryPresenter new
+			  rootModel: model;
+			  model: aRiRepository;
+			  yourself ]
 ]
 
 { #category : 'private' }
