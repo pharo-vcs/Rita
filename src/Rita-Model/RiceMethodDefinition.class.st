@@ -57,7 +57,7 @@ RiceMethodDefinition >> ast [
 	^ RBParser parseMethod: sourceCode
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceMethodDefinition >> browse [
 	
 	| owner |
@@ -66,7 +66,7 @@ RiceMethodDefinition >> browse [
 	(owner >> name) browse
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceMethodDefinition >> canBeBrowsed [
 	
 	^ Smalltalk globals at: className
@@ -74,7 +74,7 @@ RiceMethodDefinition >> canBeBrowsed [
 		ifAbsent: [ false ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceMethodDefinition >> canBrowseReferences [
 	
 	^ false
@@ -117,7 +117,7 @@ RiceMethodDefinition >> contextClass [
 	^ class
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceMethodDefinition >> icon [
 	
 	^ self iconNamed: #changeUpdate
@@ -125,7 +125,8 @@ RiceMethodDefinition >> icon [
 
 { #category : 'morphic-compatibility' }
 RiceMethodDefinition >> isLoadable [
-	^ self contextClass notNil
+
+	^ self contextClass isNotNil
 ]
 
 { #category : 'testing' }

@@ -80,7 +80,7 @@ RiceEmptyNode >> isEmptyNode [
 	^ true
 ]
 
-{ #category : 'merging' }
+{ #category : 'enumerating' }
 RiceEmptyNode >> mergeWith: anotherNode onLeft: leftBlock onRight: rightBlock onMerge: mergeBlock [
 	
 	^ anotherNode collect: rightBlock

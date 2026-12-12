@@ -11,7 +11,7 @@ Class {
 	#tag : 'Changes'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 RiceCodeDefinition class >> named: aName source: aString [
 	
 	^ (super named: aName)

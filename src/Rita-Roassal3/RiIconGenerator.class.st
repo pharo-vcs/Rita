@@ -137,14 +137,16 @@ RiIconGenerator >> foregroundColor: aColor [
 
 { #category : 'initialization' }
 RiIconGenerator >> initialize [
+
 	| theme |
+	super initialize.
 	theme := Smalltalk ui theme.
 	foregroundColor := theme textColor.
 	backgroundColor := theme backgroundColor.
-	
+
 	extent := 16 @ 16.
 	shapes := OrderedCollection new.
-	labelScale := 0.08.
+	labelScale := 0.08
 ]
 
 { #category : 'accessing' }

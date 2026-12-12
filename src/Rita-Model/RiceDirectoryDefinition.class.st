@@ -25,7 +25,7 @@ RiceDirectoryDefinition >> contents [
 	^ ''
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceDirectoryDefinition >> icon [
 	^ self iconNamed: #emptyPackage
 ]

@@ -15,7 +15,7 @@ RiceRemoval >> accept: aVisitor [
 	^ aVisitor visitRemoval: self
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceRemoval >> icon [
 
 	^ self iconNamed: #changeRemove

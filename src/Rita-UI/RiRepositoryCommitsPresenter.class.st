@@ -146,52 +146,46 @@ RiRepositoryCommitsPresenter >> connectPresenters [
 
 { #category : 'initialization' }
 RiRepositoryCommitsPresenter >> contextMenuForGoToFuture: aRiElement [
+
 	| menu |
 	menu := self newMenu.
-	
-	aRiElement children do: [ :each | 
-		menu
-			addItem: [ :item | 
-				item
-					name: ('''{1}'' child commit' format: { each shortId });
-					icon: (self iconNamed: #up);
-					action: [ self selectRiElement: each ] ] ].
 
-	aRiElement
-		detectInAllChildren: [:each | each marks notEmpty ]
-		ifFound: [ :each | 
-			menu
-				addItem: [ :item | 
-					item
-						name: (self printStringForMarksOf: each);
-						icon: (self iconNamed: #up);
-						action: [ self selectRiElement: each ] ] ].
+	aRiElement children do: [ :each |
+		menu addItem: [ :item |
+			item
+				name: ('''{1}'' child commit' format: { each shortId });
+				icon: (self iconNamed: #up);
+				action: [ self selectRiElement: each ] ] ].
+
+	aRiElement detectInAllChildren: [ :each | each marks isNotEmpty ] ifFound: [ :each |
+		menu addItem: [ :item |
+			item
+				name: (self printStringForMarksOf: each);
+				icon: (self iconNamed: #up);
+				action: [ self selectRiElement: each ] ] ].
 
 	^ menu
 ]
 
 { #category : 'initialization' }
 RiRepositoryCommitsPresenter >> contextMenuForGoToPast: aRiElement [
+
 	| menu |
 	menu := self newMenu.
-	
-	aRiElement ancestors do: [ :each | 
-		menu
-			addItem: [ :item | 
-				item
-					name: ('''{1}'' parent commit' format: { each shortId });
-					icon: (self iconNamed: #down);
-					action: [ self selectRiElement: each ] ] ].
 
-	aRiElement
-		detectInAllAncestors: [:each | each marks notEmpty ]
-		ifFound: [ :each | 
-			menu
-				addItem: [ :item | 
-					item
-						name: (self printStringForMarksOf: each);
-						icon: (self iconNamed: #down);
-						action: [ self selectRiElement: each ] ] ].
+	aRiElement ancestors do: [ :each |
+		menu addItem: [ :item |
+			item
+				name: ('''{1}'' parent commit' format: { each shortId });
+				icon: (self iconNamed: #down);
+				action: [ self selectRiElement: each ] ] ].
+
+	aRiElement detectInAllAncestors: [ :each | each marks isNotEmpty ] ifFound: [ :each |
+		menu addItem: [ :item |
+			item
+				name: (self printStringForMarksOf: each);
+				icon: (self iconNamed: #down);
+				action: [ self selectRiElement: each ] ] ].
 
 	^ menu
 ]
@@ -490,7 +484,7 @@ RiRepositoryCommitsPresenter >> refreshOnFetchPullRequestsButton [
 					enabled: false ]
 ]
 
-{ #category : 'refreshing' }
+{ #category : 'updating' }
 RiRepositoryCommitsPresenter >> refreshOnModelUpdate [
 
 	self isBuilt ifFalse: [ ^ self ].

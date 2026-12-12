@@ -146,7 +146,7 @@ RiCommitSearch >> isMethodContainer: aDefinition [
 RiCommitSearch >> matches: aRiCommit [
 	"Answer whether aRiCommit matches all the filled filters. The cheapest filters come first, because the others need to compare the commit with its parent."
 
-	^ self isEmpty not and: [ (self matchesText: aRiCommit) and: [ (self matchesChangedFiles: aRiCommit) and: [ self matchesChangedCode: aRiCommit ] ] ]
+	^ self isNotEmpty and: [ (self matchesText: aRiCommit) and: [ (self matchesChangedFiles: aRiCommit) and: [ self matchesChangedCode: aRiCommit ] ] ]
 ]
 
 { #category : 'private' }

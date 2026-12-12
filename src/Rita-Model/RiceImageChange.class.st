@@ -20,7 +20,7 @@ RiceImageChange class >> package: anIcePackage [
 		yourself
 ]
 
-{ #category : 'building' }
+{ #category : 'visiting' }
 RiceImageChange >> accept: aVisitor [
 	
 	^ aVisitor visitImageChange: self

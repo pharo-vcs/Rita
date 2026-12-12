@@ -122,31 +122,26 @@ RiHighlightingController >> addSecondaryOutlineTo: aRSShape [
 
 	| newOutline |
 	self flag: #todo. "Race..."
-	aRSShape parent ifNil: [ ^self ].
+	aRSShape parent ifNil: [ ^ self ].
 
 	"Primary outline has precedence"
-	(primaryOutline notNil and: [ 
-		primaryOutline model == aRSShape ])
-			ifTrue: [ ^ self ].
+	(primaryOutline isNotNil and: [ primaryOutline model == aRSShape ]) ifTrue: [ ^ self ].
 
 	newOutline := RSBox new
-		model: aRSShape;
-		border: (RSBorder new 
-				joinMiter;
-				color: aesthetics outlineColor;
-				width: aesthetics outlineSize + 3;
-				yourself);
-		noPaint;
-		extent: aRSShape extent + aesthetics outlineSize;
-		position: aRSShape position;
-		yourself.
+		              model: aRSShape;
+		              border: (RSBorder new
+			               joinMiter;
+			               color: aesthetics outlineColor;
+			               width: aesthetics outlineSize + 3;
+			               yourself);
+		              noPaint;
+		              extent: aRSShape extent + aesthetics outlineSize;
+		              position: aRSShape position;
+		              yourself.
 
 	"Follow any movement of the target shape"
-	aRSShape announcer weak
-		when: RSPositionChangedEvent
-		send: #ritaUpdatePositionFromModelShape
-		to: newOutline.
-"	aRSShape removeInteractionIfPresent: RSLocation.
+	aRSShape announcer weak when: RSPositionChangedEvent send: #ritaUpdatePositionFromModelShape to: newOutline.
+	"	aRSShape removeInteractionIfPresent: RSLocation.
 	RSLocation new stick: newOutline on: aRSShape."
 
 	aRSShape parent add: newOutline.
@@ -317,30 +312,23 @@ RiHighlightingController >> setShadowedIceNodes: iceNodes [
 ]
 
 { #category : 'public' }
-RiHighlightingController >> setTempraryOutlineToAll: aCollection [ 
+RiHighlightingController >> setTempraryOutlineToAll: aCollection [
 
 	| border outlines |
-	border := RSBorder new 
-		joinMiter;
-		color: aesthetics temporaryOutlineColor;
-		width: aesthetics outlineSize * 2;
-		yourself.
+	border := RSBorder new
+		          joinMiter;
+		          color: aesthetics temporaryOutlineColor;
+		          width: aesthetics outlineSize * 2;
+		          yourself.
 
 	self flag: #todo. "Why I had to check for nil?"
-	outlines := aCollection 
-		select: [ :each |
-			each parent notNil ] 
-		thenCollect: [ :each |
-			self addTempraryOutlineTo: each border: border ].
+	outlines := aCollection select: [ :each | each parent isNotNil ] thenCollect: [ :each | self addTempraryOutlineTo: each border: border ].
 
 	(canvas newAnimation
-		duration: 1.5 seconds;
-		from: 1.0; to: 0.0;
-		onStepDo: [ :t |
-			border color: (aesthetics temporaryOutlineColor alpha: t) ])
-		when: RSAnimationEndEvent
-			do: [ UIManager default defer: [ outlines do: #remove ] ]
-			for: self.
+		 duration: 1.5 seconds;
+		 from: 1.0;
+		 to: 0.0;
+		 onStepDo: [ :t | border color: (aesthetics temporaryOutlineColor alpha: t) ]) when: RSAnimationEndEvent do: [ UIManager default defer: [ outlines do: #remove ] ] for: self
 ]
 
 { #category : 'private' }

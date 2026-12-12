@@ -62,7 +62,7 @@ RiceDefinition >> hash [
 	^ self name hash
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceDefinition >> icon [
 	
 	self subclassResponsibility

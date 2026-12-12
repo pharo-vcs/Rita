@@ -24,13 +24,13 @@ RicePackageDefinition >> accept: aVisitor [
 	^ aVisitor visitPackage: self
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RicePackageDefinition >> canBeBrowsed [
 	
 	^ self packageOrganizer includesPackageNamed: name
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RicePackageDefinition >> canBrowseReferences [
 	
 	^ false
@@ -59,7 +59,7 @@ RicePackageDefinition >> contents [
 	]]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RicePackageDefinition >> icon [
 	^ self iconNamed: #package
 ]

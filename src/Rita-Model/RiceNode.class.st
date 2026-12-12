@@ -250,8 +250,8 @@ RiceNode >> hasChanges [
 
 { #category : 'testing' }
 RiceNode >> hasParent [
-	
-	^ self parent notNil
+
+	^ self parent isNotNil
 ]
 
 { #category : 'comparing' }

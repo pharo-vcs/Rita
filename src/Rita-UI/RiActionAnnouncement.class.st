@@ -51,7 +51,7 @@ RiActionAnnouncement >> data: anObject [
 	data := anObject
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 RiActionAnnouncement >> initialize [ 
 	super initialize.
 	

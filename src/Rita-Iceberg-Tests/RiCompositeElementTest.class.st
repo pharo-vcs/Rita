@@ -38,18 +38,18 @@ RiCompositeElementTest >> testACommitAndACompositeAnswerTheSameEndpointApi [
 RiCompositeElementTest >> testACompositeNeedsAtLeastTwoElements [
 	"A composite is always made of at least two elements: a single selected commit is not a composite."
 
-	| c1 c2 e1 composite |
+	| c1 e1 composite |
 	c1 := self commitWithMessage: '1'.
-	c2 := self commitWithMessage: '2'.
+	self commitWithMessage: '2'.
 	self buildRepository.
 	e1 := repository elementByCommit at: c1.
-	
+
 	"An empty collection is refused:"
 	self should: [ RiCompositeElement of: #(  ) ] raise: Error.
-	
+
 	"A single element is refused too:"
 	self should: [ RiCompositeElement of: { e1 } ] raise: Error.
-	
+
 	"Two distinct elements are accepted, ordered newest first:"
 	composite := RiCompositeElement of: repository elements.
 	self assert: composite size equals: 2

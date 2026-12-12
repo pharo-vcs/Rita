@@ -47,7 +47,7 @@ RiceExtensionDefinition >> hash [
 	^ self name hash
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceExtensionDefinition >> icon [
 	^ self iconNamed: #group
 ]
@@ -58,7 +58,7 @@ RiceExtensionDefinition >> isExtensionDefinition [
 	^ true
 ]
 
-{ #category : 'comparing' }
+{ #category : 'accessing' }
 RiceExtensionDefinition >> key [
 	^ super key, ' (extension)'
 ]

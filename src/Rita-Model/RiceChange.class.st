@@ -9,7 +9,7 @@ Class {
 	#tag : 'Changes'
 }
 
-{ #category : 'displaying' }
+{ #category : 'visiting' }
 RiceChange >> accept: anIceChangeImporter [
 	^ self subclassResponsibility
 ]

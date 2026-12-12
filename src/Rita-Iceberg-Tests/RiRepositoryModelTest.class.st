@@ -20,14 +20,16 @@ RiRepositoryModelTest >> testAllAncestors [
 	1
 
 	"
-	
-	| c1 c2 c3 c4 e1 e2 e3 e4 tagA tagB |
+
+	| c1 c2 c3 c4 e1 e2 e3 e4 |
 	c1 := self commitWithMessage: '1'.
 	c2 := self commitWithMessage: '2'.
-	tagA := self createTag: 'A'.
-	c3 := self commitWithMessage: '3' andParents: { c2. c1 }.
+	self createTag: 'A'.
+	c3 := self commitWithMessage: '3' andParents: {
+		      c2.
+		      c1 }.
 	c4 := self commitWithMessage: '4'.
-	tagB := self createTag: 'B'.
+	self createTag: 'B'.
 
 	self buildRepository.
 
@@ -36,11 +38,15 @@ RiRepositoryModelTest >> testAllAncestors [
 	e3 := repository elementByCommit at: c3.
 	e4 := repository elementByCommit at: c4.
 
-	self assert: e1 allAncestors isEmpty.
+	self assertEmpty: e1 allAncestors.
 	self assertCollection: e2 allAncestors hasSameElements: { e1 }.
-	self assertCollection: e3 allAncestors hasSameElements: { e2. e1 }.
-	self assertCollection: e4 allAncestors hasSameElements: { e3. e2. e1. }.
-
+	self assertCollection: e3 allAncestors hasSameElements: {
+		e2.
+		e1 }.
+	self assertCollection: e4 allAncestors hasSameElements: {
+		e3.
+		e2.
+		e1 }
 ]
 
 { #category : 'tests' }
@@ -57,14 +63,16 @@ RiRepositoryModelTest >> testAllChildren [
 	1
 
 	"
-	
-	| c1 c2 c3 c4 e1 e2 e3 e4 tagA tagB |
+
+	| c1 c2 c3 c4 e1 e2 e3 e4 |
 	c1 := self commitWithMessage: '1'.
 	c2 := self commitWithMessage: '2'.
-	tagA := self createTag: 'A'.
-	c3 := self commitWithMessage: '3' andParents: { c2. c1 }.
+	self createTag: 'A'.
+	c3 := self commitWithMessage: '3' andParents: {
+		      c2.
+		      c1 }.
 	c4 := self commitWithMessage: '4'.
-	tagB := self createTag: 'B'.
+	self createTag: 'B'.
 
 	self buildRepository.
 
@@ -73,11 +81,15 @@ RiRepositoryModelTest >> testAllChildren [
 	e3 := repository elementByCommit at: c3.
 	e4 := repository elementByCommit at: c4.
 
-	self assertCollection: e1 allChildren hasSameElements: { e3. e4. e2. }.
-	self assertCollection: e2 allChildren hasSameElements: { e3. e4 }.
+	self assertCollection: e1 allChildren hasSameElements: {
+		e3.
+		e4.
+		e2 }.
+	self assertCollection: e2 allChildren hasSameElements: {
+		e3.
+		e4 }.
 	self assertCollection: e3 allChildren hasSameElements: { e4 }.
-	self assert: e4 allChildren asArray isEmpty.
-
+	self assertEmpty: e4 allChildren
 ]
 
 { #category : 'tests' }
@@ -133,12 +145,14 @@ RiRepositoryModelTest >> testMerge [
 	1 		A
 
 	"
-	
+
 	| c1 c2 c3 e1 e2 e3 |
 	c1 := self commitWithMessage: '1'.
 	self createTag: 'A'.
 	c2 := self commitWithMessage: '2'.
-	c3 := self commitWithMessage: '3' andParents: { c2. c1 }.
+	c3 := self commitWithMessage: '3' andParents: {
+		      c2.
+		      c1 }.
 	self createTag: 'B'.
 
 	self buildRepository.
@@ -151,15 +165,18 @@ RiRepositoryModelTest >> testMerge [
 	e3 := repository elementByCommit at: c3.
 
 	"ancestors"
-	self assert: e1 ancestors isEmpty.
+	self assertEmpty: e1 ancestors.
 	self assert: e2 ancestors equals: { e1 }.
-	self assert: e3 ancestors equals: { e2. e1 }.
-	
-	"children"
-	self assert: e1 children equals: { e3. e2 }.
-	self assert: e2 children equals: { e3 }.
-	self assert: e3 children isEmpty.
+	self assert: e3 ancestors equals: {
+		e2.
+		e1 }.
 
+	"children"
+	self assert: e1 children equals: {
+		e3.
+		e2 }.
+	self assert: e2 children equals: { e3 }.
+	self assertEmpty: e3 children
 ]
 
 { #category : 'tests' }

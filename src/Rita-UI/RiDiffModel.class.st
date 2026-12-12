@@ -26,7 +26,7 @@ RiDiffModel >> icon [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RiDiffModel >> shouldCompareTo: aRiCommit [ 
 	^ self subclassResponsibility
 ]

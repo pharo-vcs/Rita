@@ -20,14 +20,6 @@ Class {
 	#tag : 'Changes'
 }
 
-{ #category : 'instance creation' }
-RiceMethodContainerDefinition class >> named: aString [
-	
-	^ self new
-		name: aString;
-		yourself
-]
-
 { #category : 'patching' }
 RiceMethodContainerDefinition >> allPropertyNames [
 	"Answer the names of the properties of the container, in the order given by the backend"
@@ -35,7 +27,7 @@ RiceMethodContainerDefinition >> allPropertyNames [
 	^ self propertyValues keys
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceMethodContainerDefinition >> browse [
 	
 	| browsed |
@@ -44,19 +36,19 @@ RiceMethodContainerDefinition >> browse [
 	browsed browse
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceMethodContainerDefinition >> canBeBrowsed [
 	
 	^ Smalltalk globals includesKey: name
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceMethodContainerDefinition >> canBrowseReferences [
 	
 	^ self canBeBrowsed
 ]
 
-{ #category : 'private' }
+{ #category : 'properties' }
 RiceMethodContainerDefinition >> childrenDefinitions [
 	^ self propertyDefinitions, self variableDefinitions
 ]

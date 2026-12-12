@@ -15,7 +15,7 @@ RiceAddition >> accept: aVisitor [
 	^ aVisitor visitAddition: self
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceAddition >> icon [
 	
 	^ self iconNamed: #changeAdd

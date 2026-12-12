@@ -201,9 +201,8 @@ RiAestheticsModel >> foregroundColor [
 RiAestheticsModel >> foregroundColorFor: iceNode [
 
 	self flag: #todo. "HACK to avoid using blue in classes with a change in definition."
-	(iceNode isEmpty not and: [ iceNode value isModification ]) ifTrue: [ 
-		 ^ self colorForLineNoModification ].
-	
+	(iceNode isNotEmpty and: [ iceNode value isModification ]) ifTrue: [ ^ self colorForLineNoModification ].
+
 	^ self foregroundColorMixedWith: (iceNode value accept: iceOperationColorVisitor)
 ]
 
@@ -618,7 +617,7 @@ RiAestheticsModel >> shapeForMethodStereotypeLabeled: aString [
 		newRSComposite
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'colors' }
 RiAestheticsModel >> temporaryOutlineColor [
 	
 	^ Color yellow

@@ -235,7 +235,7 @@ RiRepository >> reset [
 	elementById := elementMarks := elements := nil
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiRepository >> rootCommit [
 	"Return the root commit of the project."
 

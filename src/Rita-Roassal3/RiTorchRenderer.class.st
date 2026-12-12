@@ -42,7 +42,7 @@ RiTorchRenderer class >> rootModel: aRiRootModel aesthetics: aestetics highlighi
 		  yourself
 ]
 
-{ #category : 'private' }
+{ #category : 'hooks' }
 RiTorchRenderer >> adjustTitle: title on: aGroup [
 	super adjustTitle: title on: aGroup.
 
@@ -62,7 +62,7 @@ RiTorchRenderer >> announceAction: aSymbol iceNode: iceNode [
 	rootModel announceAction: aSymbol iceNode: iceNode
 ]
 
-{ #category : 'hooks' }
+{ #category : 'layout' }
 RiTorchRenderer >> applyMLayoutOn: shapes [
 	RSFlowLayout new 
 		gapSize: aesthetics gapBetweenMethods;
@@ -70,7 +70,7 @@ RiTorchRenderer >> applyMLayoutOn: shapes [
 		on: shapes.
 ]
 
-{ #category : 'hooks' }
+{ #category : 'layout' }
 RiTorchRenderer >> applyVLayoutOn: shapes [
 	self applyMLayoutOn: shapes
 ]
@@ -124,17 +124,17 @@ RiTorchRenderer >> configuredWithInteractions: aShape model: iceNode [
 		  yourself
 ]
 
-{ #category : 'hooks' }
+{ #category : 'defaults' }
 RiTorchRenderer >> defaultBoxBorder [
 	^ aesthetics classBoxBorder
 ]
 
-{ #category : 'hooks' }
+{ #category : 'defaults' }
 RiTorchRenderer >> defaultClassBoxPadding [
 	^ aesthetics widthForMethod @ 0
 ]
 
-{ #category : 'hooks' }
+{ #category : 'defaults' }
 RiTorchRenderer >> defaultEdgeBuilder [
 	^ RSEdgeBuilder orthoVertical
 		attachPoint: RSVerticalAttachPoint new;
@@ -143,7 +143,7 @@ RiTorchRenderer >> defaultEdgeBuilder [
 		yourself
 ]
 
-{ #category : 'hooks' }
+{ #category : 'defaults' }
 RiTorchRenderer >> defaultMarker [
 	^ RSMarker new
 		shape: (RSShapeFactory triangle
@@ -156,7 +156,7 @@ RiTorchRenderer >> defaultMarker [
 
 ]
 
-{ #category : 'hooks' }
+{ #category : 'defaults' }
 RiTorchRenderer >> defaultTextColor [
 	^ aesthetics foregroundColor
 ]

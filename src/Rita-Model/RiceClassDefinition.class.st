@@ -30,7 +30,7 @@ RiceClassDefinition >> contents [
 	^ self definition
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceClassDefinition >> icon [
 	^ self iconNamed: #class
 ]

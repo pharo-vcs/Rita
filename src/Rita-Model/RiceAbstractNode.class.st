@@ -9,13 +9,13 @@ Class {
 	#tag : 'Changes'
 }
 
-{ #category : 'accessing' }
+{ #category : 'visiting' }
 RiceAbstractNode >> accept: aVisitor [
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'adding' }
 RiceAbstractNode >> addTo: anotherNode [
 
 	^ self subclassResponsibility
@@ -51,7 +51,7 @@ RiceAbstractNode >> allLeavesDo: aBlockClosure [
 				each allLeavesDo: aBlockClosure ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> anySatisfy: aBlockClosure [
 
 	^ self subclassResponsibility
@@ -70,20 +70,20 @@ RiceAbstractNode >> childrenDo: aBlockClosure [
 	self children do: aBlockClosure
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> collect: aBlockClosure [
 	"Collect the results of aBlockClosure on my value and the values of my children."
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> collectWithPath: aBlockClosure [
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> do: aBlockClosure [
 	"Evaluate aBlockClosure on my value and the values of my children."
 
@@ -96,13 +96,13 @@ RiceAbstractNode >> firstNodeSuchThat: conditionBlock [
 	^ self firstNodeSuchThat: conditionBlock ifNone: [ NotFound signalFor: conditionBlock ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> firstNodeSuchThat: foundBlock ifNone: noneBlock [
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RiceAbstractNode >> hasChanges [
 
 	^ self subclassResponsibility
@@ -114,28 +114,28 @@ RiceAbstractNode >> includesKey: anObject [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RiceAbstractNode >> isEmpty [
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 RiceAbstractNode >> isEmptyNode [
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
+RiceAbstractNode >> isNotEmpty [
+
+	^ self isEmpty not
+]
+
+{ #category : 'enumerating' }
 RiceAbstractNode >> mergeWith: anotherNode onLeft: leftBlock onRight: rightBlock onMerge: mergeBlock [
 
 	^ self subclassResponsibility
-]
-
-{ #category : 'accessing' }
-RiceAbstractNode >> notEmpty [
-
-	^ self isEmpty not
 ]
 
 { #category : 'accessing' }
@@ -151,7 +151,7 @@ RiceAbstractNode >> resolve: aRelativePath ifPresent: presentBlock ifAbsent: abs
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'enumerating' }
 RiceAbstractNode >> select: aBlockClosure [
 
 	^ self subclassResponsibility

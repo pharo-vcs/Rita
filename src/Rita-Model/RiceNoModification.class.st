@@ -21,7 +21,7 @@ RiceNoModification >> hasChanges [
 	^ false
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceNoModification >> icon [
 
 	^ definition icon
@@ -31,11 +31,6 @@ RiceNoModification >> icon [
 RiceNoModification >> inverse [
 
 	^ self
-]
-
-{ #category : 'testing' }
-RiceNoModification >> isConflict [
-	^ false
 ]
 
 { #category : 'testing' }

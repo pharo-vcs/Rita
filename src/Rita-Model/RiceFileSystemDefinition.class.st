@@ -25,14 +25,14 @@ RiceFileSystemDefinition class >> named: aString path: aPath [
 		yourself
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceFileSystemDefinition >> canBeBrowsed [
 	
 	"It can always be browsed through the libgit file system"
 	^ true
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'testing' }
 RiceFileSystemDefinition >> canBrowseReferences [
 	
 	"We do not track file references..."

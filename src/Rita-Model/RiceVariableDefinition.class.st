@@ -37,11 +37,6 @@ RiceVariableDefinition >> hash [
 	^ super hash bitXor: variableType hash
 ]
 
-{ #category : 'accessing' }
-RiceVariableDefinition >> icon [
-	^ self iconNamed: #menuPin
-]
-
 { #category : 'testing' }
 RiceVariableDefinition >> isVariableDefinition [
 

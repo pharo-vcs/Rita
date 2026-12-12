@@ -79,7 +79,7 @@ RiceFileDefinition >> hash [
 	^ self contents hash
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceFileDefinition >> icon [
 	^ self iconNamed: #book
 ]

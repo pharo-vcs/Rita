@@ -40,7 +40,7 @@ RiRepositorySearchPresenterTest >> testEmptyDialogIsRejected [
 	presenter checkIfInvalid: [ :reason | reasons add: reason ].
 
 	self assert: reasons size equals: 1.
-	self assert: presenter search isEmpty
+	self assertEmpty: presenter search
 ]
 
 { #category : 'tests' }

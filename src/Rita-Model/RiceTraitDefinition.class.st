@@ -25,7 +25,7 @@ RiceTraitDefinition >> contents [
 	^ self definition
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceTraitDefinition >> icon [
 	^ self iconNamed: #trait
 ]

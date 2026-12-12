@@ -41,7 +41,7 @@ RiceModification >> description [
 				ifFalse: [ '' ])
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 RiceModification >> icon [
 	
 	^ self iconNamed: #changeUpdate

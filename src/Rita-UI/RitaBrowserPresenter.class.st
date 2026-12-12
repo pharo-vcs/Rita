@@ -152,7 +152,7 @@ RitaBrowserPresenter >> releaseAllRepositories [
 	model repositories do: [ :repository | repository release ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 RitaBrowserPresenter >> windowTitle [
 
 	^ 'Git History Explorer'
