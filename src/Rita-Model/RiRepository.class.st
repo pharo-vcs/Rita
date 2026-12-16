@@ -7,7 +7,7 @@ To add a backend, make a subclass of me that reads it, such as RiIcebergReposito
 - class-side #registeredRepositories answers the repositories to list;
 - the hooks of #process build the elements and the marks;
 - #newDiffFrom:to: and #newDiffFrom:to:showing: build the diffs;
-- #canBrowseCode, #canCheckout and #supportsPullRequests tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
+- #canBrowseCode, #canCheckout, #supportsPullRequests and #supportsUncommittedChanges tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
 "
 Class {
 	#name : 'RiRepository',
@@ -15,7 +15,8 @@ Class {
 	#instVars : [
 		'elementMarks',
 		'elements',
-		'elementById'
+		'elementById',
+		'announcer'
 	],
 	#category : 'Rita-Model-Core',
 	#package : 'Rita-Model',
@@ -58,6 +59,18 @@ RiRepository >> ancestorsOrSelfOf: aRiElement [
 					result add: element.
 					pending addAll: element ancestors ] ].
 	^ result
+]
+
+{ #category : 'processing' }
+RiRepository >> announceModified [
+
+	self announcer announce: RiRepositoryModified new
+]
+
+{ #category : 'accessing' }
+RiRepository >> announcer [
+
+	^ announcer ifNil: [ announcer := Announcer new ]
 ]
 
 { #category : 'actions' }
@@ -147,6 +160,13 @@ RiRepository >> ensureProcessed [
 RiRepository >> fetch [
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'processing' }
+RiRepository >> followModifications [
+	"Hook: start to send #announceModified each time my uncommitted changes can be different. Sent when my page opens, only when #supportsUncommittedChanges. Nothing to do by default."
+
+	
 ]
 
 { #category : 'accessing' }
@@ -273,6 +293,18 @@ RiRepository >> refresh [
 	self reset; process
 ]
 
+{ #category : 'processing' }
+RiRepository >> refreshUncommittedElements [
+	"Update my uncommitted elements and the marks of the image and of the working directory. This is much faster than #process, because the commits are not read again. Do nothing when I was never processed, or when my backend has no uncommitted changes."
+
+	(elements isNil or: [ self supportsUncommittedChanges not ]) ifTrue: [ ^ self ].
+	"A new collection, because the old one can be read in the background by the graph of the commits."
+	elements := self commits.
+	elements do: [ :element | element marks removeAllSuchThat: [ :mark | mark isCurrentVersionMark ] ].
+	self processImageMark.
+	self processWorkdirMark
+]
+
 { #category : 'dependencies' }
 RiRepository >> release [
 
@@ -292,9 +324,23 @@ RiRepository >> rootCommit [
 	^ self commits last
 ]
 
+{ #category : 'processing' }
+RiRepository >> stopFollowingModifications [
+	"Hook: undo #followModifications. Sent when my page closes. Nothing to do by default."
+
+	
+]
+
 { #category : 'testing' }
 RiRepository >> supportsPullRequests [
 	"Answer whether #pullRequests can answer some. I must be fast: the UI asks me each time it is refreshed."
+
+	^ false
+]
+
+{ #category : 'testing' }
+RiRepository >> supportsUncommittedChanges [
+	"Answer whether my backend can show changes that are not committed yet. One that can overrides me, the hooks #processImageMark and #processWorkdirMark, and #followModifications with #stopFollowingModifications when it can know that they changed."
 
 	^ false
 ]

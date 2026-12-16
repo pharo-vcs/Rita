@@ -38,6 +38,13 @@ RiMark >> isBranchMark [
 ]
 
 { #category : 'testing' }
+RiMark >> isCurrentVersionMark [
+	"Answer whether I mark the version that is in the image or in the working directory."
+
+	^ false
+]
+
+{ #category : 'testing' }
 RiMark >> isTagMark [
 	^ false
 ]

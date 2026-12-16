@@ -33,6 +33,15 @@ RiRepositoryCommitsPresenterTest >> menuItemNamesFor: aRiElement [
 	^ presenter contextMenuForTable menuGroups flatCollect: [ :group | group menuItems collect: [ :item | item name ] ]
 ]
 
+{ #category : 'helpers' }
+RiRepositoryCommitsPresenterTest >> newCommitWithId: aString [
+
+	^ RiCommitStub basicNew
+		  initializeWithRepository: repository;
+		  id: aString;
+		  yourself
+]
+
 { #category : 'running' }
 RiRepositoryCommitsPresenterTest >> performTest [
 	"SUnit terminates the processes a test starts. Run the futures out of the shared pool of TaskIt, whose workers would be terminated and leave the next futures waiting."
@@ -115,6 +124,65 @@ RiRepositoryCommitsPresenterTest >> testPullRequestsButtonIsDisabledWhenTheBacke
 	presenter refreshOnScopeDropDown.
 
 	self deny: presenter fetchPullRequestsButton isEnabled
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testRefreshUncommittedElementsKeepsTheSelectedCommit [
+
+	| commit notified |
+	commit := self newCommitWithId: 'abc'.
+	repository elements: { commit }.
+	presenter refreshOnScopeDropDown.
+	self assertCollection: presenter selectedElements hasSameElements: { commit }.
+	notified := false.
+	presenter whenSelectionChangedDo: [ :selectedElements | notified := true ].
+	repository elementsOfNextRefresh: {
+		(RiUncommitedWorkingCopy new referenceCommit: commit).
+		commit }.
+
+	presenter refreshUncommittedElements.
+
+	self assert: (presenter instVarNamed: 'table') items size equals: 2.
+	self assertCollection: presenter selectedElements hasSameElements: { commit }.
+	self deny: notified
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testRefreshUncommittedElementsSelectsTheFirstCommitWhenNothingIsUncommittedAnymore [
+
+	| commit shownElements |
+	commit := self newCommitWithId: 'abc'.
+	repository elements: {
+		(RiUncommitedWorkingCopy new referenceCommit: commit).
+		commit }.
+	presenter refreshOnScopeDropDown.
+	presenter whenSelectionChangedDo: [ :selectedElements | shownElements := selectedElements ].
+	repository elementsOfNextRefresh: { commit }.
+
+	presenter refreshUncommittedElements.
+
+	self assertCollection: shownElements hasSameElements: { commit }
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testRefreshUncommittedElementsShowsTheNewUncommittedChanges [
+
+	| commit newUncommitted shownElements |
+	commit := self newCommitWithId: 'abc'.
+	newUncommitted := RiUncommitedWorkingCopy new referenceCommit: commit.
+	repository elements: {
+		(RiUncommitedWorkingCopy new referenceCommit: commit).
+		commit }.
+	presenter refreshOnScopeDropDown.
+	presenter whenSelectionChangedDo: [ :selectedElements | shownElements := selectedElements ].
+	repository elementsOfNextRefresh: {
+		newUncommitted.
+		commit }.
+
+	presenter refreshUncommittedElements.
+
+	self assert: shownElements size equals: 1.
+	self assert: shownElements first identicalTo: newUncommitted
 ]
 
 { #category : 'tests' }

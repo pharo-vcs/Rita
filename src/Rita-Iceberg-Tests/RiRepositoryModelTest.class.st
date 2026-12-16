@@ -93,6 +93,49 @@ RiRepositoryModelTest >> testAllChildren [
 ]
 
 { #category : 'tests' }
+RiRepositoryModelTest >> testAnnouncesTheChangesOfAModifiedPackage [
+	"Iceberg announces nothing for a package that is already dirty."
+
+	| count |
+	self commitWithMessage: '1'.
+	self repository workingCopy basicAddPackage: ((IcePackage named: 'Rita-Iceberg-Tests' repository: self repository)
+		 beDirty;
+		 yourself).
+	self buildRepository.
+	count := 0.
+	repository announcer when: RiRepositoryModified do: [ count := count + 1 ] for: self.
+
+	repository codeChanged: (MethodAdded method: self class >> testSelector).
+	self assert: count equals: 1.
+
+	repository codeChanged: (MethodAdded method: Object >> #printString).
+	self assert: count equals: 1
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testAnnouncesTheModificationsOfItsRepositoryOnlyWhileFollowed [
+
+	| count |
+	self commitWithMessage: '1'.
+	self buildRepository.
+	count := 0.
+	repository announcer when: RiRepositoryModified do: [ count := count + 1 ] for: self.
+
+	Iceberg announcer announce: (IceRepositoryModified for: self repository).
+	self assert: count equals: 0.
+
+	repository followModifications.
+	Iceberg announcer announce: (IceRepositoryModified for: self repository).
+	self assert: count equals: 1.
+	Iceberg announcer announce: (IceRepositoryModified for: IceLibgitRepository new).
+	self assert: count equals: 1.
+
+	repository stopFollowingModifications.
+	Iceberg announcer announce: (IceRepositoryModified for: self repository).
+	self assert: count equals: 1
+]
+
+{ #category : 'tests' }
 RiRepositoryModelTest >> testAuthorIsASignatureOfTheModel [
 
 	| commit |
@@ -310,6 +353,53 @@ RiRepositoryModelTest >> testRefresh [
 	repository refresh.
 	self assert: repository elementMarks size equals: 2. "master, b"
 
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testRefreshUncommittedElementsFollowsTheWorkingDirectory [
+
+	| file commit element uncommitted |
+	file := self repository location / 'file.txt'.
+	file writeStreamDo: [ :stream | stream << 'before' ].
+	self repository index addPath: (file relativeTo: self repository location).
+	commit := self repository commitIndexWithMessage: '1' andParents: #(  ).
+	self repository workingCopy referenceCommit: commit.
+	self buildRepository.
+	element := repository elementByCommit at: commit.
+	self assertCollection: repository elements hasSameElements: { element }.
+
+	file ensureDelete.
+	file writeStreamDo: [ :stream | stream << 'after, and longer' ].
+	repository refreshUncommittedElements.
+
+	self assert: repository elements size equals: 2.
+	uncommitted := repository elements first.
+	self assert: uncommitted isUncommited.
+	self assert: (uncommitted marks collect: [ :mark | mark class ] as: Array) equals: { RiWorkdirMark }.
+	"The commits are not read again."
+	self assert: repository elements last identicalTo: element.
+	element marks do: [ :mark | self deny: mark isCurrentVersionMark ].
+
+	file ensureDelete.
+	file writeStreamDo: [ :stream | stream << 'before' ].
+	repository refreshUncommittedElements.
+
+	self assertCollection: repository elements hasSameElements: { element }.
+	self assert: (element marks count: [ :mark | mark isCurrentVersionMark ]) equals: 1
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testRefreshUncommittedElementsReadsTheNewCommits [
+
+	| commit |
+	self commitWithMessage: '1'.
+	self buildRepository.
+	commit := self commitWithMessage: '2'.
+
+	repository refreshUncommittedElements.
+
+	self assert: repository commits size equals: 2.
+	self assert: repository commits first id equals: commit id
 ]
 
 { #category : 'tests' }

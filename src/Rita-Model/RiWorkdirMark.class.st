@@ -20,3 +20,9 @@ RiWorkdirMark >> accept: aVisitor [
 RiWorkdirMark >> description [
 	^ 'Workdir mark'
 ]
+
+{ #category : 'testing' }
+RiWorkdirMark >> isCurrentVersionMark [
+
+	^ true
+]

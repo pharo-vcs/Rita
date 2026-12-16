@@ -52,6 +52,12 @@ RiIcebergRepository >> checkoutBranch: aRiBranchMark [
 	(iceRepository branchNamed: aRiBranchMark shortname) checkout
 ]
 
+{ #category : 'private' }
+RiIcebergRepository >> codeChanged: aSystemAnnouncement [
+
+	(aSystemAnnouncement packagesAffected anySatisfy: [ :package | package isNotNil and: [ iceRepository includesPackageNamed: package name ] ]) ifTrue: [ self announceModified ]
+]
+
 { #category : 'accessing' }
 RiIcebergRepository >> description [
 	^ iceRepository description
@@ -66,6 +72,14 @@ RiIcebergRepository >> elementByCommit [
 { #category : 'actions' }
 RiIcebergRepository >> fetch [
 	iceRepository fetch
+]
+
+{ #category : 'processing' }
+RiIcebergRepository >> followModifications [
+	"Iceberg announces a package only when it becomes dirty. The next changes of the same package come only from the announcements of the system."
+
+	Iceberg announcer weak when: IceRepositoryModified send: #iceRepositoryModified: to: self.
+	self class codeChangeAnnouncer weak when: ClassAnnouncement , MethodAnnouncement , PackageTagAnnouncement send: #codeChanged: to: self
 ]
 
 { #category : 'private' }
@@ -86,8 +100,15 @@ RiIcebergRepository >> iceRepository [
 	^ iceRepository
 ]
 
+{ #category : 'private' }
+RiIcebergRepository >> iceRepositoryModified: anIceRepositoryModified [
+
+	anIceRepositoryModified repository == iceRepository ifTrue: [ self announceModified ]
+]
+
 { #category : 'accessing' }
 RiIcebergRepository >> initializeWithIceRepository: anIceLibgitRepository [
+
 	self initialize.
 	iceRepository := anIceLibgitRepository
 ]
@@ -231,6 +252,14 @@ RiIcebergRepository >> pullRequests [
 		  (api getPullRequests: remote owner project: remote projectName) all collect: [ :json | RiIcebergPullRequest from: (IceGitHubPullRequest fromJSON: json) repository: self remote: remote ] ]
 ]
 
+{ #category : 'processing' }
+RiIcebergRepository >> refreshUncommittedElements [
+	"The commits are read again when HEAD is not one I know, for example after a commit."
+
+	elements ifNil: [ ^ self ].
+	(iceRepository headCommit isNoCommit or: [ elementByCommit includesKey: iceRepository headCommit ]) ifTrue: [ super refreshUncommittedElements ] ifFalse: [ self process ]
+]
+
 { #category : 'dependencies' }
 RiIcebergRepository >> release [
 
@@ -244,11 +273,24 @@ RiIcebergRepository >> reset [
 	elementByCommit := iceBranches := iceTags := nil
 ]
 
+{ #category : 'processing' }
+RiIcebergRepository >> stopFollowingModifications [
+
+	Iceberg announcer unsubscribe: self.
+	self class codeChangeAnnouncer unsubscribe: self
+]
+
 { #category : 'testing' }
 RiIcebergRepository >> supportsPullRequests [
 	"Pull requests are read from GitHub, so one of my remotes must be there."
 
 	^ self gitHubRemotes isNotEmpty
+]
+
+{ #category : 'testing' }
+RiIcebergRepository >> supportsUncommittedChanges [
+
+	^ true
 ]
 
 { #category : 'private' }

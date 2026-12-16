@@ -16,6 +16,8 @@ The local clone, branch and tag scopes come directly from the repository marks. 
 I also have a toolbar with some actions such as a search, previous, next...
 
 My model is the `RiRepository`. I keep the pinned commits and the results of the last search. `RiRepositoryPresenter` asks me the pins to add a page of diff for each of them. A refresh keeps the pins and forgets the search results.
+
+When the repository announces a `RiRepositoryModified`, I update the uncommitted changes of my list and keep the selection. The diffs are built again only when the uncommitted changes are selected, or when a selected element disappeared.
 "
 Class {
 	#name : 'RiRepositoryCommitsPresenter',
@@ -35,7 +37,10 @@ Class {
 		'fetchingPullRequests',
 		'searchButton',
 		'pinDiffModels',
-		'searchResults'
+		'searchResults',
+		'selectionChangedBlock',
+		'isUpdatingElements',
+		'isUpdatePending'
 	],
 	#category : 'Rita-UI-Spec-Repository',
 	#package : 'Rita-UI',
@@ -143,7 +148,8 @@ RiRepositoryCommitsPresenter >> connectPresenters [
 
 	super connectPresenters.
 
-	scopeDropDown whenSelectedItemChangedDo: [ :scope | scope ifNotNil: [ self selectScope: scope ] ]
+	scopeDropDown whenSelectedItemChangedDo: [ :scope | scope ifNotNil: [ self selectScope: scope ] ].
+	table whenSelectionChangedDo: [ isUpdatingElements ifFalse: [ self notifySelectionChanged ] ]
 ]
 
 { #category : 'initialization' }
@@ -305,6 +311,9 @@ RiRepositoryCommitsPresenter >> initialize [
 	avatarByEmail := Dictionary new.
 	presenterWidthInPercent := 15.
 	fetchingPullRequests := false.
+	isUpdatingElements := false.
+	isUpdatePending := false.
+	selectionChangedBlock := [ :selectedRiElements |  ].
 	pinDiffModels := OrderedCollection new.
 	searchResults := #(  )
 ]
@@ -397,32 +406,35 @@ RiRepositoryCommitsPresenter >> initializeTable [
 		beResizable;
 		beMultipleSelection;
 		addColumn: (SpStringTableColumn new
-				 title: 'Commit';
-				 evaluated: [ :item | item shortId ];
-				 width: 65;
-				 yourself);
+			 title: 'Commit';
+			 evaluated: [ :item | item shortId ];
+			 width: 65;
+			 yourself);
 		addColumn: (SpStringTableColumn new
-				 title: 'Comment';
-				 evaluated: [ :item | item comment ];
-				 width: 300;
-				 isSortable: false;
-				 yourself);
+			 title: 'Comment';
+			 evaluated: [ :item | item comment ];
+			 width: 300;
+			 isSortable: false;
+			 yourself);
 		addColumn: (SpStringTableColumn new
-				 title: 'Date';
-				 evaluated: [ :item | item dateAndTime ];
-				 width: 70;
-				 yourself);
+			 title: 'Date';
+			 evaluated: [ :item | item dateAndTime ];
+			 width: 70;
+			 yourself);
 		addColumn: (SpImageTableColumn new
-				 title: 'Author';
-				 evaluated: [ :item | self avatarFor: item authorEmail ];
-				 width: 40;
-				 yourself);
+			 title: 'Author';
+			 evaluated: [ :item | self avatarFor: item authorEmail ];
+			 width: 40;
+			 yourself);
 		addColumn: (SpImageTableColumn new
-				 displayAlignment: [ :each | SpColumnAlignment left ];
-				 evaluated: [ :item | rowBuilder morphAt: item ];
-				 yourself).
+			 displayAlignment: [ :each | SpColumnAlignment left ];
+			 evaluated: [ :item | rowBuilder morphAt: item ];
+			 yourself).
 
-	table whenBuiltDo: [ :ann | self refreshOnModelUpdate ]
+	"The repository can have been modified since it was processed, when its page is closed then opened again."
+	table whenBuiltDo: [ :ann |
+		self riRepository refreshUncommittedElements.
+		self refreshOnModelUpdate ]
 ]
 
 { #category : 'private' }
@@ -435,6 +447,12 @@ RiRepositoryCommitsPresenter >> invalidatePullRequests [
 RiRepositoryCommitsPresenter >> isPinned: aRiElement [
 
 	^ pinDiffModels anySatisfy: [ :pinDiffModel | pinDiffModel sourceRiElement = aRiElement ]
+]
+
+{ #category : 'private' }
+RiRepositoryCommitsPresenter >> notifySelectionChanged [
+
+	self selectedElements ifNotEmpty: [ :selectedRiElements | selectionChangedBlock value: selectedRiElements ]
 ]
 
 { #category : 'accessing' }
@@ -513,6 +531,17 @@ RiRepositoryCommitsPresenter >> refreshOnPinsUpdate [
 	self refreshOnAvatarsUpdate
 ]
 
+{ #category : 'updating' }
+RiRepositoryCommitsPresenter >> refreshOnRepositoryModified [
+	"The repository can announce many modifications in a row, for example one for each loaded package, so I update my list once for all of them."
+
+	isUpdatePending ifTrue: [ ^ self ].
+	isUpdatePending := true.
+	self defer: [
+		isUpdatePending := false.
+		self refreshUncommittedElements ]
+]
+
 { #category : 'refreshing' }
 RiRepositoryCommitsPresenter >> refreshOnScopeDropDown [
 	"Fill my scope drop down with the scopes of my repository.
@@ -534,6 +563,25 @@ RiRepositoryCommitsPresenter >> refreshOnSearchResultsUpdate [
 
 	"Redraw table cells"
 	rowBuilder refresh.
+]
+
+{ #category : 'refreshing' }
+RiRepositoryCommitsPresenter >> refreshUncommittedElements [
+	"Update the uncommitted changes in my list without moving the user: the elements stay selected, and their diffs are built again only if they can be different."
+
+	| selectedRiElements selectedIds |
+	selectedRiElements := self selectedElements.
+	selectedIds := selectedRiElements collect: [ :element | element id ] as: Set.
+	self riRepository refreshUncommittedElements.
+	searchResults ifNotEmpty: [ (self riRepository elements includes: searchResults first) ifFalse: [ self actionCleanSearchResults ] ].
+
+	isUpdatingElements := true.
+	[
+		self refreshOnScopeDropDown.
+		table selectItems: (table items select: [ :element | selectedIds includes: element id ]).
+		table selectedItems ifEmpty: [ table selectFirst ] ] ensure: [ isUpdatingElements := false ].
+
+	((selectedRiElements anySatisfy: [ :element | element isUncommited ]) or: [ table selectedItems size ~= selectedRiElements size ]) ifTrue: [ self notifySelectionChanged ]
 ]
 
 { #category : 'accessing' }
@@ -621,6 +669,5 @@ RiRepositoryCommitsPresenter >> showSearchResults: aCollectionOfCommits [
 RiRepositoryCommitsPresenter >> whenSelectionChangedDo: aBlock [
 	"The block receives all the selected elements, in the order the table lists them (newest first)."
 
-	table whenSelectionChangedDo: [ :selection |
-		selection selectedItems ifNotEmpty: [ :items | aBlock value: (table items select: [ :element | items includes: element ]) ] ]
+	selectionChangedBlock := aBlock
 ]

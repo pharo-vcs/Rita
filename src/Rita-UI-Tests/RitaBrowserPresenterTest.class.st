@@ -55,6 +55,25 @@ RitaBrowserPresenterTest >> tearDown [
 ]
 
 { #category : 'tests' }
+RitaBrowserPresenterTest >> testClosedPageStopsFollowingTheRepository [
+
+	| otherRepository otherPage |
+	otherRepository := RiMatchingRepositoryStub new
+		                   supportsUncommittedChanges: true;
+		                   yourself.
+	browser openRepository: otherRepository.
+	otherPage := self notebook pages last.
+	otherPage retrievePresenter.
+	self assert: otherRepository isFollowed.
+	self assert: otherRepository announcer numberOfSubscriptions equals: 1.
+
+	self notebook removePage: otherPage.
+
+	self deny: otherRepository isFollowed.
+	self assert: otherRepository announcer numberOfSubscriptions equals: 0
+]
+
+{ #category : 'tests' }
 RitaBrowserPresenterTest >> testClosedPageStopsFollowingTheSettings [
 
 	self assert: self pageFollowsTheSettings.
@@ -95,6 +114,13 @@ RitaBrowserPresenterTest >> testOpeningARepositoryTwiceKeepsOnePage [
 	browser openRepository: repository.
 
 	self assert: self notebook pages size equals: pageCount
+]
+
+{ #category : 'tests' }
+RitaBrowserPresenterTest >> testPageDoesNotFollowARepositoryWithoutUncommittedChanges [
+
+	self deny: repository isFollowed.
+	self assert: repository announcer numberOfSubscriptions equals: 0
 ]
 
 { #category : 'tests' }

@@ -20,3 +20,9 @@ RiImageMark >> accept: aVisitor [
 RiImageMark >> description [
 	^ 'Image mark'
 ]
+
+{ #category : 'testing' }
+RiImageMark >> isCurrentVersionMark [
+
+	^ true
+]

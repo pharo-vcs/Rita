@@ -114,16 +114,22 @@ RiRepositoryPresenter >> isForRepository: aRiRepository [
 
 { #category : 'updating' }
 RiRepositoryPresenter >> pageClosed [
-	"Stop following the settings. The subscription is weak, but something may still reference me after the page is closed, and I would build the diffs again at each change of the settings."
+	"Stop following the settings and the repository. The subscriptions are weak, but something may still reference me after the page is closed, and I would build the diffs again at each change."
 
 	super pageClosed.
-	RiSettings announcer unsubscribe: self
+	RiSettings announcer unsubscribe: self.
+	model supportsUncommittedChanges ifTrue: [
+		model stopFollowingModifications.
+		model announcer unsubscribe: repositoryCommitsPresenter ]
 ]
 
 { #category : 'updating' }
 RiRepositoryPresenter >> refreshOnModelUpdate [
 
-	repositoryCommitsPresenter model: model
+	repositoryCommitsPresenter model: model.
+	model supportsUncommittedChanges ifTrue: [
+		model announcer weak when: RiRepositoryModified send: #refreshOnRepositoryModified to: repositoryCommitsPresenter.
+		model followModifications ]
 ]
 
 { #category : 'updating' }
