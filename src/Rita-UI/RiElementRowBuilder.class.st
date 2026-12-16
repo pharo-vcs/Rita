@@ -190,15 +190,6 @@ RiElementRowBuilder >> showHiedraController: aHiColumnController forElements: aC
 ]
 
 { #category : 'accessing' }
-RiElementRowBuilder >> textColorFor: item [
-	^ (repositoryPresenter hasSearchResults not or: [
-		repositoryPresenter searchResultIncudes: item ])
-			ifTrue: [ self theme textColor ]
-			ifFalse: [ self theme disabledColor ]
-
-]
-
-{ #category : 'accessing' }
 RiElementRowBuilder >> theme [
 	^ Smalltalk ui theme
 ]
