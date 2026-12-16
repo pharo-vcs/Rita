@@ -54,7 +54,7 @@ RiceMethodDefinition >> actualClass [
 { #category : 'accessing' }
 RiceMethodDefinition >> ast [
 
-	^ RBParser parseMethod: sourceCode
+	^ OCParser parseMethod: sourceCode
 ]
 
 { #category : 'accessing' }

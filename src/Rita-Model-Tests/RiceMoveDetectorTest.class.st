@@ -57,7 +57,7 @@ RiceMoveDetectorTest >> fileIn: aTree directory: directoryName named: fileName c
 RiceMoveDetectorTest >> methodIn: aTree package: packageName class: className source: aString [
 
 	| selector |
-	selector := (RBParser parseMethod: aString) selector.
+	selector := (OCParser parseMethod: aString) selector.
 	^ (self classIn: aTree package: packageName named: className) addChild: (RiceMethodDefinition
 		   className: className
 		   classIsMeta: false
