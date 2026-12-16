@@ -1,5 +1,11 @@
 "
 I'm a personalized human-readable printer for Date.
+
+## Variables
+
+### Instance variables
+
+- **extendedDatePrinter** (`ExtendedDatePrinter`): prints the date, in the format I give it.
 "
 Class {
 	#name : 'RiDatePrinter',

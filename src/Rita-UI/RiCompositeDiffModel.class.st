@@ -2,6 +2,12 @@
 I am the diff of a range of commits the user selected together: the cumulative diff from the first ancestor outside the range up to its newest member.
 
 I am built from a fixed RiCompositeElement, so unlike RiParentDiffModel and RiPinDiffModel I do not need to be told what to diff to: my own endpoints are the base and the tip. This is why #iceDiffFrom:showing: ignores its argument.
+
+## Variables
+
+### Instance variables
+
+- **riCompositeElement** (`RiCompositeElement`): the range of commits to compare.
 "
 Class {
 	#name : 'RiCompositeDiffModel',

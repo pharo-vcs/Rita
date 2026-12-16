@@ -22,6 +22,7 @@ I have no model. I do not run the search: I only build the `RiCommitSearch`.
 - **packageInput** (`SpTextInputFieldPresenter`): the input of the changed package.
 - **classInput** (`SpTextInputFieldPresenter`): the input of the changed class.
 - **methodInput** (`SpTextInputFieldPresenter`): the input of the changed method.
+- **explanationLabel** (`SpLabelPresenter`): explains how the filters combine.
 "
 Class {
 	#name : 'RiRepositorySearchPresenter',

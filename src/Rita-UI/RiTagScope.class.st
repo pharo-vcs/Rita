@@ -1,5 +1,11 @@
 "
 I am the scope that restricts the displayed commits to a release: the tag represented by my RiTagMark, plus the commits down to (but excluding) the previous release (the newest tagged ancestor of the tag's commit, see `RiRepository>>previousReleaseElementOf:`).
+
+## Variables
+
+### Instance variables
+
+- **tagMark** (`RiTagMark`): the mark of the tag to show.
 "
 Class {
 	#name : 'RiTagScope',

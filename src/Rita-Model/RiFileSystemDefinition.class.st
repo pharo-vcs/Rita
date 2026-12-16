@@ -4,6 +4,13 @@ I am an abstract class representing a non-code element read by a backend in one 
 My concrete subclasses represent directories and files.
 
 See my superclasses for more information.
+
+## Variables
+
+### Instance variables
+
+- **path** (`RelativePath`): where the file or the directory is in the repository.
+- **fileReference** (`Object`): not used.
 "
 Class {
 	#name : 'RiFileSystemDefinition',

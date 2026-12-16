@@ -1,5 +1,11 @@
 "
 I am the scope that restricts the displayed commits to a branch, represented by a RiBranchMark.
+
+## Variables
+
+### Instance variables
+
+- **branchMark** (`RiBranchMark`): the mark of the branch to show.
 "
 Class {
 	#name : 'RiBranchScope',

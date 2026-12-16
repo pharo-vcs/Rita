@@ -1,5 +1,12 @@
 "
-I am an importer of MCPackages into a RiNode. I am created from a version and a node. I calculate the snapshot of that definition and import all those definitions into my node, delegating to a RiceMCDefinitionImporter.
+I import a package of one Iceberg version into a tree of `RiNode`. I ask the version for the Monticello definitions of the package and import them into a new node, delegating to a RiceMCDefinitionImporter.
+
+## Variables
+
+### Instance variables
+
+- **version** (`Object`): the Iceberg version to read, a commit or the working copy.
+- **package** (`IcePackage`): the package to import.
 "
 Class {
 	#name : 'RiceMCPackageImporter',

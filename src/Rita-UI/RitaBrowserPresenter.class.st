@@ -6,6 +6,12 @@ I'll open on the list of the repositories of all the backends, such as Iceberg (
 Visualization can be a powerful tool compared to text in order to review the impact of a change.
 
 TODOX Document the spawn pages (for now I do not know what they are)
+
+## Variables
+
+### Instance variables
+
+- **notebook** (`SpNotebookPresenter`): the pages: the list of repositories, and one page per open repository.
 "
 Class {
 	#name : 'RitaBrowserPresenter',

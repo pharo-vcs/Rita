@@ -1,5 +1,14 @@
 "
 I'm a view model for the main (root) repositories browser.
+
+## Variables
+
+### Instance variables
+
+- **repositories** (`Collection of RiRepository`): the repositories to list, those of all the backends.
+- **connectHierarchies** (`Boolean`): whether the canvas draws lines between the classes and their superclass. A button of the canvas changes it.
+- **actionsAnnouncer** (`Announcer`): announces the actions of the user.
+- **showLegend** (`Boolean`): whether the legend of the canvas is unfolded. I keep it so that it survives the rebuilds of the canvas.
 "
 Class {
 	#name : 'RiRootModel',

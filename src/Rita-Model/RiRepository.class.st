@@ -8,6 +8,15 @@ To add a backend, make a subclass of me that reads it, such as RiceRepository, w
 - the hooks of #process build the elements and the marks;
 - #newDiffFrom:to: and #newDiffFrom:to:showing: read the code of both versions into two trees of definitions, and give them to RiDiff, which compares them;
 - #canBrowseCode, #canCheckout, #supportsPullRequests and #supportsUncommittedChanges tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
+
+## Variables
+
+### Instance variables
+
+- **elementMarks** (`OrderedCollection of RiMark`): the marks of the branches and tags, without those of the image and of the working directory.
+- **elements** (`OrderedCollection of RiElement`): the commits and the uncommitted changes, newest first.
+- **elementById** (`Dictionary of String to RiCommit`): my commits by their full id.
+- **announcer** (`Announcer`): announces `RiRepositoryModified`, nil until it is first asked.
 "
 Class {
 	#name : 'RiRepository',

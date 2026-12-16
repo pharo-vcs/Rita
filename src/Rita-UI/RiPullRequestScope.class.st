@@ -1,5 +1,11 @@
 "
 I am a scope that stands for a single open pull request of the repository. Selecting me fills the commit table with the pull request commits (from the merge base to its head).
+
+## Variables
+
+### Instance variables
+
+- **pullRequest** (`RiPullRequest`): the pull request whose commits I show.
 "
 Class {
 	#name : 'RiPullRequestScope',

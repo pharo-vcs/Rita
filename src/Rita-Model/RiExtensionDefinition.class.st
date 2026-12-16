@@ -5,6 +5,12 @@ The package containing this definition will have as many instances of myself as 
 My contents is just an empty string as the extended class/trait is not defined in the package.
 
 See my superclasses for more information.
+
+## Variables
+
+### Instance variables
+
+- **packageName** (`String`): the name of the package that extends the class, not of the package that defines it.
 "
 Class {
 	#name : 'RiExtensionDefinition',

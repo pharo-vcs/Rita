@@ -1,5 +1,11 @@
 "
 I am a basic visitor of the trees of `RiNode`. I keep the node I visit while its operation is visited.
+
+## Variables
+
+### Instance variables
+
+- **currentNode** (`RiNode`): the node whose operation is being visited. Not read for now.
 "
 Class {
 	#name : 'RiTreeVisitor',

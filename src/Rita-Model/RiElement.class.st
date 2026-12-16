@@ -1,5 +1,11 @@
 "
 Represents an element in the contents list of a repository.
+
+## Variables
+
+### Instance variables
+
+- **marks** (`OrderedCollection of RiMark`): the marks to show next to me, nil until one is added or asked.
 "
 Class {
 	#name : 'RiElement',

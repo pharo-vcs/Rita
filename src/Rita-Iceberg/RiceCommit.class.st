@@ -1,5 +1,11 @@
 "
 I am a RiCommit that reads an IceGitCommit of Iceberg.
+
+## Variables
+
+### Instance variables
+
+- **iceGitCommit** (`IceGitCommit`): the commit of Iceberg I read.
 "
 Class {
 	#name : 'RiceCommit',

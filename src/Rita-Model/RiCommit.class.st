@@ -2,6 +2,14 @@
 I represent a commit, independently if it's already pushed to a remote or only local. I am the generic part: a subclass reads a concrete backend, such as RiceCommit, and implements the accessors that answer the id, the comment, the date, the ids of the ancestors, and the author and the committer, two RiSignature.
 
 A backend that can load code in the image or browse it also implements #checkout and #browseCode, and its repository tells so with #canCheckout and #canBrowseCode.
+
+## Variables
+
+### Instance variables
+
+- **ancestors** (`Array of RiCommit`): the parents of the commit. The first one is the base of its diff.
+- **children** (`Array of RiCommit`): the commits that have me as parent.
+- **repository** (`RiRepository`): the repository I belong to.
 "
 Class {
 	#name : 'RiCommit',

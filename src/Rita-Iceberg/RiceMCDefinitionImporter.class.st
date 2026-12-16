@@ -1,5 +1,12 @@
 "
 I am an importer that visits MCDefinitions and creates RiDefinitions from them. I install those definitions into a corresponding package node.
+
+## Variables
+
+### Instance variables
+
+- **packageNode** (`RiNode`): the node of the package I fill.
+- **snapshot** (`MCSnapshot`): all the definitions of the package, where I look whether a method belongs to a class, a trait or an extension.
 "
 Class {
 	#name : 'RiceMCDefinitionImporter',

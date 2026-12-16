@@ -11,6 +11,12 @@ My main API is used to show myself in a diff or merge browser:
  - is* to test which of my subclasses you're working with
 
 I am also used for comparison to build diffs. See my definitions of equality along my subclasses.
+
+## Variables
+
+### Instance variables
+
+- **name** (`String`): the name of the element, such as a class name or a selector. Empty for the root.
 "
 Class {
 	#name : 'RiDefinition',

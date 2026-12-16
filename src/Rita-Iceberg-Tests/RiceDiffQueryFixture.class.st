@@ -2,6 +2,15 @@
 I build, in a given Iceberg repository, a scripted history of 7 commits used by RiceDiffQueryTest.
 The repository content is written directly as Tonel files and committed through the git index, so no class is created in the image.
 The history is: 1 adds class A with two methods in the first package, 2 adds class B, 3 adds an instance variable and methods to A, 4 removes B and some of A, 5 changes the repository properties, 6 adds class C in the second package, 7 adds some plain files.
+
+## Variables
+
+### Instance variables
+
+- **repository** (`IceLibgitRepository`): the repository of the test, in which I write and commit the files.
+- **commit1 to commit7** (`IceGitCommit`): the commits of the history, set by `RiceDiffQueryFixture>>#build`.
+- **riRepository** (`RiceRepository`): the repository as Rita sees it, created and processed when first asked: commit before asking it.
+- **lastCommit** (`IceGitCommit`): the parent of the next commit, nil before the first one.
 "
 Class {
 	#name : 'RiceDiffQueryFixture',

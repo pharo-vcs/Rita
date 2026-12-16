@@ -1,7 +1,13 @@
 "
-I am an abstract class that represents a sub-definition of either a IceClassDefinition or an IceTraitDefinition.
+I am an abstract class that represents a sub-definition of either a `RiClassDefinition` or a `RiTraitDefinition`.
 
-My instances only have meaning as elements of the container. 
+My instances only have meaning as elements of the container.
+
+## Variables
+
+### Instance variables
+
+- **containerDefinition** (`RiMethodContainerDefinition`): the class or trait that has the property or the variable.
 "
 Class {
 	#name : 'RiContainedDefinition',

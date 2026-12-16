@@ -4,6 +4,15 @@ I represent a method read by a backend in one version of a repository.
 My contents is the code of the method.
 
 See my superclasses for more information.
+
+## Variables
+
+### Instance variables
+
+- **className** (`Symbol`): the name of the class or trait of the method, the same for both sides.
+- **classIsMeta** (`Boolean`): whether the method is on the class side.
+- **protocol** (`Symbol`): the protocol of the method.
+- **sourceCode** (`String`): the source of the method, with its selector.
 "
 Class {
 	#name : 'RiMethodDefinition',

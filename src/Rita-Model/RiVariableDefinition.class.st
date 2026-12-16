@@ -1,7 +1,13 @@
 "
-I represent a variable of an IceClassDefinition or IceTraitDefinition.
+I represent a variable of a `RiClassDefinition` or `RiTraitDefinition`.
 
 Variables have a name, that identify them, and a type. They can be added and removed from the container.
+
+## Variables
+
+### Instance variables
+
+- **variableType** (`Symbol`): the kind of variable, such as `instance` or `class`.
 "
 Class {
 	#name : 'RiVariableDefinition',

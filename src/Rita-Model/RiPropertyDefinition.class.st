@@ -1,7 +1,13 @@
 "
-I represent a property of an IceClassDefinition or IceTraitDefinition. For example, the comment.
+I represent a property of a `RiClassDefinition` or `RiTraitDefinition`. For example, the comment.
 
 A property has a name and a value, and only its value can change. Properties cann't be removed from the container.
+
+## Variables
+
+### Instance variables
+
+- **propertyValue** (`Object`): the value of the property, read from the container when first asked. Its type depends on the property.
 "
 Class {
 	#name : 'RiPropertyDefinition',

@@ -27,6 +27,14 @@ Enumerating API:
 
 Visiting API:
  - visit:
+
+## Variables
+
+### Instance variables
+
+- **parent** (`RiNode`): the node that contains me, nil for the root.
+- **childrenDictionary** (`SmallDictionary of String to RiNode`): my children by their key. Their order is the one shown to the user.
+- **value** (`Object`): a `RiDefinition` in the tree of one version, or a `RiOperation` in the tree of a diff.
 "
 Class {
 	#name : 'RiNode',

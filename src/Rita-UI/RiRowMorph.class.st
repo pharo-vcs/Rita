@@ -1,5 +1,12 @@
 "
 I'm a Morph that's useful as a list or table row. Submorphs can be added at left or right.
+
+## Variables
+
+### Instance variables
+
+- **leftPanel** (`Morph`): contains the submorphs added at left.
+- **rightPanel** (`Morph`): contains the submorphs added at right.
 "
 Class {
 	#name : 'RiRowMorph',

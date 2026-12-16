@@ -1,5 +1,11 @@
 "
 I am a Spec2 application to open the Rita root presenter in Morphic backend.
+
+## Variables
+
+### Instance variables
+
+- **aesthetics** (`RiAestheticsModel`): the colours, sizes and icons shared by all the presenters.
 "
 Class {
 	#name : 'RiSpApplication',

@@ -1,5 +1,11 @@
 "
 Represents a mark of a RiElement.
+
+## Variables
+
+### Instance variables
+
+- **element** (`RiElement`): the element I mark, set by `RiElement>>#addMark:`.
 "
 Class {
 	#name : 'RiMark',

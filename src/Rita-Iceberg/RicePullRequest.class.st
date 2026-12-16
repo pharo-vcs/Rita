@@ -1,5 +1,16 @@
 "
 I am a RiPullRequest that reads an IceGitHubPullRequest. I know the RiRepository and the GitHub remote I belong to: I fetch my head from GitHub, locate its merge base with the base commit, and answer the commits of that range and the cumulative diff between them.
+
+## Variables
+
+### Instance variables
+
+- **iceGitHubPullRequest** (`IceGitHubPullRequest`): the pull request of Iceberg I read.
+- **riRepository** (`RiceRepository`): the repository I belong to.
+- **remote** (`IceGitRemote`): the GitHub remote I fetch my head from.
+- **fetched** (`Boolean`): whether my head was fetched, so that it is fetched only once.
+- **headCommit** (`IceGitCommit`): my last commit, nil until it is first asked, because reading it fetches my head.
+- **mergeBaseCommit** (`IceGitCommit`): the commit my diff starts from, nil until it is first asked, because reading it fetches my head.
 "
 Class {
 	#name : 'RicePullRequest',

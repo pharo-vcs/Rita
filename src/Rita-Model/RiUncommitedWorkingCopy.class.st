@@ -1,5 +1,11 @@
 "
 Represents changes in image's working copy.
+
+## Variables
+
+### Instance variables
+
+- **referenceCommit** (`RiCommit`): the commit the changes are based on.
 "
 Class {
 	#name : 'RiUncommitedWorkingCopy',

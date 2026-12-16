@@ -6,6 +6,12 @@ A composite collapses to the two endpoints RiDiff understands: #sourceRiElement,
 A composite is not an RiElement: it is a container, never a node of the commit graph.
 
 Preconditions: the collection of elements passed to #of: must be unique and ordered the way the repository lists them (newest first). The caller owns these invariants; the composite does not repair a mis-ordered or non-unique collection. A single selected commit is not a composite.
+
+## Variables
+
+### Instance variables
+
+- **riElements** (`SequenceableCollection of RiElement`): the elements I am made of, newest first.
 "
 Class {
 	#name : 'RiCompositeElement',

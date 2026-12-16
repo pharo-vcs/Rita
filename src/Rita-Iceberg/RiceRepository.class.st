@@ -1,5 +1,14 @@
 "
 I am a RiRepository that reads an IceLibgitRepository of Iceberg. I build the commit elements by walking the revisions of libgit, and I add the marks of the branches and tags, of the image and of the working directory.
+
+## Variables
+
+### Instance variables
+
+- **iceRepository** (`IceLibgitRepository`): the repository of Iceberg I read.
+- **iceBranches** (`Collection of IceBranch`): the branches to walk the commits from and to mark, without those named HEAD.
+- **iceTags** (`Collection of IceTag`): the tags to walk the commits from and to mark.
+- **elementByCommit** (`Dictionary of IceGitCommit to RiceCommit`): my elements by the commit they read, to link the commits and place the marks.
 "
 Class {
 	#name : 'RiceRepository',

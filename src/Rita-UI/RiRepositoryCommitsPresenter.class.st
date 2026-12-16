@@ -18,6 +18,29 @@ I also have a toolbar with some actions such as a search, previous, next...
 My model is the `RiRepository`. I keep the pinned commits and the results of the last search. `RiRepositoryPresenter` asks me the pins to add a page of diff for each of them. A refresh keeps the pins and forgets the search results.
 
 When the repository announces a `RiRepositoryModified`, I update the uncommitted changes of my list and keep the selection. The diffs are built again only when the uncommitted changes are selected, or when a selected element disappeared.
+
+## Variables
+
+### Instance variables
+
+- **table** (`SpTablePresenter`): the list of the commits.
+- **rowBuilder** (`RiElementRowBuilder`): builds the cells of the table that show the graph and the marks.
+- **actionBar** (`SpActionBarPresenter`): the toolbar.
+- **cleanSearchButton** (`SpButtonPresenter`): forgets the search results.
+- **nextJumpToNextButton** (`SpButtonPresenter`): selects the next search result.
+- **nextJumpToPreviousButton** (`SpButtonPresenter`): selects the previous search result.
+- **avatarByEmail** (`Dictionary of String to Form`): the avatars already downloaded, by the email of the author.
+- **presenterWidthInPercent** (`Integer`): the width I take in the repository page: 15, or 75 once enlarged by the user.
+- **scopeDropDown** (`SpDropListPresenter`): the list of the scopes.
+- **pullRequests** (`Collection of RiPullRequest`): the open pull requests, nil until the user fetches them.
+- **fetchPullRequestsButton** (`SpButtonPresenter`): fetches the pull requests.
+- **fetchingPullRequests** (`Boolean`): whether the pull requests are being fetched in the background.
+- **searchButton** (`SpButtonPresenter`): opens the search dialog.
+- **pinDiffModels** (`OrderedCollection of RiPinDiffModel`): one model for each commit the user pinned.
+- **searchResults** (`Collection of RiCommit`): the commits found by the last search, empty when there is none.
+- **selectionChangedBlock** (`BlockClosure`): evaluated with the selected elements when their diffs have to be built: after a change of selection, or of the uncommitted changes selected.
+- **isUpdatingElements** (`Boolean`): whether I am updating the list myself, in which case a change of selection is not notified.
+- **isUpdatePending** (`Boolean`): whether an update of the uncommitted changes is already planned, so that many announcements in a row cause only one.
 "
 Class {
 	#name : 'RiRepositoryCommitsPresenter',

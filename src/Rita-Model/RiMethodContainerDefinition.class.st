@@ -1,11 +1,19 @@
 "
-I am an abstract class representing an IceDefinition that is a container of methods. I.e., a class, a trait or an extension.
+I am an abstract class representing a definition that is a container of methods. I.e., a class, a trait or an extension.
 
-I have a name which is the name of the container I represent. If I'm meta-side, I add to my name a suffix class. For example: Integer class.
+I have a name which is the name of the container I represent. I stand for both its instance side and its class side.
 
-I also contain the monticello definition that corresponds to me.
+The backend gives me my properties, my variables and the text of my definition as plain values.
 
 See my super/subclasses for more information.
+
+## Variables
+
+### Instance variables
+
+- **propertyValues** (`OrderedDictionary of Symbol to Object`): the value of each property, such as the superclass name or the comment, in the order to show them.
+- **variables** (`Collection of Association`): the name of each variable with its type, such as `instance` or `class`.
+- **definition** (`String`): the text that defines the container, as shown to the user, or nil when the backend gives none.
 "
 Class {
 	#name : 'RiMethodContainerDefinition',

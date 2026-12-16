@@ -1,9 +1,17 @@
 "
-I represent a package inside the iceberg repository. How I am built depends on the repository format (e.g., tonel or filetree).
+I represent a package read by a backend in one version of a repository.
 
 My contents are the tags defined in the package.
 
 See my superclasses for more information.
+
+## Variables
+
+### Instance variables
+
+- **package** (`Object`): not used.
+- **categories** (`Collection of Symbol`): the names of the tags of the package.
+- **path** (`RelativePath`): where the package is in the tree of the diff.
 "
 Class {
 	#name : 'RiPackageDefinition',
