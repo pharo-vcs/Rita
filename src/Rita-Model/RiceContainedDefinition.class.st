@@ -28,11 +28,6 @@ RiceContainedDefinition >> accept: aVisitor [
 ]
 
 { #category : 'accessing' }
-RiceContainedDefinition >> browse [
-	self containerIceDefinition browse
-]
-
-{ #category : 'accessing' }
 RiceContainedDefinition >> containerIceDefinition [
 	^ containerDefinition
 ]
@@ -46,6 +41,13 @@ RiceContainedDefinition >> containerIceDefinition: anObject [
 RiceContainedDefinition >> contents [
 	
 	^ self subclassResponsibility
+]
+
+{ #category : 'patching' }
+RiceContainedDefinition >> entityInImage [
+	"A property or a variable is browsed in its class."
+
+	^ containerDefinition entityInImage
 ]
 
 { #category : 'comparing' }

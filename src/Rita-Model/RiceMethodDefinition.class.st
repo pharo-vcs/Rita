@@ -57,23 +57,6 @@ RiceMethodDefinition >> ast [
 	^ OCParser parseMethod: sourceCode
 ]
 
-{ #category : 'accessing' }
-RiceMethodDefinition >> browse [
-	
-	| owner |
-	owner := Smalltalk globals at: self className.
-	self classIsMeta ifTrue: [ owner := owner classSide ].
-	(owner >> name) browse
-]
-
-{ #category : 'testing' }
-RiceMethodDefinition >> canBeBrowsed [
-	
-	^ Smalltalk globals at: className
-		ifPresent: [ :class | class includesSelector: name ]
-		ifAbsent: [ false ]
-]
-
 { #category : 'testing' }
 RiceMethodDefinition >> canBrowseReferences [
 	
@@ -115,6 +98,12 @@ RiceMethodDefinition >> contextClass [
 	class := Smalltalk globals at: self className ifAbsent: [ ^ nil ].
 	self classIsMeta ifTrue: [ class := class classSide ].
 	^ class
+]
+
+{ #category : 'patching' }
+RiceMethodDefinition >> entityInImage [
+
+	^ (self class environment classOrTraitNamed: className) ifNotNil: [ :class | (classIsMeta ifTrue: [ class classSide ] ifFalse: [ class ]) compiledMethodAt: name asSymbol ifAbsent: [ nil ] ]
 ]
 
 { #category : 'accessing' }

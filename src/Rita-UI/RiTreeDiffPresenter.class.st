@@ -49,11 +49,18 @@ RiTreeDiffPresenter >> actOnSelectionChange [
 
 { #category : 'initialization' }
 RiTreeDiffPresenter >> contextMenuForTable [
+
 	| menu selected |
 	menu := self newMenu.
-	
+
 	selected := treeTable selection selectedItem.
 
+	menu addItem: [ :item |
+		item
+			name: 'Browse in the image';
+			icon: (self iconNamed: #smallSystemBrowser);
+			enabled: (selected isNotNil and: [ selected value canBeBrowsed ]);
+			action: [ selected value browse ] ].
 	menu addItem: [ :item |
 		item
 			name: 'Expand with all children';
@@ -61,8 +68,8 @@ RiTreeDiffPresenter >> contextMenuForTable [
 	menu addItem: [ :item |
 		item
 			name: 'Collapse with all children';
-			action: [ self doCollapseWithAllChildren  ] ].
-	menu addItem: [ :item | 
+			action: [ self doCollapseWithAllChildren ] ].
+	menu addItem: [ :item |
 		item
 			name: 'Inspect object';
 			icon: (self iconNamed: #smallInspectIt);

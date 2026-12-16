@@ -53,6 +53,7 @@ RiFullDiffPresenter >> connectPresenters [
 		whenNodeSelectedDo: [ :iceNode | self selectIceNode: iceNode ];
 		whenNodesHighlightedDo: [ :iceNodes | self highlightIceNodes: iceNodes ];
 		whenNodeExpandToggledDo: [ :iceNode | self toggleExpandIceNode: iceNode ];
+		whenNodeMenuRequestedDo: [ :iceNode | self openMenuOfIceNode: iceNode ];
 		whenExpandAllDo: [ self expandAll ];
 		whenCollapseAllDo: [ self collapseAll ]
 ]
@@ -117,6 +118,14 @@ RiFullDiffPresenter >> initializePresenters [
 RiFullDiffPresenter >> nodesToIterate [
 
 	^ treeDiffPresenter model allLeafChildren
+]
+
+{ #category : 'actions' }
+RiFullDiffPresenter >> openMenuOfIceNode: iceNode [
+	"The canvas shows the menu of the tree, which acts on the selected node."
+
+	self selectIceNode: iceNode.
+	treeDiffPresenter contextMenuForTable openWithSpecAtPointer
 ]
 
 { #category : 'updating' }

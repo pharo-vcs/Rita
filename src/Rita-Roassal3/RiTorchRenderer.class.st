@@ -1,7 +1,7 @@
 "
 I build the shapes of the canvas of a diff, one per node of the tree: the model of each shape is its node. Classes and traits are titled boxes holding badges for their properties, their variables and a bar per method; an unfolded package is a rectangle around its classes; the former place of what moved is a small gray square.
 
-I add to each shape the interactions that reach the tree through the blocks given to my `when...Do:` methods: a click selects its node, a hover highlights it, and a double-click folds or unfolds it. I also add the popup of the shape and the `RiHighlightingController`, which indexes the shapes by node.
+I add to each shape the interactions that reach the tree through the blocks given to my `when...Do:` methods: a click selects its node, a hover highlights it, a double-click folds or unfolds it, and a right-click opens its menu. I also add the popup of the shape and the `RiHighlightingController`, which indexes the shapes by node.
 
 I reuse the layout of the boxes of `RSAbstractUMLClassRenderer`, and read classes through a `RiTorchModelDescriptor`.
 
@@ -14,6 +14,7 @@ Instance variables:
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
 - nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
+- nodeMenuRequestedBlock: the block to evaluate with the node of a right-clicked shape.
 "
 Class {
 	#name : 'RiTorchRenderer',
@@ -26,7 +27,8 @@ Class {
 		'nodesHighlightedBlock',
 		'nodeExpandToggledBlock',
 		'expandedIceNodes',
-		'rootModel'
+		'rootModel',
+		'nodeMenuRequestedBlock'
 	],
 	#category : 'Rita-Roassal3-Rendering',
 	#package : 'Rita-Roassal3',
@@ -119,6 +121,7 @@ RiTorchRenderer >> configuredWithInteractions: aShape model: iceNode [
 		  when: RSMouseEnter send: #highlightNodeOf: to: self;
 		  when: RSMouseLeave send: #unhighlightNodes: to: self;
 		  when: RSMouseDoubleClick send: #toggleExpandNodeOf: to: self;
+		  when: RSMouseRightClick send: #requestMenuOfNodeOf: to: self;
 		  addInteraction: (self popupFor: iceNode);
 		  addInteraction: highlighingController;
 		  yourself
@@ -181,7 +184,8 @@ RiTorchRenderer >> initialize [
 	"Do nothing until someone subscribes with the when...Do: methods."
 	nodeSelectedBlock := [ :iceNode |  ].
 	nodesHighlightedBlock := [ :iceNodes |  ].
-	nodeExpandToggledBlock := [ :iceNode |  ]
+	nodeExpandToggledBlock := [ :iceNode |  ].
+	nodeMenuRequestedBlock := [ :iceNode |  ]
 ]
 
 { #category : 'initialization' }
@@ -286,6 +290,12 @@ RiTorchRenderer >> popupForExpandedNode [
 RiTorchRenderer >> popupForMoveOrigin [
 
 	^ RSPopup text: [ :iceNode | iceNode value definition ritaAsText asString , ': ' , iceNode value moveDescription ]
+]
+
+{ #category : 'event handling' }
+RiTorchRenderer >> requestMenuOfNodeOf: aMouseEvent [
+
+	nodeMenuRequestedBlock value: aMouseEvent shape model
 ]
 
 { #category : 'event handling' }
@@ -646,6 +656,13 @@ RiTorchRenderer >> whenNodeExpandToggledDo: aBlock [
 	"aBlock receives the node of a double-clicked shape."
 
 	nodeExpandToggledBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchRenderer >> whenNodeMenuRequestedDo: aBlock [
+	"aBlock receives the node of a right-clicked shape."
+
+	nodeMenuRequestedBlock := aBlock
 ]
 
 { #category : 'enumerating' }

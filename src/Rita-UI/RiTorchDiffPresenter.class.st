@@ -19,6 +19,7 @@ Instance variables:
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
 - nodeExpandToggledBlock: the block to evaluate with the node of a double-clicked shape.
+- nodeMenuRequestedBlock: the block to evaluate with the node of a right-clicked shape.
 - expandAllBlock: the block to evaluate to unfold all the nodes.
 - collapseAllBlock: the block to evaluate to fold all the nodes.
 "
@@ -40,7 +41,8 @@ Class {
 		'previousExpandedIceNodes',
 		'shadowedIceNodes',
 		'rootModel',
-		'selectedIceNode'
+		'selectedIceNode',
+		'nodeMenuRequestedBlock'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -224,6 +226,7 @@ RiTorchDiffPresenter >> initialize [
 	nodeSelectedBlock := [ :iceNode |  ].
 	nodesHighlightedBlock := [ :iceNodes |  ].
 	nodeExpandToggledBlock := [ :iceNode |  ].
+	nodeMenuRequestedBlock := [ :iceNode |  ].
 	expandAllBlock := [ ].
 	collapseAllBlock := [ ]
 ]
@@ -243,6 +246,7 @@ RiTorchDiffPresenter >> newRenderer [
 		  whenNodeSelectedDo: nodeSelectedBlock;
 		  whenNodesHighlightedDo: nodesHighlightedBlock;
 		  whenNodeExpandToggledDo: nodeExpandToggledBlock;
+		  whenNodeMenuRequestedDo: nodeMenuRequestedBlock;
 		  yourself
 ]
 
@@ -468,6 +472,13 @@ RiTorchDiffPresenter >> whenNodeExpandToggledDo: aBlock [
 	"aBlock receives the node of a double-clicked shape, to fold or unfold."
 
 	nodeExpandToggledBlock := aBlock
+]
+
+{ #category : 'enumerating' }
+RiTorchDiffPresenter >> whenNodeMenuRequestedDo: aBlock [
+	"aBlock receives the node of a right-clicked shape, whose menu has to be opened."
+
+	nodeMenuRequestedBlock := aBlock
 ]
 
 { #category : 'enumerating' }

@@ -44,6 +44,19 @@ RiceDefinition >> accept: aVisitor [
 	self subclassResponsibility
 ]
 
+{ #category : 'patching' }
+RiceDefinition >> browse [
+	"Open a code browser on the version of the current image. Do nothing when there is none."
+
+	self entityInImage ifNotNil: [ :entity | entity browse ]
+]
+
+{ #category : 'patching' }
+RiceDefinition >> canBeBrowsed [
+
+	^ self entityInImage isNotNil
+]
+
 { #category : 'accessing' }
 RiceDefinition >> contents [
 	
@@ -53,6 +66,13 @@ RiceDefinition >> contents [
 { #category : 'morphic-compatibility' }
 RiceDefinition >> contextClass [
 	
+	^ nil
+]
+
+{ #category : 'patching' }
+RiceDefinition >> entityInImage [
+	"Answer the package, the class or the method of the current image that has my name, whatever its version, or nil when there is none. By default I only exist in the repository, such as a file."
+
 	^ nil
 ]
 

@@ -25,12 +25,6 @@ RicePackageDefinition >> accept: aVisitor [
 ]
 
 { #category : 'testing' }
-RicePackageDefinition >> canBeBrowsed [
-	
-	^ self packageOrganizer includesPackageNamed: name
-]
-
-{ #category : 'testing' }
 RicePackageDefinition >> canBrowseReferences [
 	
 	^ false
@@ -57,6 +51,12 @@ RicePackageDefinition >> contents [
 				nextPutAll: String tab;
 				nextPutAll: elem.
 	]]
+]
+
+{ #category : 'patching' }
+RicePackageDefinition >> entityInImage [
+
+	^ self packageOrganizer packageNamed: name ifAbsent: [ nil ]
 ]
 
 { #category : 'accessing' }

@@ -98,6 +98,20 @@ RiTorchDiffPresenterTest >> testDrawingAgainKeepsTheShadows [
 ]
 
 { #category : 'tests' }
+RiTorchDiffPresenterTest >> testRightClickAsksTheMenuOfTheNode [
+
+	| requestedNode |
+	presenter whenNodeMenuRequestedDo: [ :node | requestedNode := node ].
+	self drawCanvas.
+
+	(self shapeOf: packageNode) announce: (RSMouseRightClick new
+		 shape: (self shapeOf: packageNode);
+		 yourself).
+
+	self assert: requestedNode identicalTo: packageNode
+]
+
+{ #category : 'tests' }
 RiTorchDiffPresenterTest >> testShadowFollowsItsShape [
 
 	presenter shadowIceNodes: { packageNode }.

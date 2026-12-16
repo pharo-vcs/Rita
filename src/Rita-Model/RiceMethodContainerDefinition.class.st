@@ -27,21 +27,6 @@ RiceMethodContainerDefinition >> allPropertyNames [
 	^ self propertyValues keys
 ]
 
-{ #category : 'accessing' }
-RiceMethodContainerDefinition >> browse [
-	
-	| browsed |
-	browsed := Smalltalk globals at: name.
-	browsed isMeta ifTrue: [ browsed classSide ].
-	browsed browse
-]
-
-{ #category : 'testing' }
-RiceMethodContainerDefinition >> canBeBrowsed [
-	
-	^ Smalltalk globals includesKey: name
-]
-
 { #category : 'testing' }
 RiceMethodContainerDefinition >> canBrowseReferences [
 	
@@ -64,6 +49,12 @@ RiceMethodContainerDefinition >> definition [
 RiceMethodContainerDefinition >> definition: aString [
 
 	definition := aString
+]
+
+{ #category : 'patching' }
+RiceMethodContainerDefinition >> entityInImage [
+
+	^ self class environment classOrTraitNamed: name
 ]
 
 { #category : 'accessing' }
