@@ -167,9 +167,11 @@ RiRepositoryCommitsPresenterTest >> testSearchCommitsKeepsTheResults [
 
 { #category : 'private' }
 RiRepositoryCommitsPresenterTest >> waitUntil: aBlock [
+	"The presenter shows its results with #defer:, which the UI process runs. When the tests run in this process, as from DrTests, nobody else can run what is deferred while I wait, so I do it."
 
 	50 timesRepeat: [
 		aBlock value ifTrue: [ ^ self ].
-		(Delay forMilliseconds: 100) wait ].
+		(Delay forMilliseconds: 100) wait.
+		Processor activeProcess == UIManager default uiProcess ifTrue: [ MorphicRenderLoop new doOneCycle ] ].
 	self fail: 'Timeout waiting for the search results'
 ]
