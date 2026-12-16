@@ -62,7 +62,20 @@ RiMethodContainerDefinition >> definition: aString [
 { #category : 'patching' }
 RiMethodContainerDefinition >> entityInImage [
 
-	^ self class environment classOrTraitNamed: name
+	^ self language classInImageNamed: name
+]
+
+{ #category : 'testing' }
+RiMethodContainerDefinition >> isLowImpactAppliedTo: anotherContainerDefinition [
+	"The definitions are equal, ignoring their comments"
+
+	^ self variables = anotherContainerDefinition variables and: [ self propertiesWithoutComment = anotherContainerDefinition propertiesWithoutComment ]
+]
+
+{ #category : 'properties' }
+RiMethodContainerDefinition >> propertiesWithoutComment [
+
+	^ self propertyValues associations reject: [ :each | self language commentPropertyNames includes: each key ]
 ]
 
 { #category : 'accessing' }

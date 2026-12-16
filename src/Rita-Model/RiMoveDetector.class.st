@@ -8,7 +8,7 @@ I find, in the merged tree of a `RiDiff`, the entities that moved or were rename
 
 I pair, in this order:
 1. classes, traits and extensions: the same name in another package is a move; another name with enough methods and variables in common is a rename. Enough is the setting ""Similarity of a renamed class"" of the group ""Git change visualiser - Rita"" in the Tools settings, 70% by default, kept in `RiMoveDetector class>>#minimumSimilarityPercentage` and declared by `RiSettings`;
-2. methods: the same source in another class is a move; the same body under another selector is a rename, even in another class;
+2. methods: the same source in another class is a move; the same body under another selector is a rename, even in another class. The language of the method tells what its body is, with `RiLanguage>>#bodyKeyOf:`;
 3. variables: the same name and kind in another class is a move, such as a pulled up instance variable;
 4. files that are not code: the same name in another directory is a move; the same contents under another name is a rename.
 
@@ -71,16 +71,6 @@ RiMoveDetector class >> minimumSimilarityPercentage: anInteger [
 RiMoveDetector >> addedNodesSuchThat: aBlock [
 
 	^ tree allChildren select: [ :node | node value isAddition and: [ aBlock value: node definition ] ]
-]
-
-{ #category : 'pairing' }
-RiMoveDetector >> bodyKeyOf: aMethodDefinition [
-	"Answer what a renamed method keeps: the number of its arguments and its formatted body, or nil when its body is empty or does not parse."
-
-	| methodNode |
-	methodNode := [ aMethodDefinition ast ] on: Error do: [ ^ nil ].
-	methodNode body statements ifEmpty: [ ^ nil ].
-	^ methodNode arguments size -> methodNode body formattedCode
 ]
 
 { #category : 'pairing' }
@@ -197,7 +187,7 @@ RiMoveDetector >> pairMethods [
 	| isMethod |
 	isMethod := [ :definition | definition isMethodDefinition ].
 	self pairUniqueIn: (self removedNodesSuchThat: isMethod) with: (self addedNodesSuchThat: isMethod) by: [ :definition | definition sourceCode ].
-	self pairUniqueIn: (self removedNodesSuchThat: isMethod) with: (self addedNodesSuchThat: isMethod) by: [ :definition | self bodyKeyOf: definition ]
+	self pairUniqueIn: (self removedNodesSuchThat: isMethod) with: (self addedNodesSuchThat: isMethod) by: [ :definition | definition language bodyKeyOf: definition ]
 ]
 
 { #category : 'pairing' }

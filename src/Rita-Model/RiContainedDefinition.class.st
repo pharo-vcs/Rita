@@ -78,3 +78,9 @@ RiContainedDefinition >> icon [
 RiContainedDefinition >> isLowImpactAppliedTo: anIcePropertyDefinition [ 
 	^ false
 ]
+
+{ #category : 'accessing' }
+RiContainedDefinition >> language [
+
+	^ containerDefinition language
+]

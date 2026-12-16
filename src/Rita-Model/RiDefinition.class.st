@@ -17,12 +17,14 @@ I am also used for comparison to build diffs. See my definitions of equality alo
 ### Instance variables
 
 - **name** (`String`): the name of the element, such as a class name or a selector. Empty for the root.
+- **language** (`RiLanguage`): answers what depends on the language of my code. The neutral one when the backend gives none.
 "
 Class {
 	#name : 'RiDefinition',
 	#superclass : 'Object',
 	#instVars : [
-		'name'
+		'name',
+		'language'
 	],
 	#category : 'Rita-Model-Changes',
 	#package : 'Rita-Model',
@@ -73,12 +75,6 @@ RiDefinition >> canBeBrowsed [
 RiDefinition >> contents [
 	
 	self subclassResponsibility
-]
-
-{ #category : 'morphic-compatibility' }
-RiDefinition >> contextClass [
-	
-	^ nil
 ]
 
 { #category : 'patching' }
@@ -164,6 +160,19 @@ RiDefinition >> isVariableDefinition [
 RiDefinition >> key [
 	
 	^ name
+]
+
+{ #category : 'accessing' }
+RiDefinition >> language [
+	"Answer the language of my code, which answers what depends on it. The backend gives it."
+
+	^ language ifNil: [ language := RiLanguage new ]
+]
+
+{ #category : 'accessing' }
+RiDefinition >> language: aRiLanguage [
+
+	language := aRiLanguage
 ]
 
 { #category : 'accessing' }

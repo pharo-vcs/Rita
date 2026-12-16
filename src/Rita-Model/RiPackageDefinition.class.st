@@ -56,7 +56,7 @@ RiPackageDefinition >> contents [
 { #category : 'patching' }
 RiPackageDefinition >> entityInImage [
 
-	^ self packageOrganizer packageNamed: name ifAbsent: [ nil ]
+	^ self language packageInImageNamed: name
 ]
 
 { #category : 'accessing' }

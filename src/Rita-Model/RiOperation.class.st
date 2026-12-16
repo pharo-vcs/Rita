@@ -57,12 +57,6 @@ RiOperation >> contents [
 	^ definition contents
 ]
 
-{ #category : 'morphic-compatibility' }
-RiOperation >> contextClass [
-	
-	^ definition contextClass
-]
-
 { #category : 'accessing' }
 RiOperation >> definition [
 	^ definition

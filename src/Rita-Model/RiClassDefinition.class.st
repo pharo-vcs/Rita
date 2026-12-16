@@ -40,12 +40,3 @@ RiClassDefinition >> isClassDefinition [
 	
 	^ true
 ]
-
-{ #category : 'testing' }
-RiClassDefinition >> isLowImpactAppliedTo: anotherClassDefinition [
-	"The definitions are equal, ignoring their comments"
-
-	^ self variables = anotherClassDefinition variables and: [
-		  (self propertyValues associations reject: [ :each | #( comment commentStamp ) includes: each key ])
-		  = (anotherClassDefinition propertyValues associations reject: [ :each | #( comment commentStamp ) includes: each key ]) ]
-]

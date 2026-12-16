@@ -54,18 +54,6 @@ RiMethodDefinition >> accept: aVisitor [
 	^ aVisitor visitMethodNode: self
 ]
 
-{ #category : 'morphic-compatibility' }
-RiMethodDefinition >> actualClass [
-
-	^ self contextClass
-]
-
-{ #category : 'accessing' }
-RiMethodDefinition >> ast [
-
-	^ OCParser parseMethod: sourceCode
-]
-
 { #category : 'accessing' }
 RiMethodDefinition >> classIsMeta [
 	^ classIsMeta
@@ -94,19 +82,10 @@ RiMethodDefinition >> contents [
 ', sourceCode
 ]
 
-{ #category : 'morphic-compatibility' }
-RiMethodDefinition >> contextClass [
-	
-	| class |
-	class := Smalltalk globals at: self className ifAbsent: [ ^ nil ].
-	self classIsMeta ifTrue: [ class := class classSide ].
-	^ class
-]
-
 { #category : 'patching' }
 RiMethodDefinition >> entityInImage [
 
-	^ (self class environment classOrTraitNamed: className) ifNotNil: [ :class | (classIsMeta ifTrue: [ class classSide ] ifFalse: [ class ]) compiledMethodAt: name asSymbol ifAbsent: [ nil ] ]
+	^ self language methodInImageFor: self
 ]
 
 { #category : 'accessing' }
@@ -115,16 +94,10 @@ RiMethodDefinition >> icon [
 	^ self iconNamed: #changeUpdate
 ]
 
-{ #category : 'morphic-compatibility' }
-RiMethodDefinition >> isLoadable [
-
-	^ self contextClass isNotNil
-]
-
 { #category : 'testing' }
-RiMethodDefinition >> isLowImpactAppliedTo: anotherIceMethodDefinition [
-	^ sourceCode = anotherIceMethodDefinition sourceCode
-		or: [ self ast = anotherIceMethodDefinition ast ]
+RiMethodDefinition >> isLowImpactAppliedTo: anOldMethodDefinition [
+
+	^ self language isLowImpactChangeFrom: anOldMethodDefinition to: self
 ]
 
 { #category : 'testing' }
@@ -136,7 +109,7 @@ RiMethodDefinition >> isMethodDefinition [
 { #category : 'testing' }
 RiMethodDefinition >> isUnitTest [
 
-	^ self name beginsWith: 'test'
+	^ self language isUnitTest: self
 ]
 
 { #category : 'accessing' }

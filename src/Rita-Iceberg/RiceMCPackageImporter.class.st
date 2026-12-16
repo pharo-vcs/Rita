@@ -39,7 +39,7 @@ RiceMCPackageImporter >> importFileNamed: aFileName onto: aNode [
 	| packageNode fileNames definitions lookupFileNames snapshot |
 	(version includesPackageNamed: self packageName) ifFalse: [ ^ self ].
 
-	packageNode := aNode childAt: self packageName ifAbsentPut: [ RiPackageDefinition named: self packageName ].
+	packageNode := aNode childAt: self packageName ifAbsentPut: [ self newPackageDefinition ].
 	packageNode value path: packageNode path.
 
 	fileNames := {
@@ -60,23 +60,30 @@ RiceMCPackageImporter >> importFileNamed: aFileName onto: aNode [
 
 { #category : 'importing' }
 RiceMCPackageImporter >> importOn: aNode [
-	
+
 	| packageNode snapshot definition |
 	"If the version does not include the package, we do not calculate a snapshot nor import it"
-	(version includesPackageNamed: self packageName)
-		ifFalse: [ ^ self ].
-	
-	definition := RiPackageDefinition named: self packageName.
+	(version includesPackageNamed: self packageName) ifFalse: [ ^ self ].
+
+	definition := self newPackageDefinition.
 	packageNode := aNode addChild: definition.
 	definition path: packageNode path.
-	
+
 	snapshot := self snapshot.
-	snapshot definitions do: [ :e | 
+	snapshot definitions do: [ :e |
 		e accept: (RiceMCDefinitionImporter new
-			packageNode: packageNode;
-			snapshot: snapshot;
-			yourself) ].
+			 packageNode: packageNode;
+			 snapshot: snapshot;
+			 yourself) ].
 	^ packageNode
+]
+
+{ #category : 'importing' }
+RiceMCPackageImporter >> newPackageDefinition [
+
+	^ (RiPackageDefinition named: self packageName)
+		  language: RicePharoLanguage new;
+		  yourself
 ]
 
 { #category : 'accessing' }

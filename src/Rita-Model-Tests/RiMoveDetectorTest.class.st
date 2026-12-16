@@ -56,14 +56,16 @@ RiMoveDetectorTest >> fileIn: aTree directory: directoryName named: fileName con
 { #category : 'building' }
 RiMoveDetectorTest >> methodIn: aTree package: packageName class: className source: aString [
 
-	| selector |
+	| selector method |
 	selector := (OCParser parseMethod: aString) selector.
-	^ (self classIn: aTree package: packageName named: className) addChild: (RiMethodDefinition
-		   className: className
-		   classIsMeta: false
-		   protocol: 'accessing'
-		   name: selector
-		   sourceCode: aString)
+	method := RiMethodDefinition
+		          className: className
+		          classIsMeta: false
+		          protocol: 'accessing'
+		          name: selector
+		          sourceCode: aString.
+	method language: RiLanguageStub new.
+	^ (self classIn: aTree package: packageName named: className) addChild: method
 ]
 
 { #category : 'accessing' }

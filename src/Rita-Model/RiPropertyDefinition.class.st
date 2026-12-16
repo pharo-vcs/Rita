@@ -46,24 +46,14 @@ RiPropertyDefinition >> hash [
 
 { #category : 'testing' }
 RiPropertyDefinition >> isDefaultValue [
-	name = #superclassName ifTrue: [ 
-		^ self propertyValue = #Object ].
 
-	name = #type ifTrue: [
-		^ self propertyValue = #normal ].
-
-	name = #comment ifTrue: [ 
-		^ self propertyValue isNil or: [ self propertyValue isEmpty ] ].
-
-	(#(traitComposition classTraitComposition) includes: name) ifTrue: [ 
-		^ self propertyValue = '{}' ].
-	
-	^ false
+	^ self language isDefaultValue: self propertyValue ofPropertyNamed: name
 ]
 
 { #category : 'testing' }
-RiPropertyDefinition >> isLowImpactAppliedTo: anIcePropertyDefinition [ 
-	^ #(category comment commentStamp timeStamp) includes: self propertyName
+RiPropertyDefinition >> isLowImpactAppliedTo: anotherPropertyDefinition [
+
+	^ self language lowImpactPropertyNames includes: name
 ]
 
 { #category : 'patching' }

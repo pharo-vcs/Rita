@@ -32,18 +32,13 @@ RiceMCDefinitionImporter >> definitionForMethodContainerNamed: aString ifAbsent:
 
 { #category : 'visiting' }
 RiceMCDefinitionImporter >> ensureMethodOwnerNamed: ownerName isTrait: isTrait isExtension: isExtension [
-	
-	| newDefinition |	
+
+	| newDefinition |
 	newDefinition := isExtension
-		ifTrue: [
-			RiExtensionDefinition
-				named: ownerName
-				packageName: packageNode value name ]
-		ifFalse: [ 
-			isTrait
-				ifFalse: [ RiClassDefinition named: ownerName ]
-				ifTrue: [ RiTraitDefinition named: ownerName ] ].
-	
+		                 ifTrue: [ RiExtensionDefinition named: ownerName packageName: packageNode value name ]
+		                 ifFalse: [ isTrait ifFalse: [ RiClassDefinition named: ownerName ] ifTrue: [ RiTraitDefinition named: ownerName ] ].
+	newDefinition language: packageNode value language.
+
 	^ packageNode childAt: newDefinition key ifAbsentPut: [ newDefinition ]
 ]
 
@@ -120,33 +115,28 @@ RiceMCDefinitionImporter >> visitMetaclassDefinition: aMCClassDefinition [
 ]
 
 { #category : 'visiting' }
-RiceMCDefinitionImporter >> visitMethodDefinition: aMCMethodDefinition [ 
-	
+RiceMCDefinitionImporter >> visitMethodDefinition: aMCMethodDefinition [
+
 	| ownerName isMeta isTrait ownerNode iceNode iceDefinition |
-	
 	ownerName := aMCMethodDefinition className.
 	isMeta := aMCMethodDefinition classIsMeta.
 	isTrait := self isTrait: aMCMethodDefinition className.
-	
-	ownerNode := self
-		ensureMethodOwnerNamed: ownerName
-		isTrait: isTrait
-		isExtension: (self isExtension: aMCMethodDefinition className).
 
-	iceDefinition :=
-		RiMethodDefinition
-			className: ownerName
-			classIsMeta: isMeta
-			protocol: aMCMethodDefinition protocol
-			name: aMCMethodDefinition selector
-			sourceCode: aMCMethodDefinition source.
+	ownerNode := self ensureMethodOwnerNamed: ownerName isTrait: isTrait isExtension: (self isExtension: aMCMethodDefinition className).
+
+	iceDefinition := RiMethodDefinition
+		                 className: ownerName
+		                 classIsMeta: isMeta
+		                 protocol: aMCMethodDefinition protocol
+		                 name: aMCMethodDefinition selector
+		                 sourceCode: aMCMethodDefinition source.
+	iceDefinition language: packageNode value language.
 
 	iceNode := ownerNode addChild: iceDefinition.
 
-	iceDefinition childrenDefinitions do: [ :each |
-		iceNode addChild: each ].
-	
-	^ iceNode 
+	iceDefinition childrenDefinitions do: [ :each | iceNode addChild: each ].
+
+	^ iceNode
 ]
 
 { #category : 'visiting' }
