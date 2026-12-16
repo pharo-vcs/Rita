@@ -483,6 +483,15 @@ RiceNode >> select: aBlock [
 	^ newNode
 ]
 
+{ #category : 'sorting' }
+RiceNode >> sortChildrenByKey [
+
+	| sortedChildren |
+	sortedChildren := SmallDictionary new.
+	(childrenDictionary associations sorted: [ :association | association key asString ] ascending) do: [ :association | sortedChildren add: association ].
+	childrenDictionary := sortedChildren
+]
+
 { #category : 'evaluating' }
 RiceNode >> value [
 	

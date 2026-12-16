@@ -175,6 +175,30 @@ RiRepositoryModelTest >> testElementsFromDownTo [
 ]
 
 { #category : 'tests' }
+RiRepositoryModelTest >> testImageAndWorkdirChangesShareOneUncommittedElement [
+
+	| file uncommitted |
+	file := self repository location / 'file.txt'.
+	file writeStreamDo: [ :stream | stream << 'before' ].
+	self repository index addPath: (file relativeTo: self repository location).
+	self repository workingCopy referenceCommit: (self repository commitIndexWithMessage: '1' andParents: #(  )).
+	file ensureDelete.
+	file writeStreamDo: [ :stream | stream << 'after, and longer' ].
+	self repository workingCopy basicAddPackage: ((IcePackage named: 'Rita-Model' repository: self repository)
+		 beDirty;
+		 yourself).
+
+	self buildRepository.
+
+	uncommitted := repository elements select: [ :each | each isUncommited ].
+	self assert: uncommitted size equals: 1.
+	self assertCollection: (uncommitted first marks collect: [ :mark | mark class ]) hasSameElements: {
+		RiImageMark.
+		RiWorkdirMark }.
+	self assert: repository elements first identicalTo: uncommitted first
+]
+
+{ #category : 'tests' }
 RiRepositoryModelTest >> testMerge [
 	"
 	input:

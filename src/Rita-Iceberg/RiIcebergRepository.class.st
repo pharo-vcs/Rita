@@ -165,23 +165,17 @@ RiIcebergRepository >> processCommits [
 
 { #category : 'processing' }
 RiIcebergRepository >> processImageMark [
-	"Add an IMAGE mark to the commit my working copy is based on, or to an uncommitted working copy when it is modified.
+	"Add an IMAGE mark to the commit my working copy is based on, or to the uncommitted element when it is modified.
 	When the reference commit is unknown (e.g. it is not present in the local clone), there is nothing to mark."
 
-	| aRiCommit |
+	| element |
 	iceRepository hasLoadedPackages ifFalse: [ ^ self ].
 
-	aRiCommit := elementByCommit at: iceRepository workingCopy referenceCommit ifAbsent: [ ^ self ].
+	element := elementByCommit at: iceRepository workingCopy referenceCommit ifAbsent: [ ^ self ].
 
-	iceRepository workingCopy isModified ifTrue: [
-			| tmp |
-			tmp := RiUncommitedWorkingCopy new referenceCommit: aRiCommit.
-			elements add: tmp before: aRiCommit.
-			aRiCommit := tmp ].
+	iceRepository workingCopy isModified ifTrue: [ element := self uncommittedElementOn: element ].
 
-	aRiCommit addMark: (RiImageMark new
-			 element: aRiCommit;
-			 yourself)
+	element addMark: RiImageMark new
 ]
 
 { #category : 'processing' }
@@ -209,28 +203,22 @@ RiIcebergRepository >> processTips [
 
 { #category : 'processing' }
 RiIcebergRepository >> processWorkdirMark [
-	"Add a WORKDIR mark to the commit of my HEAD, or to an uncommitted working copy when there are changes in the working directory.
+	"Add a WORKDIR mark to the commit of my HEAD, or to the uncommitted element when there are changes in the working directory.
 	When the HEAD commit is unknown (e.g. it is not present in the local clone), there is nothing to mark.
 	When the reference commit of the working copy is unknown, the mark stays on the HEAD commit even with changes in the working directory: Iceberg cannot compare such a working copy. It sees every package of the repository as removed, which takes minutes to read in a large repository, then fails on the changed files."
 
-	| aRiCommit diff |
+	| element diff |
 	iceRepository headCommit isNoCommit ifTrue: [ ^ self ].
 
-	aRiCommit := elementByCommit at: iceRepository headCommit ifAbsent: [ ^ self ].
+	element := elementByCommit at: iceRepository headCommit ifAbsent: [ ^ self ].
 
 	diff := (LGitDiff of: iceRepository repositoryHandle)
 		        diffIndexToWorkDir;
 		        yourself.
 
-	(diff numberOfDeltas > 0 and: [ iceRepository workingCopy referenceCommit isUnknownCommit not ]) ifTrue: [
-		| tmp |
-		tmp := RiUncommitedWorkingCopy new referenceCommit: aRiCommit.
-		elements add: tmp before: aRiCommit.
-		aRiCommit := tmp ].
+	(diff numberOfDeltas > 0 and: [ iceRepository workingCopy referenceCommit isUnknownCommit not ]) ifTrue: [ element := self uncommittedElementOn: element ].
 
-	aRiCommit addMark: (RiWorkdirMark new
-		 element: aRiCommit;
-		 yourself)
+	element addMark: RiWorkdirMark new
 ]
 
 { #category : 'accessing' }
@@ -261,6 +249,18 @@ RiIcebergRepository >> supportsPullRequests [
 	"Pull requests are read from GitHub, so one of my remotes must be there."
 
 	^ self gitHubRemotes isNotEmpty
+]
+
+{ #category : 'private' }
+RiIcebergRepository >> uncommittedElementOn: aRiCommit [
+	"Answer the element of the uncommitted changes based on aRiCommit, added just before it when there is none yet. The changes of the image and those of the working directory share it, because its diff is the one of the working copy of Iceberg in both cases."
+
+	^ elements detect: [ :element | element isUncommited and: [ element referenceCommit == aRiCommit ] ] ifNone: [
+		  elements
+			  add: (RiUncommitedWorkingCopy new
+				   referenceCommit: aRiCommit;
+				   yourself)
+			  before: aRiCommit ]
 ]
 
 { #category : 'private' }

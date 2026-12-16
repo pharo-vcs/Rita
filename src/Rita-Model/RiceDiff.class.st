@@ -75,6 +75,7 @@ RiceDiff >> buildForChanges: aCollection [
 			 yourself) ].
 
 	mergedTree := self mergedTreeOf: leftTree with: rightTree.
+	self sortContainersIn: mergedTree.
 	(RiceMoveDetector diff: self) detectIn: mergedTree.
 	tree := mergedTree select: [ :operation | operation hasChanges ]
 ]
@@ -212,6 +213,17 @@ RiceDiff >> packages [
 RiceDiff >> repository [
 	
 	^ source repository
+]
+
+{ #category : 'patching' }
+RiceDiff >> sortContainersIn: aNode [
+	"Sort by name the contents of the directories and the packages. The changes come in any order, and the same diff must always look the same. The contents of a class keep the order of its source."
+
+	| definition |
+	definition := aNode value definition.
+	(definition isRootDefinition or: [ definition isDirectoryDefinition or: [ definition isPackageDefinition ] ]) ifFalse: [ ^ self ].
+	aNode sortChildrenByKey.
+	aNode childrenDo: [ :child | self sortContainersIn: child ]
 ]
 
 { #category : 'accessing' }
