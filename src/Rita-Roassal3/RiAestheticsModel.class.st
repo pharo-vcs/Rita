@@ -67,11 +67,9 @@ RiAestheticsModel >> classBoxBorder [
 
 { #category : 'accessing' }
 RiAestheticsModel >> classRowMargin [
-	^ Margin
-		left: 0
-		right: 0
-		top: self gapBetweenMethods / 2
-		bottom: self gapBetweenMethods
+	"Answer the margin around a row of methods, variables or properties. A row clips its contents, so the margin leaves room for the outlines drawn around them."
+
+	^ self outlineSize asMargin
 ]
 
 { #category : 'colors' }
@@ -430,6 +428,17 @@ RiAestheticsModel >> pathMorphWith: iceNode [
 		margins: 5 asMargin;
 		lock: true;
 		yourself
+]
+
+{ #category : 'accessing' }
+RiAestheticsModel >> polymorphicBorder [
+	"Answer the border given to the methods with the same selector as the hovered one: thicker than the others, and of a vivid pink far from the colours of the changes and of the selection."
+
+	^ RSBorder new
+		  joinMiter;
+		  color: (Color h: 325 s: 0.8 v: 0.9);
+		  width: 3;
+		  yourself
 ]
 
 { #category : 'diff morph creation' }

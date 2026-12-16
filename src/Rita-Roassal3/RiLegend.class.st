@@ -390,6 +390,13 @@ RiLegend >> outlineRows [
 
 	^ {
 		  (self newRow: (self newOutlineSample: aesthetics outlineColor) label: 'Selected or hovered').
+		  (self
+			   newRow: ((self newFilledSample: aesthetics colorForLineInsert)
+				    border: aesthetics polymorphicBorder;
+				    yourself)
+			   label: 'Same selector as the hovered or').
+		  (self newNote: 'selected method, or a folded box').
+		  (self newNote: 'that holds one').
 		  (self newRow: (self newOutlineSample: aesthetics temporaryOutlineColor) label: 'Just folded or unfolded').
 		  (self newRow: self newShadowedSample label: 'Unchecked in the tree') }
 ]

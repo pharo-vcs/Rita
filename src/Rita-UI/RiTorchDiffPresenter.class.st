@@ -14,6 +14,7 @@ Instance variables:
 - rootModel: the `RiRootModel` that keeps the choices shared by all the diffs: whether to show the hierarchies and the legend.
 - expandedIceNodes: the nodes to draw unfolded, the same set as the one the tree updates.
 - shadowedIceNodes: the nodes unchecked in the tree, to shadow each time the canvas is drawn.
+- selectedIceNode: the selected node, or nil, to outline each time the canvas is drawn.
 - previousExpandedIceNodes: the nodes unfolded when the canvas was last built, to outline what was just folded or unfolded.
 - nodeSelectedBlock: the block to evaluate with the node of a clicked shape.
 - nodesHighlightedBlock: the block to evaluate with the hovered nodes.
@@ -38,7 +39,8 @@ Class {
 		'collapseAllBlock',
 		'previousExpandedIceNodes',
 		'shadowedIceNodes',
-		'rootModel'
+		'rootModel',
+		'selectedIceNode'
 	],
 	#category : 'Rita-UI-Spec-Diff',
 	#package : 'Rita-UI',
@@ -61,13 +63,15 @@ RiTorchDiffPresenter >> buildCanvas [
 	canvas
 		addInteraction: self zoomingInteraction;
 		addInteraction: self packInteraction;
-		when: RSMouseClick do: [ highlighingController setPrimaryOutlineTo: nil ] for: self.
+		when: RSMouseClick do: [ self selectIceNode: nil ] for: self.
 
 	self buildHelpIcon.
 	self buildLegend.
 
 	self highlightChildrenOfExpandedNodes.
-	highlighingController setShadowedIceNodes: shadowedIceNodes
+	highlighingController
+		setPrimaryOutlineTo: selectedIceNode;
+		setShadowedIceNodes: shadowedIceNodes
 ]
 
 { #category : 'canvas building' }
@@ -414,9 +418,10 @@ RiTorchDiffPresenter >> rootModel: aRiRootModel [
 
 { #category : 'accessing' }
 RiTorchDiffPresenter >> selectIceNode: anIceNode [
-	highlighingController ifNil: [ ^ self ].
-	highlighingController setPrimaryOutlineTo: anIceNode.
+	"Outline the shape of anIceNode and show the methods polymorphic with it, or remove both when anIceNode is nil. I keep it to outline it again each time the canvas is drawn."
 
+	selectedIceNode := anIceNode.
+	highlighingController ifNotNil: [ highlighingController setPrimaryOutlineTo: anIceNode ]
 ]
 
 { #category : 'accessing' }

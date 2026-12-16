@@ -1,5 +1,5 @@
 "
-I draw on the canvas of a diff the feedback of the tree: the outline of the selected node, the outlines of the hovered nodes, the temporary outline of the nodes just folded or unfolded, and a shadow over the unchecked nodes. When a hovered node moved or was renamed, I also draw an arrow from its former place to its new place.
+I draw on the canvas of a diff the feedback of the tree: the outline of the selected node, the outlines of the hovered nodes, the temporary outline of the nodes just folded or unfolded, and a shadow over the unchecked nodes. When a hovered node moved or was renamed, I also draw an arrow from its former place to its new place. When a method is hovered, I also change the border of the methods of the diff that are polymorphic with it: those with the same selector. When no method is hovered, I do it for the selected one, whose border I change too.
 
 I am an interaction added to every shape of a node, which lets me index the shapes by their node.
 
@@ -7,11 +7,14 @@ Instance variables:
 - canvas: the canvas I draw on.
 - shapeByModel: the shape of each drawn node.
 - aesthetics: the colours and sizes to use.
+- selectedIceNode: the selected node, or nil.
 - primaryOutline: the outline of the selected node, or nil.
 - secondaryOutlines: the outlines of the hovered nodes.
 - shadowByIceNode: the shadow over each unchecked node.
 - moveArrowShapes: the arrows between the places of the hovered moves.
 - nodeByOperation: the nodes of the drawn tree, with their folded descendants, by their operation; built when first needed.
+- methodNodesBySelector: the nodes of the methods of the drawn tree, with the folded ones, by their selector; built when first needed.
+- originalBorderByShape: the border, or nil, that each shape with the polymorphic border had before, to give it back.
 "
 Class {
 	#name : 'RiHighlightingController',
@@ -24,7 +27,10 @@ Class {
 		'secondaryOutlines',
 		'shadowByIceNode',
 		'moveArrowShapes',
-		'nodeByOperation'
+		'nodeByOperation',
+		'methodNodesBySelector',
+		'originalBorderByShape',
+		'selectedIceNode'
 	],
 	#category : 'Rita-Roassal3-Interactions',
 	#package : 'Rita-Roassal3',
@@ -74,6 +80,21 @@ RiHighlightingController >> addMoveArrowFor: iceNode [
 	moveShape := self shapeShowing: move.
 	(originShape isNil or: [ moveShape isNil or: [ originShape == moveShape ] ]) ifTrue: [ ^ self ].
 	self addArrowFrom: originShape to: moveShape color: (aesthetics fillColorFor: (self nodeByOperation at: move))
+]
+
+{ #category : 'private' }
+RiHighlightingController >> addPolymorphicBordersFor: iceNode [
+	"When iceNode is a method, change the border of the other methods of the diff with the same selector. One that is not drawn, because a parent is folded, is shown by the border of its closest drawn parent. The selected method gets the border too when there are such methods, but a method that is only hovered does not."
+
+	| polymorphicNodes ownShape shapes |
+	polymorphicNodes := self polymorphicNodesOf: iceNode.
+	polymorphicNodes ifEmpty: [ ^ self ].
+	ownShape := self shapeShowing: iceNode value.
+	shapes := polymorphicNodes collect: [ :node | self shapeShowing: node value ] as: IdentitySet.
+	iceNode == selectedIceNode ifTrue: [ shapes add: ownShape ] ifFalse: [ shapes remove: ownShape ifAbsent: [ ] ].
+	shapes select: [ :shape | shape isNotNil ] thenDo: [ :shape |
+		originalBorderByShape at: shape ifAbsentPut: [ shape border ].
+		shape border: aesthetics polymorphicBorder ]
 ]
 
 { #category : 'private' }
@@ -220,6 +241,16 @@ RiHighlightingController >> ensureRemoveShadowLayerFromAll: iceNodes [
 
 ]
 
+{ #category : 'private' }
+RiHighlightingController >> fitPrimaryOutline [
+	"Fit the outline of the selected node around its shape again. The extent of a shape includes its border, so the thicker border of the polymorphic methods would hide the outline."
+
+	primaryOutline ifNil: [ ^ self ].
+	primaryOutline
+		extent: primaryOutline model extent + aesthetics outlineSize;
+		position: primaryOutline model position
+]
+
 { #category : 'initialization' }
 RiHighlightingController >> initializeWithCanvas: aRSCanvas aesthetics: aRiAestheticsModel [
 
@@ -227,9 +258,20 @@ RiHighlightingController >> initializeWithCanvas: aRSCanvas aesthetics: aRiAesth
 	canvas := aRSCanvas.
 	aesthetics := aRiAestheticsModel.
 	shapeByModel := IdentityDictionary new.
+	originalBorderByShape := IdentityDictionary new.
 	moveArrowShapes := OrderedCollection new.
 	self resetShadowByIceNode.
 	self resetSecondaryOutlines
+]
+
+{ #category : 'private' }
+RiHighlightingController >> methodNodesBySelector [
+	"Answer the nodes of the methods of the drawn tree by their selector. The former places of the moved methods are left out, since the method is no longer there."
+
+	^ methodNodesBySelector ifNil: [
+		  methodNodesBySelector := Dictionary new.
+		  self nodeByOperation valuesDo: [ :node | (self showsMethod: node) ifTrue: [ (methodNodesBySelector at: node definition selector asSymbol ifAbsentPut: [ OrderedCollection new ]) add: node ] ].
+		  methodNodesBySelector ]
 ]
 
 { #category : 'private' }
@@ -260,6 +302,14 @@ RiHighlightingController >> onShape: aRSShape [
 ]
 
 { #category : 'private' }
+RiHighlightingController >> polymorphicNodesOf: iceNode [
+	"Answer the nodes of the other methods of the diff with the selector of iceNode, none when iceNode is not a method."
+
+	(self showsMethod: iceNode) ifFalse: [ ^ #(  ) ].
+	^ (self methodNodesBySelector at: iceNode definition selector asSymbol ifAbsent: [ ^ #(  ) ]) reject: [ :node | node == iceNode ]
+]
+
+{ #category : 'private' }
 RiHighlightingController >> removePrimaryOutline [
 	primaryOutline ifNotNil: [
 		primaryOutline remove.
@@ -285,21 +335,32 @@ RiHighlightingController >> resetShadowByIceNode [
 	shadowByIceNode := IdentityDictionary new
 ]
 
-{ #category : 'public' }
-RiHighlightingController >> setPrimaryOutlineTo: anIceNode [ 
-	self removePrimaryOutline.
-	shapeByModel at: anIceNode ifPresent: [ :shape |
-		self addPrimaryOutlineTo: shape ].
-	canvas signalUpdate.
+{ #category : 'private' }
+RiHighlightingController >> restoreBorders [
+	"Give back their border to the shapes with the polymorphic one."
 
+	originalBorderByShape keysAndValuesDo: [ :shape :border | shape border: border ].
+	originalBorderByShape := IdentityDictionary new
+]
+
+{ #category : 'public' }
+RiHighlightingController >> setPrimaryOutlineTo: anIceNode [
+	"Outline the shape of anIceNode, the selected one, and change the border of the methods polymorphic with it until another node is selected. With nil, nothing is selected."
+
+	selectedIceNode := anIceNode.
+	self removePrimaryOutline.
+	shapeByModel at: anIceNode ifPresent: [ :shape | self addPrimaryOutlineTo: shape ].
+	self updatePolymorphicBordersFor: #(  ).
+	canvas signalUpdate
 ]
 
 { #category : 'public' }
 RiHighlightingController >> setSecondaryOutlineToAll: aCollection [
-	"Outline the shapes of the nodes of aCollection, the hovered ones, and draw an arrow from the former place to the new place of those that moved or were renamed."
+	"Outline the shapes of the nodes of aCollection, the hovered ones, and change the border of the methods polymorphic with them. Draw an arrow from the former place to the new place of those that moved or were renamed."
 
 	self removeSecondaryOutlines.
 	aCollection do: [ :each | shapeByModel at: each ifPresent: [ :shape | self addSecondaryOutlineTo: shape ] ].
+	self updatePolymorphicBordersFor: aCollection.
 	aCollection do: [ :each | self addMoveArrowFor: each ].
 	canvas signalUpdate
 ]
@@ -346,4 +407,23 @@ RiHighlightingController >> shapesOf: iceNodes [
 	"Answer the drawn shapes of iceNodes, at any depth in the canvas."
 
 	^ iceNodes collect: [ :each | shapeByModel at: each ifAbsent: [ nil ] ] thenSelect: [ :each | each isNotNil ]
+]
+
+{ #category : 'testing' }
+RiHighlightingController >> showsMethod: iceNode [
+	"Answer whether iceNode is a method, and not the place a method left."
+
+	^ iceNode definition isMethodDefinition and: [ iceNode value isMoveOrigin not ]
+]
+
+{ #category : 'private' }
+RiHighlightingController >> updatePolymorphicBordersFor: hoveredIceNodes [
+	"Show the methods polymorphic with the hovered methods, or with the selected node when no method is hovered. Both are never shown together, since their borders look the same."
+
+	| hoveredMethods |
+	self restoreBorders.
+	hoveredMethods := hoveredIceNodes select: [ :node | self showsMethod: node ].
+	hoveredMethods do: [ :node | self addPolymorphicBordersFor: node ].
+	(hoveredMethods isEmpty and: [ selectedIceNode isNotNil ]) ifTrue: [ self addPolymorphicBordersFor: selectedIceNode ].
+	self fitPrimaryOutline
 ]

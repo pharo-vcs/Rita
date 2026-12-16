@@ -1,5 +1,5 @@
 "
-I check that the canvas of `RiTorchDiffPresenter` keeps the shadows of the unchecked nodes when it is drawn again and when its shapes move.
+I check that the canvas of `RiTorchDiffPresenter` keeps the outline of the selected node and the shadows of the unchecked nodes when it is drawn again and when its shapes move.
 
 The presenter is not built: `#drawCanvas` runs its script on a new canvas, as Spec does at each refresh. The diff has two folded packages without contents.
 
@@ -30,6 +30,12 @@ RiTorchDiffPresenterTest >> drawCanvas [
 	(presenter instVarNamed: 'roassalPresenter') script value: RSCanvas new
 ]
 
+{ #category : 'helpers' }
+RiTorchDiffPresenterTest >> selectionOutline [
+
+	^ (presenter instVarNamed: 'highlighingController') instVarNamed: 'primaryOutline'
+]
+
 { #category : 'running' }
 RiTorchDiffPresenterTest >> setUp [
 
@@ -58,6 +64,27 @@ RiTorchDiffPresenterTest >> shadows [
 RiTorchDiffPresenterTest >> shapeOf: aNode [
 
 	^ ((presenter instVarNamed: 'highlighingController') instVarNamed: 'shapeByModel') at: aNode
+]
+
+{ #category : 'tests' }
+RiTorchDiffPresenterTest >> testDrawingAgainAfterUnselectingOutlinesNothing [
+
+	presenter selectIceNode: packageNode.
+	presenter selectIceNode: nil.
+
+	self drawCanvas.
+
+	self assert: self selectionOutline isNil
+]
+
+{ #category : 'tests' }
+RiTorchDiffPresenterTest >> testDrawingAgainKeepsTheSelection [
+
+	presenter selectIceNode: packageNode.
+
+	self drawCanvas.
+
+	self assert: self selectionOutline model identicalTo: (self shapeOf: packageNode)
 ]
 
 { #category : 'tests' }
