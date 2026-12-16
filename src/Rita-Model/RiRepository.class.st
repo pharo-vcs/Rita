@@ -3,10 +3,10 @@ I am the generic part of a git repository seen by Rita, and the entry point of a
 
 The UI navigates the projects with me, my elements, their marks and my pull requests, and never sees an object of the backend. When the user selects a change, it asks me the diff to draw with #newDiffFrom:to:showing:, through RiElement>>#diffTo:showing:. This is the only link between the model of the navigation and the model of the diffs.
 
-To add a backend, make a subclass of me that reads it, such as RiIcebergRepository, with a subclass of RiCommit:
+To add a backend, make a subclass of me that reads it, such as RiceRepository, with a subclass of RiCommit:
 - class-side #registeredRepositories answers the repositories to list;
 - the hooks of #process build the elements and the marks;
-- #newDiffFrom:to: and #newDiffFrom:to:showing: read the code of both versions into two trees of definitions, and give them to RiceDiff, which compares them;
+- #newDiffFrom:to: and #newDiffFrom:to:showing: read the code of both versions into two trees of definitions, and give them to RiDiff, which compares them;
 - #canBrowseCode, #canCheckout, #supportsPullRequests and #supportsUncommittedChanges tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
 "
 Class {
@@ -177,14 +177,14 @@ RiRepository >> name [
 
 { #category : 'diffing' }
 RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
-	"Answer a RiceDiff between two of my elements"
+	"Answer a RiDiff between two of my elements"
 
 	^ self subclassResponsibility
 ]
 
 { #category : 'diffing' }
 RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
-	"Answer a RiceDiff between two of my elements, with the entities without changes aRiUnchangedEntitiesScope chooses."
+	"Answer a RiDiff between two of my elements, with the entities without changes aRiUnchangedEntitiesScope chooses."
 
 	^ self subclassResponsibility
 ]

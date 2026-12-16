@@ -1,5 +1,5 @@
 "
-I add to a tree the definitions that the changes of Iceberg touch, read in one version. `RiIcebergDiffBuilder` sends me through each change with `#accept:`, with one importer for each version it compares.
+I add to a tree the definitions that the changes of Iceberg touch, read in one version. `RiceDiffBuilder` sends me through each change with `#accept:`, with one importer for each version it compares.
 
 I am a visitor of the changes of Iceberg: those of a git file go to a `RiceGitChangeImporter`, those of a package of the image to a `RiceMCPackageImporter`, and I read the project file and the properties of the repository myself.
 
@@ -7,8 +7,8 @@ I am a visitor of the changes of Iceberg: those of a git file go to a `RiceGitCh
 
 ### Instance variables
 
-- **parentNode** (`RiceNode`): the root of the tree I fill.
-- **builder** (`RiIcebergDiffBuilder`): knows the repository and where its packages are.
+- **parentNode** (`RiNode`): the root of the tree I fill.
+- **builder** (`RiceDiffBuilder`): knows the repository and where its packages are.
 - **version** (`Object`): the Iceberg version to read, a commit or the working copy.
 "
 Class {
@@ -33,10 +33,10 @@ RiceChangeImporter >> addFileNamed: aString path: aRelativePath contents: aByteA
 	aRelativePath segments allButLastDo: [ :each | 
 		fileParentNode := (fileParentNode includesKey: each)
 			ifTrue: [ fileParentNode / each ]
-			ifFalse: [ fileParentNode addChild: (RiceDirectoryDefinition named: each path: aRelativePath parent) ].
+			ifFalse: [ fileParentNode addChild: (RiDirectoryDefinition named: each path: aRelativePath parent) ].
 		self assert: fileParentNode value isDirectoryDefinition ].
 
-	fileParentNode addChild: (RiceFileDefinition
+	fileParentNode addChild: (RiFileDefinition
 		named: aString
 		path: aRelativePath
 		contents: aByteArray).
@@ -62,7 +62,7 @@ RiceChangeImporter >> ensureDirectoryNamed: aName inNode: aNode [
 	aNode childAt: aName ifPresent: [ :node |
 		self assert: node value isDirectoryDefinition.
 		^ node ].
-	^ aNode addChild: (RiceDirectoryDefinition named: aName path: aNode path / aName)
+	^ aNode addChild: (RiDirectoryDefinition named: aName path: aNode path / aName)
 ]
 
 { #category : 'private' }

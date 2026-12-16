@@ -1,7 +1,7 @@
 "
 A set of RiElement, typically the commits a user selected together in the repository commit list, that can be visualized as a single diff.
 
-A composite collapses to the two endpoints RiceDiff understands: #sourceRiElement, the first ancestor of the oldest member that is not part of the composite, and #targetRiElement, its newest member. Diffing those two is the cumulative effect of the range, so commits between the endpoints that were not selected do contribute to the result.
+A composite collapses to the two endpoints RiDiff understands: #sourceRiElement, the first ancestor of the oldest member that is not part of the composite, and #targetRiElement, its newest member. Diffing those two is the cumulative effect of the range, so commits between the endpoints that were not selected do contribute to the result.
 
 A composite is not an RiElement: it is a container, never a node of the commit graph.
 

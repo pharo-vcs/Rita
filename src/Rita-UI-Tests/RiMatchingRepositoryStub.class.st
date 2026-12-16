@@ -117,8 +117,8 @@ RiMatchingRepositoryStub >> name [
 RiMatchingRepositoryStub >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 	"Answer a diff without any change."
 
-	^ RiceDiff new
-		  diffTree: (RiceNode value: (RiceNoModification definition: RiceRootDefinition new));
+	^ RiDiff new
+		  diffTree: (RiNode value: (RiNoModification definition: RiRootDefinition new));
 		  yourself
 ]
 

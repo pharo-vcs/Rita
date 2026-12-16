@@ -1,9 +1,9 @@
 "
-I visit a `RiceDefinition` and answer the selector that builds the contents of its popup on the canvas. `RiTorchRenderer>>#popupForCollapsedNode` performs this selector on itself, with the node as argument.
+I visit a `RiDefinition` and answer the selector that builds the contents of its popup on the canvas. `RiTorchRenderer>>#popupForCollapsedNode` performs this selector on itself, with the node as argument.
 
 An entity with contents, such as a package or a class, shows its shape unfolded. The others show their text diff.
 
-A new kind of definition needs a method here and in `RiIceDefinitionIconVisitor`.
+A new kind of definition needs a method here and in `RiDefinitionIconVisitor`.
 
 ## Variables
 

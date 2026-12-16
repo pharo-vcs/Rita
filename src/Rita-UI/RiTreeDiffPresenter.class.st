@@ -12,10 +12,10 @@ Highlighting the rows of the nodes hovered on the canvas bypasses the public API
 ### Instance variables
 
 - **treeTable** (`SpTreeTablePresenter`): the tree, with a checkbox for each node.
-- **expandedIceNodes** (`IdentitySet of RiceNode`): the unfolded nodes, shared with the canvas.
-- **shadowedIceNodes** (`IdentitySet of RiceNode`): the unchecked nodes.
+- **expandedIceNodes** (`IdentitySet of RiNode`): the unfolded nodes, shared with the canvas.
+- **shadowedIceNodes** (`IdentitySet of RiNode`): the unchecked nodes.
 - **highlightDeferrer** (`OmDeferrer`): delays the highlight of the hovered nodes.
-- **iceNodeCollectionToHighlight** (`Collection of RiceNode`): the nodes to highlight next, empty to remove the highlight.
+- **iceNodeCollectionToHighlight** (`Collection of RiNode`): the nodes to highlight next, empty to remove the highlight.
 - **checkedSelectionUpdateBlock** (`BlockClosure`): evaluated when the user checks or unchecks a node.
 - **nodesHighlightedBlock** (`BlockClosure`): evaluated with the hovered nodes, empty when the mouse leaves them.
 - **expandedIceNodesChangedBlock** (`BlockClosure`): evaluated when nodes were folded or unfolded.

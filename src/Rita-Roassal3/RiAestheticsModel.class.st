@@ -18,8 +18,8 @@ My colours come from the theme of the image. The borders and the colours of the 
 - **tinyBoxBorder** (`RSBorder`): the thin dashed border of an element without change.
 - **colorMap** (`Dictionary of Symbol to Color`): the colour of the added and removed lines of a text diff.
 - **inlinecolorMap** (`Dictionary of Symbol to Color`): the colour of what changed inside the lines of a text diff.
-- **iceDefinitionIconVisitor** (`RiIceDefinitionIconVisitor`): gives the icon of each kind of entity.
-- **iceOperationColorVisitor** (`RiIceOperationColorVisitor`): gives the colour of each kind of change.
+- **iceDefinitionIconVisitor** (`RiDefinitionIconVisitor`): gives the icon of each kind of entity.
+- **iceOperationColorVisitor** (`RiOperationColorVisitor`): gives the colour of each kind of change.
 "
 Class {
 	#name : 'RiAestheticsModel',
@@ -336,8 +336,8 @@ RiAestheticsModel >> initialize [
 
 	innerBorder := RSBorder new color: self foregroundColor; width: 0.75; yourself.
 	innerBorderLowImpact := innerBorder copy dashArray: #(2); yourself.
-	iceOperationColorVisitor := RiIceOperationColorVisitor newForAesthetics: self.
-	iceDefinitionIconVisitor := RiIceDefinitionIconVisitor newForAesthetics: self.
+	iceOperationColorVisitor := RiOperationColorVisitor newForAesthetics: self.
+	iceDefinitionIconVisitor := RiDefinitionIconVisitor newForAesthetics: self.
 
 	tinyBoxBorder := RSBorder new
 		width: 1;

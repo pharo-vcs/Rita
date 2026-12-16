@@ -5,14 +5,14 @@ I import one changed path of a git version into a tree of definitions. I go down
 
 ## Implementation Notes
 
-For a commit stored in Tonel, I read only the changed file of a package, because reading whole packages is slow. The working copy and the other formats read the whole package. A change whose path is the directory of a package also reads it whole: this is how `RiUntouchedPackagesReader` asks for the untouched elements.
+For a commit stored in Tonel, I read only the changed file of a package, because reading whole packages is slow. The working copy and the other formats read the whole package. A change whose path is the directory of a package also reads it whole: this is how `RiceUntouchedPackagesReader` asks for the untouched elements.
 
 ## Variables
 
 ### Instance variables
 
 - **path** (`RelativePath`): what remains of the changed path, from the node I import on.
-- **builder** (`RiIcebergDiffBuilder`): knows the repository and its code directory.
+- **builder** (`RiceDiffBuilder`): knows the repository and its code directory.
 - **version** (`Object`): the Iceberg version to read, a commit or the working copy.
 "
 Class {
@@ -39,7 +39,7 @@ RiceGitChangeImporter >> ensureDirectory: aFileReference inParentNode: aNode [
 	aNode childAt: aFileReference basename ifPresent: [ :node |
 		self assert: node value isDirectoryDefinition.
 		^ node ].
-	^ aNode addChild: (RiceDirectoryDefinition named: aFileReference basename path: aNode path / aFileReference basename)
+	^ aNode addChild: (RiDirectoryDefinition named: aFileReference basename path: aNode path / aFileReference basename)
 ]
 
 { #category : 'building' }
@@ -84,7 +84,7 @@ RiceGitChangeImporter >> importOn: aNode [
 	All other changes are simple directory/file changes"
 
 	"If path = 1 this means it is not a directory"
-	path size = 1 ifTrue: [ (fileReference exists and: [ fileReference isFile ]) ifTrue: [ ^ aNode addChild: (RiceFileDefinition named: currentSegment path: filePath fileReference: fileReference) ] ].
+	path size = 1 ifTrue: [ (fileReference exists and: [ fileReference isFile ]) ifTrue: [ ^ aNode addChild: (RiFileDefinition named: currentSegment path: filePath fileReference: fileReference) ] ].
 
 	path size > 1 ifFalse: [ ^ self ].
 

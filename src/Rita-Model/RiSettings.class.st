@@ -2,7 +2,7 @@
 I declare the settings of Rita, in the group ""Git change visualiser - Rita"" under Tools in the settings browser, and keep those that are not kept elsewhere. The Settings button of the diff toolbar opens the settings browser on this group.
 
 The settings:
-- ""Similarity of a renamed class (%)"", kept in `RiceMoveDetector class>>#minimumSimilarityPercentage`;
+- ""Similarity of a renamed class (%)"", kept in `RiMoveDetector class>>#minimumSimilarityPercentage`;
 - ""Untouched elements to show"": which elements without changes a diff shows, a subclass of `RiUnchangedEntitiesScope`, those of the touched packages by default;
 - ""Kinds of untouched elements to show"": packages, classes and traits, methods, properties; packages and classes by default.
 
@@ -47,13 +47,13 @@ RiSettings class >> defaultUnchangedEntitiesScopeClass [
 { #category : 'accessing' }
 RiSettings class >> minimumSimilarityPercentage [
 
-	^ RiceMoveDetector minimumSimilarityPercentage
+	^ RiMoveDetector minimumSimilarityPercentage
 ]
 
 { #category : 'accessing' }
 RiSettings class >> minimumSimilarityPercentage: anInteger [
 
-	RiceMoveDetector minimumSimilarityPercentage: anInteger.
+	RiMoveDetector minimumSimilarityPercentage: anInteger.
 	self announceChange
 ]
 
@@ -117,7 +117,7 @@ RiSettings class >> settingsOn: aBuilder [
 				label: 'Similarity of a renamed class (%)';
 				description:
 					'A class removed and a class added are shown as one class renamed when at least this percentage of their methods and variables are the same. Methods, variables and files are renamed only when their contents are the same.';
-				defaultValue: RiceMoveDetector defaultMinimumSimilarityPercentage;
+				defaultValue: RiMoveDetector defaultMinimumSimilarityPercentage;
 				range: (0 to: 100 by: 5);
 				order: 1 ]
 ]

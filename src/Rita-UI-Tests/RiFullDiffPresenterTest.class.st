@@ -8,8 +8,8 @@ The presenter is not built, so no canvas is drawn. The diff has one package with
 ### Instance variables
 
 - **presenter** (`RiFullDiffPresenter`): the presenter under test.
-- **packageNode** (`RiceNode`): the node of the only package.
-- **expandedNodes** (`IdentitySet of RiceNode`): the nodes unfolded at first.
+- **packageNode** (`RiNode`): the node of the only package.
+- **expandedNodes** (`IdentitySet of RiNode`): the nodes unfolded at first.
 - **rootModel** (`RiRootModel`): the model shared by all the diffs.
 "
 Class {
@@ -37,8 +37,8 @@ RiFullDiffPresenterTest >> setUp [
 
 	| root |
 	super setUp.
-	root := RiceNode value: (RiceNoModification definition: RiceRootDefinition new).
-	packageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Foo')).
+	root := RiNode value: (RiNoModification definition: RiRootDefinition new).
+	packageNode := root addChild: (RiNoModification definition: (RiPackageDefinition named: 'Foo')).
 	expandedNodes := IdentitySet withAll: {
 		                 root.
 		                 packageNode }.
@@ -47,7 +47,7 @@ RiFullDiffPresenterTest >> setUp [
 	presenter
 		rootModel: rootModel;
 		expandedIceNodes: expandedNodes;
-		model: (RiceDiff basicNew
+		model: (RiDiff basicNew
 			 instVarNamed: #tree put: root;
 			 yourself)
 ]

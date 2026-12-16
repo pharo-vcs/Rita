@@ -12,7 +12,7 @@ I build the shape of a method on the canvas from the operation that changed it. 
 "
 Class {
 	#name : 'RiMethodShapeCreatorVisitor',
-	#superclass : 'RiceTreeVisitor',
+	#superclass : 'RiTreeVisitor',
 	#instVars : [
 		'colorMap',
 		'aesthetics'

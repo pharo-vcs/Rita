@@ -18,7 +18,7 @@ RiTorchModelDescriptor >> childrenToShowFor: node withClassName: aClassName [
 
 { #category : 'accessing' }
 RiTorchModelDescriptor >> classProperties [
-	^ [ :node | self childrenToShowFor: node withClassName: #RicePropertyDefinition ]
+	^ [ :node | self childrenToShowFor: node withClassName: #RiPropertyDefinition ]
 ]
 
 { #category : 'accessing' }
@@ -28,7 +28,7 @@ RiTorchModelDescriptor >> classname [
 
 { #category : 'accessing' }
 RiTorchModelDescriptor >> instVars [
-	^ [ :node | self childrenToShowFor: node withClassName: #RiceVariableDefinition ]
+	^ [ :node | self childrenToShowFor: node withClassName: #RiVariableDefinition ]
 ]
 
 { #category : 'accessing' }

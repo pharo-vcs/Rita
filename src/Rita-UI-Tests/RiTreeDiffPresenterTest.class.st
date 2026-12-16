@@ -8,11 +8,11 @@ The tree announces each item on its own, also the ancestors of a newly selected 
 ### Instance variables
 
 - **presenter** (`RiTreeDiffPresenter`): the presenter under test, not built.
-- **root** (`RiceNode`): the root of the tree.
-- **parent** (`RiceNode`): a child of the root that has a child.
-- **sibling** (`RiceNode`): another child of the root, without children.
-- **child** (`RiceNode`): the child of `parent`.
-- **expandedNodes** (`IdentitySet of RiceNode`): the expanded nodes shared with the canvas, all of them at the start.
+- **root** (`RiNode`): the root of the tree.
+- **parent** (`RiNode`): a child of the root that has a child.
+- **sibling** (`RiNode`): another child of the root, without children.
+- **child** (`RiNode`): the child of `parent`.
+- **expandedNodes** (`IdentitySet of RiNode`): the expanded nodes shared with the canvas, all of them at the start.
 - **refreshCount** (`Integer`): how many times the presenter asked to refresh the canvas.
 "
 Class {
@@ -45,13 +45,13 @@ RiTreeDiffPresenterTest >> announce: anIceNode expanded: aBoolean [
 RiTreeDiffPresenterTest >> newNodeNamed: aSelector under: aParentNode [
 
 	| operation |
-	operation := RiceNoModification definition: (RiceMethodDefinition
+	operation := RiNoModification definition: (RiMethodDefinition
 		              className: #Foo
 		              classIsMeta: false
 		              protocol: 'tests'
 		              name: aSelector
 		              sourceCode: aSelector asString , ' ^ 1').
-	^ aParentNode ifNil: [ RiceNode value: operation ] ifNotNil: [ aParentNode addChild: operation ]
+	^ aParentNode ifNil: [ RiNode value: operation ] ifNotNil: [ aParentNode addChild: operation ]
 ]
 
 { #category : 'running' }
@@ -73,7 +73,7 @@ RiTreeDiffPresenterTest >> setUp [
 		whenExpandedIceNodesChangedDo: [ refreshCount := refreshCount + 1 ];
 		expandedIceNodes: expandedNodes;
 		model: (RiDiffQuery new
-			 diff: (RiceDiff basicNew
+			 diff: (RiDiff basicNew
 				  instVarNamed: #tree put: root;
 				  yourself);
 			 yourself)

@@ -122,6 +122,11 @@ RiTorchDiffPresenter >> buildLegend [
 		renderIn: canvas
 ]
 
+{ #category : 'accessing' }
+RiTorchDiffPresenter >> canvas [
+	^ canvas
+]
+
 { #category : 'canvas building' }
 RiTorchDiffPresenter >> canvasLayout [
 	^ RSTreeLayout new

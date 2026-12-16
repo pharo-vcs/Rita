@@ -1,5 +1,5 @@
 "
-I check when a `RiCommitSearch` is empty, because an empty search must not match every commit. How a search matches commits is checked by `RiIcebergCommitSearchTest`, which needs real commits.
+I check when a `RiCommitSearch` is empty, because an empty search must not match every commit. How a search matches commits is checked by `RiceCommitSearchTest`, which needs real commits.
 "
 Class {
 	#name : 'RiCommitSearchTest',

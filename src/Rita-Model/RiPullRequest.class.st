@@ -1,5 +1,5 @@
 "
-I am the generic part of a pull request: what the UI needs to list it and to show its commits. A subclass reads a concrete backend, such as `RiIcebergPullRequest`, and `RiRepository>>#pullRequests` answers its instances.
+I am the generic part of a pull request: what the UI needs to list it and to show its commits. A subclass reads a concrete backend, such as `RicePullRequest`, and `RiRepository>>#pullRequests` answers its instances.
 
 My commits are elements like those of the repository: once one is selected, its diff is asked to the repository.
 "

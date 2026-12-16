@@ -115,14 +115,14 @@ RiElement >> detectInAllChildren: aBlockClosure ifFound: foundBlockClosure [
 
 { #category : 'diffing' }
 RiElement >> diffTo: aRiElement [
-	"Answer the RiceDiff from me to aRiElement"
+	"Answer the RiDiff from me to aRiElement"
 
 	^ self repository newDiffFrom: self to: aRiElement
 ]
 
 { #category : 'diffing' }
 RiElement >> diffTo: aRiElement showing: aRiUnchangedEntitiesScope [
-	"Answer the RiceDiff from me to aRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses, such as the other classes of the changed packages."
+	"Answer the RiDiff from me to aRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses, such as the other classes of the changed packages."
 
 	^ self repository newDiffFrom: self to: aRiElement showing: aRiUnchangedEntitiesScope
 ]

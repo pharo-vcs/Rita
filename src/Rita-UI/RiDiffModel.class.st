@@ -4,7 +4,7 @@ I represent one page of diff of the selected commits: what they are compared to,
 ## Life cycle
 
 1. `RiElement>>#diffModelsWithPins:` and `RiCompositeElement>>#diffModelsWithPins:` choose the models that apply to the selection. The models of the pins are kept from one selection to the next, the others are created each time.
-2. `RiRepositoryPresenter` opens a page for each of them, and asks them for the `RiceDiff` to show with `#iceDiffFrom:showing:`.
+2. `RiRepositoryPresenter` opens a page for each of them, and asks them for the `RiDiff` to show with `#iceDiffFrom:showing:`.
 "
 Class {
 	#name : 'RiDiffModel',
@@ -16,7 +16,7 @@ Class {
 
 { #category : 'accessing' }
 RiDiffModel >> iceDiffFrom: targetRiElement showing: aRiUnchangedEntitiesScope [
-	"Answer the RiceDiff of my page, from targetRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses."
+	"Answer the RiDiff of my page, from targetRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses."
 
 	^ self subclassResponsibility
 ]

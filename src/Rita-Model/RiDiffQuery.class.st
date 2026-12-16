@@ -1,5 +1,5 @@
 "
-I find the nodes of the tree of a `RiceDiff` by the kind of entity they hold: packages, classes and traits, method extensions or files. The canvas asks me what to draw, and `RiFullDiffPresenter` asks me the leaves to go through with the next and back shortcuts.
+I find the nodes of the tree of a `RiDiff` by the kind of entity they hold: packages, classes and traits, method extensions or files. The canvas asks me what to draw, and `RiFullDiffPresenter` asks me the leaves to go through with the next and back shortcuts.
 
 I answer the nodes of the tree themselves, not copies, because the tree and the canvas share them. The entities without changes shown next to the changes come from the diff itself, see `RiUnchangedEntitiesScope`.
 
@@ -7,7 +7,7 @@ I answer the nodes of the tree themselves, not copies, because the tree and the 
 
 ### Instance variables
 
-- **diff** (`RiceDiff`): the diff to query.
+- **diff** (`RiDiff`): the diff to query.
 "
 Class {
 	#name : 'RiDiffQuery',

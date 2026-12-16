@@ -5,7 +5,7 @@ This note describes what Rita needs to know about a repository to show it. Today
 Rita has two layers, and they depend on the repository source in different ways:
 
 - **The history graph** (package `Rita-Model`: `RiRepository`, `RiElement`, `RiCommit`, `RiUncommitedWorkingCopy`, the `RiMark` subclasses, `RiCompositeElement`). It feeds the commit list on the left. It is mostly plain data.
-- **The diff tree** (`RiceDiff`, `RiceNode`, the `Rice*Definition` classes and the importers; `RiDiffQuery` queries it). It feeds the tree and the canvas on the right. It is a tree of definitions (package, class, method...) where each node carries an operation (added, removed, modified). Its node kinds are shaped by Smalltalk today; section 5 states the language-neutral requirement for new sources.
+- **The diff tree** (`RiDiff`, `RiNode`, the `Ri*Definition` classes and the importers; `RiDiffQuery` queries it). It feeds the tree and the canvas on the right. It is a tree of definitions (package, class, method...) where each node carries an operation (added, removed, modified). Its node kinds are shaped by Smalltalk today; section 5 states the language-neutral requirement for new sources.
 
 ## 1. The history graph
 
@@ -49,15 +49,15 @@ Each mark is a `RiMark` attached to a commit element.
 
 ## 2. The diff tree
 
-The entry point is `RiceDiff from: source to: target` (see `RiElement>>diffTo:`). It asks `source changesTo: target` for the list of changed files, runs `RiceChangeImporter` once for the source side and once for the target side to fill two `RiceNode` trees, merges them (`mergedTreeOf:with:`) and keeps the nodes that have changes.
+The entry point is `RiDiff from: source to: target` (see `RiElement>>diffTo:`). It asks `source changesTo: target` for the list of changed files, runs `RiceChangeImporter` once for the source side and once for the target side to fill two `RiNode` trees, merges them (`mergedTreeOf:with:`) and keeps the nodes that have changes.
 
 ### Nodes the tree has to contain
 
-Each `RiceNode` holds one `Rice*Definition`.
+Each `RiNode` holds one `Ri*Definition`.
 
 - The root, directories and files (path and file contents).
 - Packages (name and tags/categories).
-- Classes and traits. The instance side and the class side are **one node**, a deliberate difference from Iceberg (see [the Rice model note](../doc/RiceModel.md)).
+- Classes and traits. The instance side and the class side are **one node**, a deliberate difference from Iceberg (see [the note about the diff model](../doc/DiffModel.md)).
 - Extensions: methods added to a class that is defined in another package, with the package name.
 - Methods: owner class, whether it is on the class side, protocol, selector and source code.
 - Class properties, as child nodes: every `MCClassDefinition` instance variable except `name`, `variables` and `commentStamp` (superclass name, category, type, comment, trait composition, class-side trait composition). Properties that have their default value are dropped.
@@ -72,7 +72,7 @@ Each `RiceNode` holds one `Rice*Definition`.
 
 ### The canvas only needs the tree
 
-`RiTorchModelDescriptor` reads the node children by definition class, the `linesOfCode` of methods and the class name. The renderer and the highlighting work on `RiceNode` identity (one node = one tree row = one shape, see the README). So anything that produces a correct `RiceNode` tree gets the whole right pane for free.
+`RiTorchModelDescriptor` reads the node children by definition class, the `linesOfCode` of methods and the class name. The renderer and the highlighting work on `RiNode` identity (one node = one tree row = one shape, see the README). So anything that produces a correct `RiNode` tree gets the whole right pane for free.
 
 ### What Iceberg provides for this today
 
@@ -92,38 +92,38 @@ The code is read as Tonel or FileTree files and parsed into Monticello definitio
 - `RiRepository`: `iceRepository`, `allBranches`, `tags`, `newCommitWalk` (libgit revwalk), `workingCopy`, `LGitDiff`, `selectLibgitCommitsWithChangesAt:`.
 - `RiCommit` (`iceGitCommit`, `libgitCommit`), `RiElement>>asIceObject` and `RiElement>>diffTo:`.
 - `RiBranchMark` and `RiTagMark` keep Iceberg branch and tag objects.
-- `RiceDiff`, `RiceChangeImporter`, `RiceGitChangeImporter`, `RiceMCPackageImporter`, `RiceMCDefinitionImporter`.
+- `RiDiff`, `RiceChangeImporter`, `RiceGitChangeImporter`, `RiceMCPackageImporter`, `RiceMCDefinitionImporter`.
 - `RiDiffModel>>iceDiffFrom:` is the single place that turns "base + target" into a diff; `RiAbstractElement` deliberately has no `diff`.
 - In the UI: `RiRootModel` (registry), `RiRepositoryCommitsPresenter` (checkout, browse, GitHub pull requests), `RiPullRequest`, the search pages, and `RiCommit.extension.st`.
-- Not wired to Iceberg: `Rita-Roassal3` and the tree presenters, which only see `RiceNode`.
+- Not wired to Iceberg: `Rita-Roassal3` and the tree presenters, which only see `RiNode`.
 
 ## 4. What a new connector must provide for the diff tree
 
-The right pane needs one thing: a `RiceDiff` whose tree is made of `RiceNode`s holding `Rice*Definition`s. A connector can supply that in two ways.
+The right pane needs one thing: a `RiDiff` whose tree is made of `RiNode`s holding `Ri*Definition`s. A connector can supply that in two ways.
 
 ### Option A: a version object (the Iceberg way)
 
-Implement the "version" protocol that the importers call (`changesTo:`, `fileSystem`, `includesPackageNamed:`, `snapshotForPackage:`, `writerClass`, `loadedPackages`, and the others listed in section 2). `RiceDiff from:to:` then asks the source for the changes and imports them with `RiceChangeImporter`. This path still needs Monticello definitions parsed from Tonel or FileTree files, so it only fits sources that store Smalltalk code in those formats.
+Implement the "version" protocol that the importers call (`changesTo:`, `fileSystem`, `includesPackageNamed:`, `snapshotForPackage:`, `writerClass`, `loadedPackages`, and the others listed in section 2). `RiDiff from:to:` then asks the source for the changes and imports them with `RiceChangeImporter`. This path still needs Monticello definitions parsed from Tonel or FileTree files, so it only fits sources that store Smalltalk code in those formats.
 
 ### Option B: build the two trees directly (recommended for another platform)
 
-Skip the importers. For each side of the diff, build a `RiceNode` tree whose root holds a `RiceRootDefinition`, then merge them with the public method `RiceDiff>>diff:with:` and store the result with `RiceDiff>>diffTree:`. The merge takes care of the operations (addition, removal, modification, no modification) and the views work unchanged.
+Skip the importers. For each side of the diff, build a `RiNode` tree whose root holds a `RiRootDefinition`, then merge them with the public method `RiDiff>>diff:with:` and store the result with `RiDiff>>diffTree:`. The merge takes care of the operations (addition, removal, modification, no modification) and the views work unchanged.
 
-Caveat: `RiceDiff` also reads `source`, `target` and the repository in some actions. `description` reads the target, `canRevertChanges` asks the source, and `codeSubdirectoryNode` and `isCodeSubdirectory:` use the repository location and subdirectory. Provide those, or make sure the actions that use them are hidden for this source.
+Caveat: `RiDiff` also reads `source`, `target` and the repository in some actions. `description` reads the target, `canRevertChanges` asks the source, and `codeSubdirectoryNode` and `isCodeSubdirectory:` use the repository location and subdirectory. Provide those, or make sure the actions that use them are hidden for this source.
 
 ### What each definition node must carry
 
 - **All kinds:** `name`, a stable `key` (by default the name; the merge pairs left and right nodes by key and path), and `contents` (the text shown in the source diff). `=` and `hash` must say when two definitions are the same, because the merge uses them to decide "no modification".
-- **Icon and colour:** the icon comes from `icon` on each definition. When you add a definition kind, update the visitors that receive `accept:`: `RiIceDefinitionIconVisitor`, `RiIceOperationColorVisitor` and `RiDetailedPopupHackyVisitor` (see `AGENTS.md`).
+- **Icon and colour:** the icon comes from `icon` on each definition. When you add a definition kind, update the visitors that receive `accept:`: `RiDefinitionIconVisitor`, `RiOperationColorVisitor` and `RiDetailedPopupHackyVisitor` (see `AGENTS.md`).
 - **Packages:** name, and categories if the platform has them.
-- **Types (classes, traits, and any other named type):** `name`, and one node for the type. Properties and variables are child nodes of the type. Today the canvas finds them by Smalltalk class name (`RicePropertyDefinition`, `RiceVariableDefinition`), which section 5 asks to replace with neutral kinds.
+- **Types (classes, traits, and any other named type):** `name`, and one node for the type. Properties and variables are child nodes of the type. Today the canvas finds them by Smalltalk class name (`RiPropertyDefinition`, `RiVariableDefinition`), which section 5 asks to replace with neutral kinds.
 - **Extensions:** the owner type name and the package that defines the extension. This is a Smalltalk concept; other languages can leave it out.
 - **Members (methods, functions):** owner type name, selector or name, and source code. `linesOfCode` is computed from the source text in the `Rita-UI` extension, so the connector only has to provide the source text. Facets such as the Smalltalk class side or protocol are optional, see section 5.
 - **Files and directories** (only if the platform has files): path and contents.
 
 ### What the visual needs
 
-- One `RiceNode` per tree row and per canvas shape. A node must not appear in two places in the tree, because the canvas maps shapes to nodes by identity (see the README).
+- One `RiNode` per tree row and per canvas shape. A node must not appear in two places in the tree, because the canvas maps shapes to nodes by identity (see the README).
 - Children are grouped by definition kind, so the descriptor can pick out properties, variables and methods.
 - Each changed item carries enough to decide its operation: the left and right definitions, and their `contents`.
 
@@ -139,12 +139,12 @@ The software analysis platform backend must not depend on Pharo or Smalltalk. Th
 ### What is already language-neutral
 
 - **The history graph** (section 1), except for the Iceberg calls.
-- **The diff machinery:** `RiceNode` trees, the merge by key and path, the operations (`RiceAddition`, `RiceRemoval`, `RiceModification`, `RiceNoModification`), and the diff query predicates that filter by kind.
+- **The diff machinery:** `RiNode` trees, the merge by key and path, the operations (`RiAddition`, `RiRemoval`, `RiModification`, `RiNoModification`), and the diff query predicates that filter by kind.
 - **The canvas mapping:** one node per shape, and highlighting by node identity. It does not care what the nodes mean.
 
 ### What is Smalltalk-specific today
 
-- **Node kinds:** the `Rice*Definition` classes encode Smalltalk concepts. Examples: the class side as a flag on methods (`classIsMeta`), method protocols, traits as a separate kind, extensions to another package's class, and the properties of a Monticello `MCClassDefinition` (superclass name, trait composition, class-side trait composition).
+- **Node kinds:** the `Ri*Definition` classes encode Smalltalk concepts. Examples: the class side as a flag on methods (`classIsMeta`), method protocols, traits as a separate kind, extensions to another package's class, and the properties of a Monticello `MCClassDefinition` (superclass name, trait composition, class-side trait composition).
 - **Source of truth:** the definitions are built from Monticello definitions (`mcDefinition`, `asMCDefinition`), which only exist for Smalltalk code.
 - **Browsing and checks:** `browse`, `canBrowseReferences` and `canBeBrowsed` look classes up in `Smalltalk globals`. `ast`, `isUnitTest` and `isLoadable` also assume Smalltalk.
 - **Canvas dispatch:** `RiTorchModelDescriptor` picks children by Smalltalk class name, so it cannot see a kind it does not know.
@@ -159,6 +159,6 @@ The software analysis platform backend must not depend on Pharo or Smalltalk. Th
 
 ### Decisions to take before implementing
 
-- Whether the existing Smalltalk kinds (`RiceClassDefinition`, `RiceMethodDefinition`, ...) are mapped onto the neutral kinds, or kept as they are and the neutral kinds added beside them.
+- Whether the existing Smalltalk kinds (`RiClassDefinition`, `RiMethodDefinition`, ...) are mapped onto the neutral kinds, or kept as they are and the neutral kinds added beside them.
 - Where the facets live (a dictionary on each node, or subclasses per language).
 - Whether the canvas and the descriptor move to neutral kinds before the new backend is built, or the new backend first produces Smalltalk-shaped nodes.

@@ -30,7 +30,9 @@ The strict 1:1 mapping makes the visualization and the tree work as a single, co
 
 ## Documentation
 
-A short note about our [Rice code-changes model](doc/RiceModel.md).
+A short note about our [model of the code changes](doc/DiffModel.md).
+
+The classes of Rita have the prefix `Ri`. Those that read Iceberg, in the packages `Rita-Iceberg` and `Rita-Iceberg-Tests`, have the prefix `Rice`.
 
 A description of the [information Rita needs to build its model](resources/RitaModelInformation.md): the data a repository source (today Iceberg) must provide for the commit history and for the diff tree.
 

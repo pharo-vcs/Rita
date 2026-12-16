@@ -1,7 +1,7 @@
 "
 I check the shapes that `RiHighlightingController` changes when a method is hovered or selected: it outlines the method, and gives another border to the other methods with the same selector.
 
-I give it a hand-made `RiceNode` tree and a plain box per drawn node, so that no window is needed. The tree has one package, and each test adds its classes and methods.
+I give it a hand-made `RiNode` tree and a plain box per drawn node, so that no window is needed. The tree has one package, and each test adds its classes and methods.
 
 ## Variables
 
@@ -9,8 +9,8 @@ I give it a hand-made `RiceNode` tree and a plain box per drawn node, so that no
 
 - **canvas** (`RSCanvas`): the canvas of the boxes.
 - **controller** (`RiHighlightingController`): the controller under test.
-- **packageNode** (`RiceNode`): the package that holds the classes.
-- **shapes** (`IdentityDictionary of RiceNode to RSBox`): the box of each drawn node.
+- **packageNode** (`RiNode`): the package that holds the classes.
+- **shapes** (`IdentityDictionary of RiNode to RSBox`): the box of each drawn node.
 "
 Class {
 	#name : 'RiHighlightingControllerTest',
@@ -29,13 +29,13 @@ Class {
 { #category : 'helpers' }
 RiHighlightingControllerTest >> addClassNamed: aString [
 
-	^ packageNode addChild: (RiceNoModification definition: (RiceClassDefinition named: aString))
+	^ packageNode addChild: (RiNoModification definition: (RiClassDefinition named: aString))
 ]
 
 { #category : 'helpers' }
 RiHighlightingControllerTest >> addMethodNamed: aString to: classNode [
 
-	^ classNode addChild: (RiceAddition definition: (RiceMethodDefinition
+	^ classNode addChild: (RiAddition definition: (RiMethodDefinition
 		    className: classNode value name
 		    classIsMeta: false
 		    protocol: 'running'
@@ -82,8 +82,8 @@ RiHighlightingControllerTest >> setUp [
 	canvas := RSCanvas new.
 	controller := RiHighlightingController canvas: canvas aesthetics: RiAestheticsModel new.
 	shapes := IdentityDictionary new.
-	root := RiceNode value: (RiceNoModification definition: RiceRootDefinition new).
-	packageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Foo'))
+	root := RiNode value: (RiNoModification definition: RiRootDefinition new).
+	packageNode := root addChild: (RiNoModification definition: (RiPackageDefinition named: 'Foo'))
 ]
 
 { #category : 'tests' }
@@ -108,7 +108,7 @@ RiHighlightingControllerTest >> testFormerPlaceOfAMethodIsNotPolymorphic [
 	| setUpNode formerNode |
 	setUpNode := self addMethodNamed: 'setUp' to: (self addClassNamed: 'A').
 	formerNode := self addMethodNamed: 'setUp' to: (self addClassNamed: 'B').
-	formerNode value: (RiceMoveOrigin definition: formerNode definition).
+	formerNode value: (RiMoveOrigin definition: formerNode definition).
 	self draw: setUpNode.
 	self draw: formerNode.
 

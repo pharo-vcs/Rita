@@ -1,5 +1,5 @@
 "
-I am an importer that visits MCDefinitions and creates IceDefinitions from them. I install those definitions into a corresponding package node.
+I am an importer that visits MCDefinitions and creates RiDefinitions from them. I install those definitions into a corresponding package node.
 "
 Class {
 	#name : 'RiceMCDefinitionImporter',
@@ -29,13 +29,13 @@ RiceMCDefinitionImporter >> ensureMethodOwnerNamed: ownerName isTrait: isTrait i
 	| newDefinition |	
 	newDefinition := isExtension
 		ifTrue: [
-			RiceExtensionDefinition
+			RiExtensionDefinition
 				named: ownerName
 				packageName: packageNode value name ]
 		ifFalse: [ 
 			isTrait
-				ifFalse: [ RiceClassDefinition named: ownerName ]
-				ifTrue: [ RiceTraitDefinition named: ownerName ] ].
+				ifFalse: [ RiClassDefinition named: ownerName ]
+				ifTrue: [ RiTraitDefinition named: ownerName ] ].
 	
 	^ packageNode childAt: newDefinition key ifAbsentPut: [ newDefinition ]
 ]
@@ -127,7 +127,7 @@ RiceMCDefinitionImporter >> visitMethodDefinition: aMCMethodDefinition [
 		isExtension: (self isExtension: aMCMethodDefinition className).
 
 	iceDefinition :=
-		RiceMethodDefinition
+		RiMethodDefinition
 			className: ownerName
 			classIsMeta: isMeta
 			protocol: aMCMethodDefinition protocol

@@ -1,5 +1,5 @@
 "
-I am an importer of MCPackages into an IceNode. I am created from a version and a node. I calculate the snapshot of that definition and import all those definitions into my node, delegating to a IceMCDefinitionImporter.
+I am an importer of MCPackages into a RiNode. I am created from a version and a node. I calculate the snapshot of that definition and import all those definitions into my node, delegating to a RiceMCDefinitionImporter.
 "
 Class {
 	#name : 'RiceMCPackageImporter',
@@ -32,7 +32,7 @@ RiceMCPackageImporter >> importFileNamed: aFileName onto: aNode [
 	| packageNode fileNames definitions lookupFileNames snapshot |
 	(version includesPackageNamed: self packageName) ifFalse: [ ^ self ].
 
-	packageNode := aNode childAt: self packageName ifAbsentPut: [ RicePackageDefinition named: self packageName ].
+	packageNode := aNode childAt: self packageName ifAbsentPut: [ RiPackageDefinition named: self packageName ].
 	packageNode value path: packageNode path.
 
 	fileNames := {
@@ -59,7 +59,7 @@ RiceMCPackageImporter >> importOn: aNode [
 	(version includesPackageNamed: self packageName)
 		ifFalse: [ ^ self ].
 	
-	definition := RicePackageDefinition named: self packageName.
+	definition := RiPackageDefinition named: self packageName.
 	packageNode := aNode addChild: definition.
 	definition path: packageNode path.
 	

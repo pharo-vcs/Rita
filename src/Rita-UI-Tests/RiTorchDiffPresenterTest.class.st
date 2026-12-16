@@ -8,8 +8,8 @@ The presenter is not built: `#drawCanvas` runs its script on a new canvas, as Sp
 ### Instance variables
 
 - **presenter** (`RiTorchDiffPresenter`): the presenter under test.
-- **packageNode** (`RiceNode`): the package the tests uncheck.
-- **otherPackageNode** (`RiceNode`): a package that stays checked.
+- **packageNode** (`RiNode`): the package the tests uncheck.
+- **otherPackageNode** (`RiNode`): a package that stays checked.
 "
 Class {
 	#name : 'RiTorchDiffPresenterTest',
@@ -41,12 +41,12 @@ RiTorchDiffPresenterTest >> setUp [
 
 	| root |
 	super setUp.
-	root := RiceNode value: (RiceNoModification definition: RiceRootDefinition new).
-	packageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Foo')).
-	otherPackageNode := root addChild: (RiceNoModification definition: (RicePackageDefinition named: 'Bar')).
+	root := RiNode value: (RiNoModification definition: RiRootDefinition new).
+	packageNode := root addChild: (RiNoModification definition: (RiPackageDefinition named: 'Foo')).
+	otherPackageNode := root addChild: (RiNoModification definition: (RiPackageDefinition named: 'Bar')).
 	presenter := RiTorchDiffPresenter newApplication: RiSpApplication new.
 	presenter model: (RiDiffQuery new
-		 diff: (RiceDiff basicNew
+		 diff: (RiDiff basicNew
 			  instVarNamed: #tree put: root;
 			  yourself);
 		 yourself).

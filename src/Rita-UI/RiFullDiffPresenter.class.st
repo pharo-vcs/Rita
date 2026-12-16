@@ -3,7 +3,7 @@ I am the page of a diff: the canvas on the left, and on the right the tree of th
 
 I keep the canvas and the tree in step. They show the same nodes and do not know each other: each one tells me what the user did through its `when...Do:` methods, and I pass it on to the other. The tree owns the expansion, so a double-click on the canvas asks the tree to fold or unfold the node, and the canvas is then rebuilt.
 
-My model is the `RiceDiff` to show. I give the canvas and the tree the same `RiDiffQuery` on it. `RiRepositoryPresenter>>#diffPresenterFor:to:` creates me, and sends `#rootModel:` and `#expandedIceNodes:`, the nodes unfolded at first, before `#model:`.
+My model is the `RiDiff` to show. I give the canvas and the tree the same `RiDiffQuery` on it. `RiRepositoryPresenter>>#diffPresenterFor:to:` creates me, and sends `#rootModel:` and `#expandedIceNodes:`, the nodes unfolded at first, before `#model:`.
 
 ## Variables
 

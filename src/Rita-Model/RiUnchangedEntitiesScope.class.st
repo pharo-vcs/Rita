@@ -2,7 +2,7 @@
 I tell which untouched elements, those without changes, a diff shows next to its changes, so that a user sees what the changes touch in the rest of the system. My subclasses are the choices of the setting ""Untouched elements to show"" of `RiSettings`, and my `#kinds` are those of its setting ""Kinds of untouched elements to show"": #packages, #classes (classes, traits and extensions), #methods and #properties (the properties of a class, such as its superclass, and its variables).
 
 I know nothing of the backend that builds the diff. I answer it two things:
-- `#packagesToReadAmongTouched:all:`: the packages it must read whole, none, the touched ones or all of them, so that the untouched elements are in its tree. `RiUntouchedPackagesReader` asks it for Iceberg;
+- `#packagesToReadAmongTouched:all:`: the packages it must read whole, none, the touched ones or all of them, so that the untouched elements are in its tree. `RiceUntouchedPackagesReader` asks it for Iceberg;
 - `#selectFrom:`: the tree to show, out of the tree of what it read. It keeps every change and its parents, and the untouched elements of my kinds that I choose: the classes with `#showsUnchangedBehavior:`, the methods and properties of a touched class only, and the untouched packages only with #packages, which drops everything inside an untouched package without it.
 
 An untouched class, trait or extension is a leaf of the tree: its methods are not shown.

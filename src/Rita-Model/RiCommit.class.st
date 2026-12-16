@@ -1,5 +1,5 @@
 "
-I represent a commit, independently if it's already pushed to a remote or only local. I am the generic part: a subclass reads a concrete backend, such as RiIcebergCommit, and implements the accessors that answer the id, the comment, the date, the ids of the ancestors, and the author and the committer, two RiSignature.
+I represent a commit, independently if it's already pushed to a remote or only local. I am the generic part: a subclass reads a concrete backend, such as RiceCommit, and implements the accessors that answer the id, the comment, the date, the ids of the ancestors, and the author and the committer, two RiSignature.
 
 A backend that can load code in the image or browse it also implements #checkout and #browseCode, and its repository tells so with #canCheckout and #canBrowseCode.
 "
