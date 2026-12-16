@@ -1,5 +1,5 @@
 "
-I import one changed path of a git version into the tree of a `RiceDiff`. I go down the path one segment at a time, with a new importer per segment, and add the directories I meet. I stop at a file, which I add, or at a package, which I give to a `RiceMCPackageImporter`.
+I import one changed path of a git version into a tree of definitions. I go down the path one segment at a time, with a new importer per segment, and add the directories I meet. I stop at a file, which I add, or at a package, which I give to a `RiceMCPackageImporter`.
 
 `RiceChangeImporter>>#visitGitChange:` creates me, once for each version of the diff. A path that does not exist in my version adds nothing: the merge of both trees then shows an addition or a removal.
 
@@ -12,7 +12,7 @@ For a commit stored in Tonel, I read only the changed file of a package, because
 ### Instance variables
 
 - **path** (`RelativePath`): what remains of the changed path, from the node I import on.
-- **diff** (`RiceDiff`): the diff being built, which knows the repository and its code directory.
+- **builder** (`RiIcebergDiffBuilder`): knows the repository and its code directory.
 - **version** (`Object`): the Iceberg version to read, a commit or the working copy.
 "
 Class {
@@ -20,8 +20,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'path',
-		'diff',
-		'version'
+		'version',
+		'builder'
 	],
 	#category : 'Rita-Iceberg-Changes',
 	#package : 'Rita-Iceberg',
@@ -29,8 +29,8 @@ Class {
 }
 
 { #category : 'accessing' }
-RiceGitChangeImporter >> diff: anIceDiff [ 
-	diff := anIceDiff
+RiceGitChangeImporter >> builder: anIcebergDiffBuilder [ 
+	builder := anIcebergDiffBuilder
 ]
 
 { #category : 'building' }
@@ -77,7 +77,7 @@ RiceGitChangeImporter >> importOn: aNode [
 	fileReference exists ifFalse: [ ^ self ].
 
 	"If I represent a package, let's import it and do nothing else. Commits import only the changed file of the package."
-	((diff isCodeSubdirectory: aNode) and: [ version writerClass isValidPackage: fileReference ]) ifTrue: [ ^ self importPackageDirectory: fileReference onto: aNode ].
+	((builder isCodeSubdirectory: aNode) and: [ version writerClass isValidPackage: fileReference ]) ifTrue: [ ^ self importPackageDirectory: fileReference onto: aNode ].
 
 	"If I do not represent a package, I may be a file or a directory that may (recursively) contain a method or a package.
 	For now, we only support packages inside the declared subdirectory (or root otherwise).
@@ -112,7 +112,7 @@ RiceGitChangeImporter >> nextPath [
 
 	^ self class new
 		path: (RelativePath withAll: path segments allButFirst);
-		diff: diff;
+		builder: builder;
 		version: version;
 		yourself.
 ]
@@ -132,7 +132,7 @@ RiceGitChangeImporter >> readsFilesOneByOne [
 { #category : 'accessing' }
 RiceGitChangeImporter >> repository [
 	
-	^ diff repository
+	^ builder repository
 ]
 
 { #category : 'accessing' }

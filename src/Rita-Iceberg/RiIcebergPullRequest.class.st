@@ -85,7 +85,7 @@ RiIcebergPullRequest >> commits [
 { #category : 'accessing' }
 RiIcebergPullRequest >> diff [
 
-	^ RiceDiff from: self headCommit to: self mergeBaseCommit
+	^ (RiIcebergDiffBuilder newVersion: self headCommit oldVersion: self mergeBaseCommit) build
 ]
 
 { #category : 'actions' }

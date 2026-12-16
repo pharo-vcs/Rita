@@ -6,7 +6,6 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'repositories',
-		'considerOnlyChanged',
 		'connectHierarchies',
 		'actionsAnnouncer',
 		'showLegend'
@@ -52,21 +51,10 @@ RiRootModel >> connectHierarchies: anObject [
 	connectHierarchies := anObject
 ]
 
-{ #category : 'accessing' }
-RiRootModel >> considerOnlyChanged [
-	^ considerOnlyChanged
-]
-
-{ #category : 'accessing' }
-RiRootModel >> considerOnlyChanged: aBoolean [
-	considerOnlyChanged := aBoolean
-]
-
 { #category : 'initialization' }
 RiRootModel >> initialize [
 
 	super initialize.
-	considerOnlyChanged := true.
 	connectHierarchies := true.
 	showLegend := false.
 	actionsAnnouncer := Announcer new

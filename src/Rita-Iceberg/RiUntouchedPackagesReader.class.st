@@ -1,20 +1,20 @@
 "
-I answer the Iceberg changes a `RiceDiff` imports to show untouched elements, those without changes, next to its changes. A `RiUnchangedEntitiesScope` tells me which packages to read whole: none, the touched ones or all of them. I replace the changed files of these packages by one change of their directory, which `RiceGitChangeImporter` reads whole.
+I answer the Iceberg changes a `RiIcebergDiffBuilder` imports to show untouched elements, those without changes, next to its changes. A `RiUnchangedEntitiesScope` tells me which packages to read whole: none, the touched ones or all of them. I replace the changed files of these packages by one change of their directory, which `RiceGitChangeImporter` reads whole.
 
 I find the package directory of a change by visiting it, as `RiceChangeImporter` does: only a change of a git file is in a package directory.
 
-Use me through `RiceDiff>>#buildShowingUnchanged:`.
+Use me through `RiIcebergDiffBuilder>>#buildShowing:`.
 
 Instance variables:
-- diff: the `RiceDiff` whose versions I read, and that knows which directories are packages.
+- builder: the `RiIcebergDiffBuilder` whose versions I read, and that knows which directories are packages.
 - visitedPackagePath: the package directory of the change I visit, nil when it is in none.
 "
 Class {
 	#name : 'RiUntouchedPackagesReader',
 	#superclass : 'Object',
 	#instVars : [
-		'diff',
-		'visitedPackagePath'
+		'visitedPackagePath',
+		'builder'
 	],
 	#category : 'Rita-Iceberg-Changes',
 	#package : 'Rita-Iceberg',
@@ -22,23 +22,29 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiUntouchedPackagesReader class >> diff: aRiceDiff [
+RiUntouchedPackagesReader class >> builder: anIcebergDiffBuilder [
 
 	^ self new
-		  diff: aRiceDiff;
+		  builder: anIcebergDiffBuilder;
 		  yourself
 ]
 
 { #category : 'reading' }
 RiUntouchedPackagesReader >> allPackagePaths [
-	"Answer the paths of the package directories of both versions of my diff."
+	"Answer the paths of the package directories of both versions I read."
 
 	| codePath |
 	codePath := self codePath.
-	^ (self versions flatCollect: [ :version |
+	^ (builder versions flatCollect: [ :version |
 		   | codeDirectory |
 		   codeDirectory := version fileSystem resolve: codePath.
-		   codeDirectory exists ifTrue: [ codeDirectory directories select: [ :each | diff isValidPackage: each ] thenCollect: [ :each | codePath / each basename ] ] ifFalse: [ #(  ) ] ]) asSet
+		   codeDirectory exists ifTrue: [ codeDirectory directories select: [ :each | builder isValidPackage: each ] thenCollect: [ :each | codePath / each basename ] ] ifFalse: [ #(  ) ] ]) asSet
+]
+
+{ #category : 'accessing' }
+RiUntouchedPackagesReader >> builder: anIcebergDiffBuilder [
+
+	builder := anIcebergDiffBuilder
 ]
 
 { #category : 'reading' }
@@ -55,13 +61,7 @@ RiUntouchedPackagesReader >> changesShowing: aRiUnchangedEntitiesScope from: cha
 RiUntouchedPackagesReader >> codePath [
 	"Answer the relative path of the directory of the packages, empty when they are at the root of the repository."
 
-	^ RelativePath withAll: (diff repository subdirectory substrings: '/')
-]
-
-{ #category : 'accessing' }
-RiUntouchedPackagesReader >> diff: aRiceDiff [
-
-	diff := aRiceDiff
+	^ RelativePath withAll: (builder repository subdirectory substrings: '/')
 ]
 
 { #category : 'private' }
@@ -80,10 +80,10 @@ RiUntouchedPackagesReader >> packagePathOfFileAt: aPath [
 	| directoryPath |
 	directoryPath := aPath parent.
 	(directoryPath isEmpty or: [ directoryPath parent ~= self codePath ]) ifTrue: [ ^ nil ].
-	^ (self versions anySatisfy: [ :version |
+	^ (builder versions anySatisfy: [ :version |
 		   | directory |
 		   directory := version fileSystem resolve: directoryPath.
-		   directory exists and: [ diff isValidPackage: directory ] ]) ifTrue: [ directoryPath ] ifFalse: [ nil ]
+		   directory exists and: [ builder isValidPackage: directory ] ]) ifTrue: [ directoryPath ] ifFalse: [ nil ]
 ]
 
 { #category : 'reading' }
@@ -91,14 +91,6 @@ RiUntouchedPackagesReader >> touchedPackagePathsIn: changes [
 	"Answer the paths of the package directories that have a changed file."
 
 	^ (changes collect: [ :change | self packagePathOf: change ] thenSelect: [ :each | each isNotNil ]) asSet
-]
-
-{ #category : 'private' }
-RiUntouchedPackagesReader >> versions [
-
-	^ {
-		  diff sourceVersion.
-		  diff targetVersion }
 ]
 
 { #category : 'visiting' }

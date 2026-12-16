@@ -6,7 +6,7 @@ The UI navigates the projects with me, my elements, their marks and my pull requ
 To add a backend, make a subclass of me that reads it, such as RiIcebergRepository, with a subclass of RiCommit:
 - class-side #registeredRepositories answers the repositories to list;
 - the hooks of #process build the elements and the marks;
-- #newDiffFrom:to: and #newDiffFrom:to:showing: build the diffs;
+- #newDiffFrom:to: and #newDiffFrom:to:showing: read the code of both versions into two trees of definitions, and give them to RiceDiff, which compares them;
 - #canBrowseCode, #canCheckout, #supportsPullRequests and #supportsUncommittedChanges tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
 "
 Class {

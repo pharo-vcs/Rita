@@ -142,7 +142,6 @@ RiFullDiffPresenter >> refreshOnModelUpdate [
 	| query |
 	query := RiDiffQuery new
 		         diff: model;
-		         onlyConsiderChanged: rootModel considerOnlyChanged;
 		         yourself.
 
 	torchDiffPresenter

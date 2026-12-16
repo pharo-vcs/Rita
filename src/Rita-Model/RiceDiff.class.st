@@ -1,30 +1,29 @@
 "
-I am a diff between two Iceberg Commitish's. I calculate a diff by:
+I am the difference between two versions of some code. I compare two trees of definitions, a tree of `RiceNode` whose values are `RiceDefinition`, and give one tree of operations: additions, removals, modifications, moves and renames.
 
- - Asking to the repository the list of changed files/packages between the two versions. These are obtained, for example, by the Monticello dirty flags and the list of modified files provided by Git.
- - Using that list, the diff calculates two trees of IceDefinition. Those trees are represented as compositions of IceNode.
- - Then, the two trees are diff'd (see #diff:with:), and a tree of differences is obtained. This tree is also a composition of IceNodes, but contains IceOperation objects instead (additions, deletions and modifications).
+A backend builds the two trees, and I know nothing of what it reads them from. `RiIcebergDiffBuilder` does it for Iceberg:
 
-The diff is calculated from left to right. This means that the resulting operations are the operations to apply on the right tree (the destination) to obtain the same tree as in the left (the source).
+```
+RiceDiff newTree: aNewTree oldTree: anOldTree.
+RiceDiff newTree: aNewTree oldTree: anOldTree showing: aRiUnchangedEntitiesScope
+```
 
-I am created by doing one of the following:
+The backend does not have to read everything: what both trees lack is just not shown. Both trees have a `RiceRootDefinition` at their root, and a definition in only one of them is an addition or a removal.
 
-- IceDiff from: aVersion to: anotherVersion.
+I merge the trees, sort their directories and packages, and let `RiceMoveDetector` pair what moved. Then I keep only the changes, or also the entities without changes that the scope chooses.
 
-- IceDiff new
-	sourceVersion: aVersion;
-	targetVersion: anotherVersion;
-	build;
-	yourself
+## Variables
+
+### Instance variables
+
+- **tree** (`RiceNode`): the operations to show, shared by the canvas and the tree of the UI.
+- **mergedTree** (`RiceNode`): the operations on all the definitions of both trees, also those without changes.
 "
 Class {
 	#name : 'RiceDiff',
 	#superclass : 'Object',
 	#instVars : [
 		'tree',
-		'source',
-		'target',
-		'writerClass',
 		'mergedTree'
 	],
 	#category : 'Rita-Model-Changes',
@@ -33,107 +32,30 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiceDiff class >> from: sourceCommitish to: targetCommitish [
-	
+RiceDiff class >> newTree: aNewTree oldTree: anOldTree [
+	"Answer the diff that shows only the changes from anOldTree to aNewTree."
+
 	^ self new
-		sourceVersion: sourceCommitish;
-		targetVersion: targetCommitish;
-		build;
-		yourself
+		  compareNewTree: aNewTree withOldTree: anOldTree;
+		  yourself
 ]
 
-{ #category : 'visiting' }
-RiceDiff >> accept: aVisitor [
-	
-	^ tree accept: aVisitor
-]
+{ #category : 'instance creation' }
+RiceDiff class >> newTree: aNewTree oldTree: anOldTree showing: aRiUnchangedEntitiesScope [
+	"Answer the diff that shows the changes from anOldTree to aNewTree, with the entities without changes aRiUnchangedEntitiesScope chooses."
 
-{ #category : 'building' }
-RiceDiff >> build [
-
-	self buildForChanges: (source changesTo: target)
+	^ (self newTree: aNewTree oldTree: anOldTree)
+		  showUnchangedEntitiesOf: aRiUnchangedEntitiesScope;
+		  yourself
 ]
 
 { #category : 'patching' }
-RiceDiff >> buildForChanges: aCollection [
+RiceDiff >> compareNewTree: aNewTree withOldTree: anOldTree [
 
-	| leftTree rightTree |
-	leftTree := RiceNode value: RiceRootDefinition new.
-	rightTree := RiceNode value: RiceRootDefinition new.
-
-	aCollection do: [ :change | "displayingProgress: [ :change | change displayingProgressString ]"
-		change accept: (RiceChangeImporter new
-			 version: source;
-			 diff: self;
-			 parentNode: leftTree;
-			 yourself).
-
-		change accept: (RiceChangeImporter new
-			 version: target;
-			 diff: self;
-			 parentNode: rightTree;
-			 yourself) ].
-
-	mergedTree := self mergedTreeOf: leftTree with: rightTree.
+	mergedTree := self mergedTreeOf: aNewTree with: anOldTree.
 	self sortContainersIn: mergedTree.
 	(RiceMoveDetector diff: self) detectIn: mergedTree.
 	tree := mergedTree select: [ :operation | operation hasChanges ]
-]
-
-{ #category : 'building' }
-RiceDiff >> buildForPackages: aCollection [
-
-	self buildForChanges: (aCollection collect: [ :package | RiceImageChange package: package ])
-]
-
-{ #category : 'building' }
-RiceDiff >> buildFull [
-
-	"Image changes should be processed before commit changes
-	to take into account changes in the image"
-	self buildForChanges: self imageChanges, (source referenceCommit changesTo: target) asArray
-]
-
-{ #category : 'testing' }
-RiceDiff >> canRevertChanges [
-	
-	^ source canRevertChanges
-]
-
-{ #category : 'accessing' }
-RiceDiff >> codeSubdirectoryNode [
-	
-	^ self repository subdirectory
-		ifNotEmpty: [ tree firstNodeSuchThat: [ :definition | self isCodeSubdirectory: definition ] ]
-		ifEmpty: [ tree ]
-		
-]
-
-{ #category : 'copying' }
-RiceDiff >> copyWithOnly: aCollection [ 
-	
-	| treeCopy selectedOperations |
-	selectedOperations := aCollection collect: #value.
-	treeCopy := tree select: [ :node | selectedOperations includes: node ].
-	
-	^ self class new
-		sourceVersion: source;
-		targetVersion: target;
-		diffTree: treeCopy;
-		yourself
-]
-
-{ #category : 'accessing' }
-RiceDiff >> description [
-	
-	^ target description
-]
-
-{ #category : 'operations' }
-RiceDiff >> diff: leftTree with: rightTree [
-
-	^ (self mergedTreeOf: leftTree with: rightTree)
-		select: [ :operation | operation hasChanges ]
 ]
 
 { #category : 'accessing' }
@@ -142,43 +64,10 @@ RiceDiff >> diffTree: anIceTreeDiff [
 	tree := anIceTreeDiff
 ]
 
-{ #category : 'building' }
-RiceDiff >> imageChanges [
-
-	^ self imageChangesForPackages: source loadedPackages
-]
-
-{ #category : 'building' }
-RiceDiff >> imageChangesForPackages: aCollection [
-
-	^ aCollection collect: [ :package | RiceImageChange package: package ] as: Array
-]
-
-{ #category : 'testing' }
-RiceDiff >> includesPackageNamed: aString [
-	^ self isEmpty not
-		and: [ self codeSubdirectoryNode includesKey: aString ]
-]
-
-{ #category : 'testing' }
-RiceDiff >> isCodeSubdirectory: aNode [
-	
-	| nodeLocation repositorySubdirectoryLocation |
-	nodeLocation := self repository location resolve: aNode path.
-	repositorySubdirectoryLocation := self repository subdirectoryReference.
-	^ nodeLocation pathString = repositorySubdirectoryLocation pathString
-]
-
 { #category : 'testing' }
 RiceDiff >> isEmpty [
 	
 	^ tree isEmpty
-]
-
-{ #category : 'testing' }
-RiceDiff >> isValidPackage: aFileReference [
-	
-	^ self writerClass isValidPackage: aFileReference
 ]
 
 { #category : 'accessing' }
@@ -196,28 +85,15 @@ RiceDiff >> mergedTreeOf: leftTree with: rightTree [
 		  onMerge: [ :left :right | left = right ifTrue: [ RiceNoModification definition: left ] ifFalse: [ RiceModification newDefinition: left oldDefinition: right ] ]
 ]
 
-{ #category : 'converting' }
-RiceDiff >> packageNameFromDirectory: aString [ 
-	
-	^ self writerClass packageNameFromDirectory: aString
-]
+{ #category : 'patching' }
+RiceDiff >> showUnchangedEntitiesOf: aRiUnchangedEntitiesScope [
 
-{ #category : 'accessing' }
-RiceDiff >> packages [
-	
-	tree isEmpty ifTrue: [ ^ #( ) ].
-	^ self codeSubdirectoryNode children
-]
-
-{ #category : 'accessing' }
-RiceDiff >> repository [
-	
-	^ source repository
+	tree := aRiUnchangedEntitiesScope selectFrom: mergedTree
 ]
 
 { #category : 'patching' }
 RiceDiff >> sortContainersIn: aNode [
-	"Sort by name the contents of the directories and the packages. The changes come in any order, and the same diff must always look the same. The contents of a class keep the order of its source."
+	"Sort by name the contents of the directories and the packages. A backend can give them in any order, and the same diff must always look the same. The contents of a class keep the order of its source."
 
 	| definition |
 	definition := aNode value definition.
@@ -227,45 +103,6 @@ RiceDiff >> sortContainersIn: aNode [
 ]
 
 { #category : 'accessing' }
-RiceDiff >> sourceVersion [
-	
-	^ source
-]
-
-{ #category : 'accessing' }
-RiceDiff >> sourceVersion: aCommitish [
-	
-	source := aCommitish
-]
-
-{ #category : 'accessing' }
-RiceDiff >> targetVersion [
-	
-	^ target
-]
-
-{ #category : 'accessing' }
-RiceDiff >> targetVersion: aCommitish [
-	
-	target := aCommitish
-]
-
-{ #category : 'accessing' }
 RiceDiff >> tree [
 	^ tree
-]
-
-{ #category : 'accessing' }
-RiceDiff >> treeToShow [
-	"Returns the tree to show in the UI.
-	For a diff it is always the same tree.
-	Polymorphic with an ice merge"
-	^ self tree
-]
-
-{ #category : 'converting' }
-RiceDiff >> writerClass [
-	
-	"I am cached per instance of diff because obtaining the writer class is an expensive operation (600ms per call)"
-	^ writerClass ifNil: [ writerClass := self repository writerClass ]
 ]

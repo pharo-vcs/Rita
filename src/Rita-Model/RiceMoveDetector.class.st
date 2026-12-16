@@ -1,7 +1,7 @@
 "
 I find, in the merged tree of a `RiceDiff`, the entities that moved or were renamed, and pair the removal at their former place with the addition at their new place. The addition becomes a `RiceMove` or a `RiceRename`, the removal a `RiceMoveOrigin`, and they know each other. An entity renamed in the same parent, such as a method renamed in its class, would have both places side by side: I remove the removal from the tree instead, and its `RiceRename` has no origin.
 
-`RiceDiff>>#buildForChanges:` runs me on its merged tree, before it keeps only the nodes with changes:
+`RiceDiff>>#compareNewTree:withOldTree:` runs me on its merged tree, before it keeps only the nodes with changes:
 ```
 (RiceMoveDetector diff: aRiceDiff) detectIn: aMergedTree
 ```

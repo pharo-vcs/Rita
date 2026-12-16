@@ -121,17 +121,13 @@ RiIcebergRepository >> name [
 { #category : 'diffing' }
 RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 
-	^ RiceDiff from: (self iceObjectFor: aSourceRiElement) to: (self iceObjectFor: aTargetRiElement)
+	^ (RiIcebergDiffBuilder newVersion: (self iceObjectFor: aSourceRiElement) oldVersion: (self iceObjectFor: aTargetRiElement)) build
 ]
 
 { #category : 'diffing' }
 RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
 
-	^ RiceDiff new
-		  sourceVersion: (self iceObjectFor: aSourceRiElement);
-		  targetVersion: (self iceObjectFor: aTargetRiElement);
-		  buildShowingUnchanged: aRiUnchangedEntitiesScope;
-		  yourself
+	^ (RiIcebergDiffBuilder newVersion: (self iceObjectFor: aSourceRiElement) oldVersion: (self iceObjectFor: aTargetRiElement)) buildShowing: aRiUnchangedEntitiesScope
 ]
 
 { #category : 'private' }

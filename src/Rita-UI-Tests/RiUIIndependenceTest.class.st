@@ -1,9 +1,7 @@
 "
-I check that the UI and the model it navigates know no backend, so that a backend other than Iceberg can fill them. They must neither reference a class of a backend, nor send a message that only a backend implements.
+I check that the UI and the model know no backend, so that a backend other than Iceberg can fill them. They must neither reference a class of a backend, nor send a message that only a backend implements.
 
 The second rule finds what the references do not: a method that asks its argument something that only an object of Iceberg understands.
-
-I do not check the model of the diffs, the `Rice*` classes and `RiDiffQuery`, which still reads the versions of Iceberg.
 "
 Class {
 	#name : 'RiUIIndependenceTest',
@@ -21,16 +19,8 @@ RiUIIndependenceTest >> backendPackages [
 
 { #category : 'helpers' }
 RiUIIndependenceTest >> checkedMethods [
-	"Answer the methods of the UI, and those of the classes of the model about the repositories and the search."
 
-	| checkedMethods |
-	checkedMethods := OrderedCollection withAll: (PackageOrganizer default packageNamed: 'Rita-UI') methods.
-	(PackageOrganizer default packageNamed: 'Rita-Model') tags select: [ :tag | #( Core Search ) includes: tag name ] thenDo: [ :tag |
-		tag classes do: [ :class |
-			checkedMethods
-				addAll: class methods;
-				addAll: class class methods ] ].
-	^ checkedMethods
+	^ #( 'Rita-UI' 'Rita-Model' 'Rita-Roassal3' ) flatCollect: [ :name | (PackageOrganizer default packageNamed: name) methods ]
 ]
 
 { #category : 'testing' }

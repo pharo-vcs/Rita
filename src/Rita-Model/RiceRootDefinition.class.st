@@ -13,8 +13,9 @@ Class {
 
 { #category : 'visiting' }
 RiceRootDefinition >> accept: aVisitor [
-	
-	^ aVisitor visitRootDefinition: self
+	"I am never shown, so no visitor has to know me."
+
+	self shouldNotImplement
 ]
 
 { #category : 'initialization' }

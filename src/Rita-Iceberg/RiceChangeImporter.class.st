@@ -1,23 +1,26 @@
 "
-I am a visitor that imports changes from different sources into a tree.
+I add to a tree the definitions that the changes of Iceberg touch, read in one version. `RiIcebergDiffBuilder` sends me through each change with `#accept:`, with one importer for each version it compares.
 
-I receive the node where I have to work on, a version, and the I can be visited by several sources (like git or image changes). 
+I am a visitor of the changes of Iceberg: those of a git file go to a `RiceGitChangeImporter`, those of a package of the image to a `RiceMCPackageImporter`, and I read the project file and the properties of the repository myself.
 
-I work recursively: I create new instances of myself to build the children nodes of my node.
+## Variables
+
+### Instance variables
+
+- **parentNode** (`RiceNode`): the root of the tree I fill.
+- **builder** (`RiIcebergDiffBuilder`): knows the repository and where its packages are.
+- **version** (`Object`): the Iceberg version to read, a commit or the working copy.
 "
 Class {
 	#name : 'RiceChangeImporter',
 	#superclass : 'Object',
 	#instVars : [
 		'parentNode',
-		'sourceSnapshot',
-		'targetSnapshot',
-		'diff',
-		'operation',
-		'version'
+		'version',
+		'builder'
 	],
-	#category : 'Rita-Model-Changes',
-	#package : 'Rita-Model',
+	#category : 'Rita-Iceberg-Changes',
+	#package : 'Rita-Iceberg',
 	#tag : 'Changes'
 }
 
@@ -40,8 +43,8 @@ RiceChangeImporter >> addFileNamed: aString path: aRelativePath contents: aByteA
 ]
 
 { #category : 'accessing' }
-RiceChangeImporter >> diff: anIceDiff [ 
-	diff := anIceDiff
+RiceChangeImporter >> builder: anIcebergDiffBuilder [ 
+	builder := anIcebergDiffBuilder
 ]
 
 { #category : 'private' }
@@ -66,7 +69,7 @@ RiceChangeImporter >> ensureDirectoryNamed: aName inNode: aNode [
 RiceChangeImporter >> ensureSourceCodeParentNodeIn: aNode [
 	
 	^ self
-		ensureDirectoryAtPath: diff repository subdirectoryPath segments
+		ensureDirectoryAtPath: builder repository subdirectoryPath segments
 		inNode: aNode
 ]
 
@@ -85,6 +88,40 @@ RiceChangeImporter >> version: aVersion [
 RiceChangeImporter >> visitCypressPropertiesChange: anIceCypressPropertiesChange [ 
 	
 	version properties addToChangeBuilder: self
+]
+
+{ #category : 'visiting' }
+RiceChangeImporter >> visitGitChange: anIceGitChange [ 
+
+	| importer |
+	importer := RiceGitChangeImporter new
+		path: anIceGitChange path;
+		builder: builder;
+		version: version;
+		yourself.
+	importer importOn: parentNode.
+]
+
+{ #category : 'visiting' }
+RiceChangeImporter >> visitImageChange: anIceImageChange [ 
+
+	| importer |
+	importer := RiceMCPackageImporter new
+		package: anIceImageChange package;
+		version: version;
+		yourself.
+	^ importer importOn: (self ensureSourceCodeParentNodeIn: parentNode)
+]
+
+{ #category : 'visiting' }
+RiceChangeImporter >> visitMemoryChange: anIceMemoryChange [ 
+	
+	| importer |
+	importer := RiceMCPackageImporter new
+		package: anIceMemoryChange package;
+		version: version;
+		yourself.
+	^ importer importOn: parentNode
 ]
 
 { #category : 'visiting' }

@@ -1,5 +1,5 @@
 "
-I implement a basic tree visitor for Iceberg trees implemented through IceNode
+I am a basic visitor of the trees of `RiceNode`. I keep the node I visit while its operation is visited.
 "
 Class {
 	#name : 'RiceTreeVisitor',
@@ -16,15 +16,6 @@ Class {
 RiceTreeVisitor >> visitChildrenOf: anIceNode [ 
 	
 	anIceNode childrenDo: [ :each | each accept: self ]
-]
-
-{ #category : 'visiting' }
-RiceTreeVisitor >> visitConflictingOperation: anIceConflictingOperation [ 
-	
-	anIceConflictingOperation isResolved
-		ifFalse: [ self error: 'Cannot apply a non resolved conflict' ].
-		
-	^ anIceConflictingOperation chosenOperation accept: self
 ]
 
 { #category : 'visiting' }
