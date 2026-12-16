@@ -63,7 +63,7 @@ RiIcebergRepository >> elementByCommit [
 	^ elementByCommit
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiIcebergRepository >> fetch [
 	iceRepository fetch
 ]
@@ -103,7 +103,7 @@ RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 	^ RiceDiff from: (self iceObjectFor: aSourceRiElement) to: (self iceObjectFor: aTargetRiElement)
 ]
 
-{ #category : 'accessing' }
+{ #category : 'diffing' }
 RiIcebergRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
 
 	^ RiceDiff new
@@ -129,7 +129,7 @@ RiIcebergRepository >> newIceCommitWalk [
 	^ walk
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiIcebergRepository >> openInNativeBrowser [
 	iceRepository location openInNativeBrowser
 ]

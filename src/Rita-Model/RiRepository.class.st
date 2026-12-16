@@ -143,7 +143,7 @@ RiRepository >> ensureProcessed [
 	elements ifNil: [ self process ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiRepository >> fetch [
 
 	^ self subclassResponsibility
@@ -162,14 +162,14 @@ RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'diffing' }
 RiRepository >> newDiffFrom: aSourceRiElement to: aTargetRiElement showing: aRiUnchangedEntitiesScope [
 	"Answer a RiceDiff between two of my elements, with the entities without changes aRiUnchangedEntitiesScope chooses."
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiRepository >> openInNativeBrowser [
 
 	^ self subclassResponsibility
