@@ -43,7 +43,7 @@ RiDiffTest >> testContainersAreSortedByNameAndMethodsKeepTheirOrder [
 { #category : 'tests' }
 RiDiffTest >> testSameTreesShowNothing [
 
-	self assert: (RiDiff newTree: (self treeWithMethods: { (#same -> 'same ^ 1') }) oldTree: (self treeWithMethods: { (#same -> 'same ^ 1') })) isEmpty
+	self assertEmpty: (RiDiff newTree: (self treeWithMethods: { (#same -> 'same ^ 1') }) oldTree: (self treeWithMethods: { (#same -> 'same ^ 1') }))
 ]
 
 { #category : 'tests' }

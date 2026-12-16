@@ -110,7 +110,7 @@ RiTreeDiffPresenter >> doCollapseOneLevel [
 						scrollToSelection: true ] ] ]
 ]
 
-{ #category : 'expanding-collapsing' }
+{ #category : 'expand/collapse' }
 RiTreeDiffPresenter >> doCollapseWithAllChildren [
 	self
 		doValueOnSelectedFastTableItemToExpandOrCollapse: [ :fastTableItem | 
@@ -126,7 +126,7 @@ RiTreeDiffPresenter >> doExpandOneLevel [
 		doValueOnSelectedFastTableItemToExpandOrCollapse: [ :fastTableItem | fastTableItem expand ]
 ]
 
-{ #category : 'collapse/expand' }
+{ #category : 'expand/collapse' }
 RiTreeDiffPresenter >> doExpandWithAllChildren [
 	self
 		doValueOnSelectedFastTableItemToExpandOrCollapse: [ :fastTableItem | 

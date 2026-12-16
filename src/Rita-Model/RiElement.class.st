@@ -28,7 +28,7 @@ RiElement >> allAncestors [
 
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 RiElement >> allAncestorsDo: aBlockClosure [
 	self ancestors do: [ :each |
 		aBlockClosure value: each.
@@ -163,7 +163,7 @@ RiElement >> targetRiElement [
 	^ self
 ]
 
-{ #category : 'enumeration' }
+{ #category : 'enumerating' }
 RiElement >> withAllAncestorsDo: aBlockClosure [ 
 	aBlockClosure value: self.
 	self allAncestorsDo: aBlockClosure.
