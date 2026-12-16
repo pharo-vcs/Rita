@@ -1,5 +1,7 @@
 "
-I represent a commit, independently if it's already pushed to a remote or only local. I am the generic part: a subclass reads a concrete backend, such as RiIcebergCommit, and implements the accessors that answer the id, the comment, the author, the committer, the date and the ids of the ancestors. The author and the committer answer #name, #email and #dateAndTime.
+I represent a commit, independently if it's already pushed to a remote or only local. I am the generic part: a subclass reads a concrete backend, such as RiIcebergCommit, and implements the accessors that answer the id, the comment, the date, the ids of the ancestors, and the author and the committer, two RiSignature.
+
+A backend that can load code in the image or browse it also implements #checkout and #browseCode, and its repository tells so with #canCheckout and #canBrowseCode.
 "
 Class {
 	#name : 'RiCommit',
@@ -36,7 +38,20 @@ RiCommit >> ancestors [
 ]
 
 { #category : 'accessing' }
+RiCommit >> authorEmail [
+
+	^ self author email
+]
+
+{ #category : 'accessing' }
 RiCommit >> authorName [
+
+	^ self author name
+]
+
+{ #category : 'actions' }
+RiCommit >> browseCode [
+	"Open a code browser on the code of the project at this commit. Only sent when RiRepository>>#canBrowseCode."
 
 	^ self subclassResponsibility
 ]
@@ -48,8 +63,9 @@ RiCommit >> changedFilePaths [
 	^ self subclassResponsibility
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiCommit >> checkout [
+	"Load me in the image. Only sent when RiRepository>>#canCheckout."
 
 	^ self subclassResponsibility
 ]
@@ -61,8 +77,29 @@ RiCommit >> children [
 
 { #category : 'accessing' }
 RiCommit >> committer [
+	"Answer the RiSignature of the person who committed me."
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+RiCommit >> committerEmail [
+
+	^ self committer email
+]
+
+{ #category : 'accessing' }
+RiCommit >> date [
+	"Answer my Date."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+RiCommit >> dateAndTime [
+	"Answer my date as the text to show in the list of commits."
+
+	^ RiDatePrinter new stringFor: self date
 ]
 
 { #category : 'API - changes' }

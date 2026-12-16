@@ -4,9 +4,9 @@ I check the human-readable format that RiDatePrinter gives to the dates shown in
 Class {
 	#name : 'RiDatePrinterTest',
 	#superclass : 'TestCase',
-	#category : 'Rita-UI-Tests-Support',
-	#package : 'Rita-UI-Tests',
-	#tag : 'Support'
+	#category : 'Rita-Model-Tests-Model',
+	#package : 'Rita-Model-Tests',
+	#tag : 'Model'
 }
 
 { #category : 'tests' }

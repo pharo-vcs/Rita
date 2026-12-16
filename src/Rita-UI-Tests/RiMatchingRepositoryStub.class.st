@@ -1,7 +1,7 @@
 "
-I am a repository that answers the commits I was given, in place of a real `RiRepository`. I let the tests of `RiRepositoryCommitsPresenter` run a search without any git repository.
+I am a repository without git nor backend, that answers the commits I was given. I let the tests of the presenters run a search, and check what the UI does with a backend that offers nothing more than the default hooks of `RiRepository`.
 
-I answer only the messages that the presenter sends while it searches. When I was told to fail, `commitsMatching:` signals the given error instead of answering.
+When I was told to fail, `commitsMatching:` signals the given error instead of answering.
 
 ## Variables
 
@@ -12,7 +12,7 @@ I answer only the messages that the presenter sends while it searches. When I wa
 "
 Class {
 	#name : 'RiMatchingRepositoryStub',
-	#superclass : 'Object',
+	#superclass : 'RiRepository',
 	#instVars : [
 		'results',
 		'fail'
@@ -27,6 +27,12 @@ RiMatchingRepositoryStub >> commitsMatching: aRiCommitSearch [
 
 	fail ifNotNil: [ :error | error signal ].
 	^ results
+]
+
+{ #category : 'accessing' }
+RiMatchingRepositoryStub >> elementMarks [
+
+	^ #(  )
 ]
 
 { #category : 'accessing' }

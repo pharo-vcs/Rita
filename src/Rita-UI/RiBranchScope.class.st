@@ -39,9 +39,7 @@ RiBranchScope >> iconName [
 { #category : 'accessing' }
 RiBranchScope >> label [
 
-	^ branchMark isOnlyLocal
-		  ifTrue: [ branchMark shortname ]
-		  ifFalse: [ branchMark remote remoteName , '/' , branchMark shortname ]
+	^ branchMark isOnlyLocal ifTrue: [ branchMark shortname ] ifFalse: [ branchMark remoteName , '/' , branchMark shortname ]
 ]
 
 { #category : 'accessing' }

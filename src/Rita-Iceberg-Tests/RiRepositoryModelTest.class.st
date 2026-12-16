@@ -93,6 +93,47 @@ RiRepositoryModelTest >> testAllChildren [
 ]
 
 { #category : 'tests' }
+RiRepositoryModelTest >> testAuthorIsASignatureOfTheModel [
+
+	| commit |
+	self commitWithMessage: '1'.
+	self buildRepository.
+	commit := repository commits first.
+
+	self assert: commit author class identicalTo: RiSignature.
+	self assert: commit author name equals: commit authorName.
+	self assert: commit author equals: commit author
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testBranchMarkOfALocalBranch [
+
+	| mark |
+	self commitWithMessage: '1'.
+	self buildRepository.
+
+	mark := repository elementMarks detect: [ :each | each isBranchMark ].
+
+	self assert: mark isOnlyLocal.
+	self assert: mark shortname equals: self repository branch shortname
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testCheckoutBranchChangesTheBranchOfTheRepository [
+
+	| mark firstBranch |
+	self commitWithMessage: '1'.
+	firstBranch := self repository branch shortname.
+	self checkoutBranch: 'other'.
+	self buildRepository.
+	mark := repository elementMarks detect: [ :each | each isBranchMark and: [ each shortname = firstBranch ] ].
+
+	repository checkoutBranch: mark.
+
+	self assert: self repository branch shortname equals: firstBranch
+]
+
+{ #category : 'tests' }
 RiRepositoryModelTest >> testElementsFromDownTo [
 	"
 	input:
@@ -209,6 +250,15 @@ RiRepositoryModelTest >> testPreviousReleaseElement [
 
 	self assert: (repository previousReleaseElementOf: e4) equals: e2.
 	self assert: (repository previousReleaseElementOf: e2) isNil
+]
+
+{ #category : 'tests' }
+RiRepositoryModelTest >> testPullRequestsNeedAGitHubRemote [
+
+	self commitWithMessage: '1'.
+	self buildRepository.
+
+	self deny: repository supportsPullRequests
 ]
 
 { #category : 'tests' }

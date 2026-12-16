@@ -11,7 +11,7 @@ The commits can be restricted to a scope selected in my scope drop down:
 
 Selecting a scope fills my table with the elements of that scope (see `RiScope>>elementsIn:`).
 
-The local clone, branch and tag scopes come directly from the repository marks. Pull requests require the GitHub API and a slow network request, so I do not fetch them by default: the button at the right of the scope drop down fetches them in the background and adds one scope per open pull request. That button is only enabled for repositories with a GitHub remote, and it is disabled once the pull requests are fetched.
+The local clone, branch and tag scopes come directly from the repository marks. Pull requests require the GitHub API and a slow network request, so I do not fetch them by default: the button at the right of the scope drop down fetches them in the background and adds one scope per open pull request. That button is only enabled for the repositories that support pull requests (see `RiRepository>>#supportsPullRequests`), and it is disabled once the pull requests are fetched.
 
 I also have a toolbar with some actions such as a search, previous, next...
 
@@ -97,9 +97,11 @@ RiRepositoryCommitsPresenter >> actionJumpToPreviousInSearchResults [
 
 { #category : 'actions' }
 RiRepositoryCommitsPresenter >> actionLoadBranch: aRiBranchMark [
-	aRiBranchMark local checkout.
-	self riRepository process.
-	self refreshOnModelUpdate.
+
+	self riRepository
+		checkoutBranch: aRiBranchMark;
+		process.
+	self refreshOnModelUpdate
 ]
 
 { #category : 'actions' }
@@ -192,21 +194,22 @@ RiRepositoryCommitsPresenter >> contextMenuForGoToPast: aRiElement [
 
 { #category : 'initialization' }
 RiRepositoryCommitsPresenter >> contextMenuForTable [
+
 	| menu selected |
 	menu := self newMenu.
-	
+
 	selected := table selection selectedItem.
 
-	menu addGroup: [ :aGroup | 
+	menu addGroup: [ :aGroup |
 		(self isPinned: selected)
 			ifTrue: [
-				aGroup addItem: [ :item | 
+				aGroup addItem: [ :item |
 					item
 						name: 'Remove pin';
 						icon: (self iconNamed: #breakpoint);
 						action: [ self actionRemovePin: selected ] ] ]
 			ifFalse: [
-				aGroup addItem: [ :item | 
+				aGroup addItem: [ :item |
 					item
 						name: 'Pin commit (to diff from it)';
 						icon: (self iconNamed: #breakpoint);
@@ -223,28 +226,10 @@ RiRepositoryCommitsPresenter >> contextMenuForTable [
 			icon: (self iconNamed: #down);
 			subMenu: (self contextMenuForGoToPast: selected) ].
 
-
-	menu addGroup: [ :aGroup | 
-		aGroup addItem: [ :item |
-			item
-				name: 'Browse code in this commit';
-				icon: (self iconNamed: #open);
-				action: [ RiCommitBrowseUtility browse: selected iceGitCommit ] ].
-
-		selected marks select: #isBranchMark thenDo: [ :mark |
-			aGroup addItem: [ :item | 
-				item
-					name: ('Checkout ''{1}'' branch (in IMAGE)' format: { mark shortname }); 
-					action: [ self actionLoadBranch: mark ] ] ].
-
-		selected isUncommited ifFalse: [
-			aGroup addItem: [ :item | 
-				item
-					name: ('Checkout ''{1}'' commit (in IMAGE)' format: { selected shortId });
-					action: [ self actionLoadCommit: selected ] ] ] ].
+	menu addGroup: [ :aGroup | self fillCodeGroup: aGroup for: selected ].
 
 	menu addGroup: [ :aGroup |
-		aGroup addItem: [ :item | 
+		aGroup addItem: [ :item |
 			item
 				name: 'Inspect';
 				icon: (self iconNamed: #smallInspectIt);
@@ -280,10 +265,30 @@ RiRepositoryCommitsPresenter >> fetchPullRequestsButton [
 	^ fetchPullRequestsButton
 ]
 
-{ #category : 'testing' }
-RiRepositoryCommitsPresenter >> hasGitHubRemote [
+{ #category : 'initialization' }
+RiRepositoryCommitsPresenter >> fillCodeGroup: aGroup for: aRiElement [
+	"Add to aGroup the actions that browse the code of aRiElement or load it in the image, when the backend of the repository can do them. The uncommitted changes are already in the image, and only a local branch can be checked out."
 
-	^ self riRepository iceRepository remotes anySatisfy: [ :each | each host = 'github.com' ]
+	(self riRepository canBrowseCode and: [ aRiElement isUncommited not ]) ifTrue: [
+		aGroup addItem: [ :item |
+			item
+				name: 'Browse code in this commit';
+				icon: (self iconNamed: #open);
+				action: [ aRiElement browseCode ] ] ].
+
+	self riRepository canCheckout ifFalse: [ ^ self ].
+
+	aRiElement marks select: [ :mark | mark isBranchMark and: [ mark isLocal ] ] thenDo: [ :mark |
+		aGroup addItem: [ :item |
+			item
+				name: ('Checkout ''{1}'' branch (in IMAGE)' format: { mark shortname });
+				action: [ self actionLoadBranch: mark ] ] ].
+
+	aRiElement isUncommited ifFalse: [
+		aGroup addItem: [ :item |
+			item
+				name: ('Checkout ''{1}'' commit (in IMAGE)' format: { aRiElement shortId });
+				action: [ self actionLoadCommit: aRiElement ] ] ]
 ]
 
 { #category : 'search' }
@@ -471,17 +476,17 @@ RiRepositoryCommitsPresenter >> refreshOnAvatarsUpdate [
 
 { #category : 'refreshing' }
 RiRepositoryCommitsPresenter >> refreshOnFetchPullRequestsButton [
-	"Update the state of my fetch-pull-requests button: it is only usable for GitHub repositories, and only until the pull requests are fetched."
+	"Update the state of my fetch-pull-requests button: it is only usable for the repositories with pull requests, and only until they are fetched."
 
-	self hasGitHubRemote
+	self riRepository supportsPullRequests
 		ifTrue: [
-				fetchPullRequestsButton
-					help: 'Pull requests are not fetched by default because it is a slow network request. Click to fetch them.';
-					enabled: (pullRequests isNil and: [ fetchingPullRequests not ]) ]
+			fetchPullRequestsButton
+				help: 'Pull requests are not fetched by default because it is a slow network request. Click to fetch them.';
+				enabled: (pullRequests isNil and: [ fetchingPullRequests not ]) ]
 		ifFalse: [
-				fetchPullRequestsButton
-					help: 'Fetching pull requests is only supported for repositories with a GitHub remote.';
-					enabled: false ]
+			fetchPullRequestsButton
+				help: 'Fetching pull requests is only supported for repositories with a GitHub remote.';
+				enabled: false ]
 ]
 
 { #category : 'updating' }

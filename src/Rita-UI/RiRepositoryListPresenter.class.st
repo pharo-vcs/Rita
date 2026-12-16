@@ -39,32 +39,33 @@ RiRepositoryListPresenter >> contextMenuForTable [
 	selected := table selection selectedItem.
 
 	menu addItem: [ :item |
-			item
-				name: 'Open Repository';
-				action: [ table doActivateAtIndex: table selection selectedIndex ] ].
+		item
+			name: 'Open Repository';
+			action: [ table doActivateAtIndex: table selection selectedIndex ] ].
 	menu addItem: [ :item |
-			item
-				name: 'Open folder';
-				action: [ selected openInNativeBrowser ] ].
-	menu addItem: [ :item |
+		item
+			name: 'Open folder';
+			action: [ selected openInNativeBrowser ] ].
+	selected canBrowseCode ifTrue: [
+		menu addItem: [ :item |
 			item
 				name: 'Browse code in HEAD';
-				action: [ RiCommitBrowseUtility browse: selected iceRepository headCommit ] ].
+				action: [ selected browseCode ] ] ].
 	menu addItem: [ :item |
-			item
-				name: 'Fetch';
-				icon: (self iconNamed: #smallUpdate);
-				action: [ self actionFetch ] ].
+		item
+			name: 'Fetch';
+			icon: (self iconNamed: #smallUpdate);
+			action: [ self actionFetch ] ].
 	menu addItem: [ :item |
-			item
-				name: 'Refresh list';
-				icon: (self iconNamed: #smallUpdate);
-				action: [ self refreshOnModelUpdate ] ].
+		item
+			name: 'Refresh list';
+			icon: (self iconNamed: #smallUpdate);
+			action: [ self refreshOnModelUpdate ] ].
 	menu addItem: [ :item |
-			item
-				name: 'Inspect object';
-				icon: (self iconNamed: #smallInspectIt);
-				action: [ selected inspect ] ].
+		item
+			name: 'Inspect object';
+			icon: (self iconNamed: #smallInspectIt);
+			action: [ selected inspect ] ].
 
 	^ menu
 ]

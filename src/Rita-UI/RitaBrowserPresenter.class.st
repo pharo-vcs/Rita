@@ -1,7 +1,7 @@
 "
 I am the root presenter of Rita. 
 
-I'll open on a list of repositories that are accessible in `Iceberg`. When the user select one of the repository, I'll open a tab displaying some details on the repository such as its history and a visualization of changes applied on the project. 
+I'll open on the list of the repositories of all the backends, such as Iceberg (see `RiRepository class>>#availableRepositories`). When the user select one of the repository, I'll open a tab displaying some details on the repository such as its history and a visualization of changes applied on the project. 
 
 Visualization can be a powerful tool compared to text in order to review the impact of a change.
 
@@ -80,7 +80,7 @@ RitaBrowserPresenter >> initialize [
 
 	super initialize.
 
-	self model: RiRootModel newWithRegisteredRepositories
+	self model: RiRootModel newWithAvailableRepositories
 ]
 
 { #category : 'initialization' }
@@ -146,8 +146,7 @@ RitaBrowserPresenter >> pageClosed: aSpNotebookPage [
 
 { #category : 'private' }
 RitaBrowserPresenter >> releaseAllRepositories [
-	"Release the libgit2 handles of all my repositories, when the window closes. Repositories without an open handle are left alone.
-	This is used to free memory"
+	"Release the native resources of all my repositories, when the window closes, to free memory. Repositories without an open handle are left alone."
 
 	model repositories do: [ :repository | repository release ]
 ]

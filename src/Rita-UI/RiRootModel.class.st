@@ -17,17 +17,11 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiRootModel class >> newWithRegisteredRepositories [
-
-	| repositories |
-	repositories := (IceRepository registry 
-		sorted: [ :a :b | a name asLowercase < b name asLowercase ])
-		collect: [ :each | RiIcebergRepository iceRepository: each ].
+RiRootModel class >> newWithAvailableRepositories [
 
 	^ self new
-		repositories: repositories;
-		yourself.
-
+		  repositories: RiRepository availableRepositories;
+		  yourself
 ]
 
 { #category : 'accessing' }

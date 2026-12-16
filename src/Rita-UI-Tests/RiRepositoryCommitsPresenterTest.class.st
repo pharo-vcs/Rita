@@ -22,6 +22,17 @@ Class {
 	#tag : 'Spec2-Repository'
 }
 
+{ #category : 'helpers' }
+RiRepositoryCommitsPresenterTest >> menuItemNamesFor: aRiElement [
+
+	| table |
+	table := presenter instVarNamed: 'table'.
+	table
+		items: { aRiElement };
+		selectItem: aRiElement.
+	^ presenter contextMenuForTable menuGroups flatCollect: [ :group | group menuItems collect: [ :item | item name ] ]
+]
+
 { #category : 'running' }
 RiRepositoryCommitsPresenterTest >> performTest [
 	"SUnit terminates the processes a test starts. Run the futures out of the shared pool of TaskIt, whose workers would be terminated and leave the next futures waiting."
@@ -79,6 +90,31 @@ RiRepositoryCommitsPresenterTest >> testJumpInSearchResultsMovesTheSelection [
 	self assertCollection: presenter selectedElements hasSameElements: { first }.
 	presenter actionJumpToPreviousInSearchResults.
 	self assertCollection: presenter selectedElements hasSameElements: { second }
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testMenuOfACommitOffersOnlyWhatTheBackendCanDo [
+	"The default repository can neither browse code nor check out, so the menu must not offer it."
+
+	| commit names |
+	commit := RiCommit basicNew
+		          initializeWithRepository: repository;
+		          yourself.
+	commit addMark: ((RiBranchMark shortname: 'main')
+		 beLocal;
+		 yourself).
+
+	names := self menuItemNamesFor: commit.
+
+	self assertCollection: names hasSameElements: #( 'Pin commit (to diff from it)' 'Go to future' 'Go to past' 'Inspect' )
+]
+
+{ #category : 'tests' }
+RiRepositoryCommitsPresenterTest >> testPullRequestsButtonIsDisabledWhenTheBackendHasNone [
+
+	presenter refreshOnScopeDropDown.
+
+	self deny: presenter fetchPullRequestsButton isEnabled
 ]
 
 { #category : 'tests' }

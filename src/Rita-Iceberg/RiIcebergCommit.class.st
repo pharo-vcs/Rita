@@ -1,5 +1,5 @@
 "
-I am a RiCommit that reads an IceGitCommit of Iceberg. My author and my committer are libgit signatures: they answer #name, #email and #dateAndTime.
+I am a RiCommit that reads an IceGitCommit of Iceberg.
 "
 Class {
 	#name : 'RiIcebergCommit',
@@ -27,17 +27,19 @@ RiIcebergCommit >> ancestorIds [
 
 { #category : 'accessing' }
 RiIcebergCommit >> author [
-	^ iceGitCommit libgitCommit author
-]
 
-{ #category : 'accessing' }
-RiIcebergCommit >> authorEmail [
-	^ self author email
+	^ self signatureFrom: iceGitCommit libgitCommit author
 ]
 
 { #category : 'accessing' }
 RiIcebergCommit >> authorName [
 	^ iceGitCommit author
+]
+
+{ #category : 'actions' }
+RiIcebergCommit >> browseCode [
+
+	RiCommitBrowseUtility browse: iceGitCommit
 ]
 
 { #category : 'accessing' }
@@ -55,7 +57,7 @@ RiIcebergCommit >> changedFilePaths [
 	^ paths asArray
 ]
 
-{ #category : 'accessing' }
+{ #category : 'actions' }
 RiIcebergCommit >> checkout [
 
 	iceGitCommit checkout
@@ -68,17 +70,14 @@ RiIcebergCommit >> comment [
 
 { #category : 'accessing' }
 RiIcebergCommit >> committer [
-	^ iceGitCommit libgitCommit committer
+
+	^ self signatureFrom: iceGitCommit libgitCommit committer
 ]
 
 { #category : 'accessing' }
-RiIcebergCommit >> committerEmail [
-	^ self committer email
-]
+RiIcebergCommit >> date [
 
-{ #category : 'accessing' }
-RiIcebergCommit >> dateAndTime [
-	^ RiDatePrinter new stringFor: iceGitCommit datetime asDate
+	^ iceGitCommit datetime asDate
 ]
 
 { #category : 'accessing' }
@@ -101,4 +100,10 @@ RiIcebergCommit >> initializeWithRepository: aRiRepository iceGitCommit: anIceGi
 { #category : 'accessing' }
 RiIcebergCommit >> shortId [
 	^ iceGitCommit shortId
+]
+
+{ #category : 'private' }
+RiIcebergCommit >> signatureFrom: anLGitSignature [
+
+	^ RiSignature name: anLGitSignature name email: anLGitSignature email dateAndTime: anLGitSignature dateAndTime
 ]

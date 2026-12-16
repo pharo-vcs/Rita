@@ -1,9 +1,9 @@
 "
-I wrap an IceGitHubPullRequest together with the RiRepository and GitHub remote it belongs to, so Rita can review it. I fetch the pull request head from GitHub, locate its merge base with the base commit, and answer the commits of that range and the cumulative diff between them.
+I am a RiPullRequest that reads an IceGitHubPullRequest. I know the RiRepository and the GitHub remote I belong to: I fetch my head from GitHub, locate its merge base with the base commit, and answer the commits of that range and the cumulative diff between them.
 "
 Class {
-	#name : 'RiPullRequest',
-	#superclass : 'Object',
+	#name : 'RiIcebergPullRequest',
+	#superclass : 'RiPullRequest',
 	#instVars : [
 		'iceGitHubPullRequest',
 		'riRepository',
@@ -18,7 +18,7 @@ Class {
 }
 
 { #category : 'instance creation' }
-RiPullRequest class >> from: anIceGitHubPullRequest repository: aRiRepository remote: anIceRemote [
+RiIcebergPullRequest class >> from: anIceGitHubPullRequest repository: aRiRepository remote: anIceRemote [
 
 	^ self new
 		  iceGitHubPullRequest: anIceGitHubPullRequest;
@@ -28,25 +28,25 @@ RiPullRequest class >> from: anIceGitHubPullRequest repository: aRiRepository re
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> author [
+RiIcebergPullRequest >> author [
 
 	^ self iceGitHubPullRequest author
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> baseLabel [
+RiIcebergPullRequest >> baseLabel [
 
 	^ self iceGitHubPullRequest baseLabel
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> baseSHA [
+RiIcebergPullRequest >> baseSHA [
 
 	^ self iceGitHubPullRequest baseSHA
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> commits [
+RiIcebergPullRequest >> commits [
 	"Answer the RiCommits of my range (merge base excluded), newest first, with ancestors and children wired among them, and the merge base wired as the boundary ancestor of the oldest commit."
 
 	| walk riCommits riCommitByIceCommit |
@@ -83,13 +83,13 @@ RiPullRequest >> commits [
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> diff [
+RiIcebergPullRequest >> diff [
 
 	^ RiceDiff from: self headCommit to: self mergeBaseCommit
 ]
 
 { #category : 'actions' }
-RiPullRequest >> fetchHead [
+RiIcebergPullRequest >> fetchHead [
 	"Fetch my head into a local tracking ref so its objects are available for walking and diffing.
 	I use GitHub's refs/pull/<N>/head on my remote, which is fork-safe."
 
@@ -101,7 +101,7 @@ RiPullRequest >> fetchHead [
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> headCommit [
+RiIcebergPullRequest >> headCommit [
 
 	^ headCommit ifNil: [
 			  self fetchHead.
@@ -109,52 +109,44 @@ RiPullRequest >> headCommit [
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> headLabel [
+RiIcebergPullRequest >> headLabel [
 
 	^ self iceGitHubPullRequest headLabel
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> headSHA [
+RiIcebergPullRequest >> headSHA [
 
 	^ self iceGitHubPullRequest headSHA
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> htmlUrl [
+RiIcebergPullRequest >> htmlUrl [
 
 	^ self iceGitHubPullRequest htmlUrl
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> iceGitHubPullRequest [
+RiIcebergPullRequest >> iceGitHubPullRequest [
 
 	^ iceGitHubPullRequest
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> iceGitHubPullRequest: anIceGitHubPullRequest [
+RiIcebergPullRequest >> iceGitHubPullRequest: anIceGitHubPullRequest [
 
 	iceGitHubPullRequest := anIceGitHubPullRequest
 ]
 
 { #category : 'initialization' }
-RiPullRequest >> initialize [
+RiIcebergPullRequest >> initialize [
 
 	super initialize.
 	fetched := false
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> label [
-
-	^ '#{1} {2}' format: {
-			  self number.
-			  self title }
-]
-
-{ #category : 'accessing' }
-RiPullRequest >> mergeBaseCommit [
+RiIcebergPullRequest >> mergeBaseCommit [
 
 	^ mergeBaseCommit ifNil: [
 			  self fetchHead.
@@ -162,43 +154,43 @@ RiPullRequest >> mergeBaseCommit [
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> number [
+RiIcebergPullRequest >> number [
 
 	^ self iceGitHubPullRequest number
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> remote [
+RiIcebergPullRequest >> remote [
 
 	^ remote
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> remote: anIceRemote [
+RiIcebergPullRequest >> remote: anIceRemote [
 
 	remote := anIceRemote
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> riRepository [
+RiIcebergPullRequest >> riRepository [
 
 	^ riRepository
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> riRepository: aRiRepository [
+RiIcebergPullRequest >> riRepository: aRiRepository [
 
 	riRepository := aRiRepository
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> state [
+RiIcebergPullRequest >> state [
 
 	^ self iceGitHubPullRequest state
 ]
 
 { #category : 'accessing' }
-RiPullRequest >> title [
+RiIcebergPullRequest >> title [
 
 	^ self iceGitHubPullRequest title
 ]

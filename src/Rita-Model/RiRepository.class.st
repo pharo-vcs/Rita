@@ -1,5 +1,13 @@
 "
-I am the generic part of a git repository seen by Rita: I own the elements (commits and uncommitted working copies) and their marks, and I answer questions about the graph of commits. A subclass reads a concrete backend, such as Iceberg, and implements the hooks of #process.
+I am the generic part of a git repository seen by Rita, and the entry point of a backend. I own the elements (commits and uncommitted working copies) and their marks, and I answer questions about the graph of commits.
+
+The UI navigates the projects with me, my elements, their marks and my pull requests, and never sees an object of the backend. When the user selects a change, it asks me the diff to draw with #newDiffFrom:to:showing:, through RiElement>>#diffTo:showing:. This is the only link between the model of the navigation and the model of the diffs.
+
+To add a backend, make a subclass of me that reads it, such as RiIcebergRepository, with a subclass of RiCommit:
+- class-side #registeredRepositories answers the repositories to list;
+- the hooks of #process build the elements and the marks;
+- #newDiffFrom:to: and #newDiffFrom:to:showing: build the diffs;
+- #canBrowseCode, #canCheckout and #supportsPullRequests tell what else the backend can do. All are false by default, and the UI then hides or disables these actions.
 "
 Class {
 	#name : 'RiRepository',
@@ -13,6 +21,20 @@ Class {
 	#package : 'Rita-Model',
 	#tag : 'Core'
 }
+
+{ #category : 'accessing' }
+RiRepository class >> availableRepositories [
+	"Answer the repositories of all the backends loaded in the image, sorted by name."
+
+	^ (self allSubclasses flatCollect: [ :backend | backend registeredRepositories ] as: OrderedCollection) sorted: [ :repository | repository name asLowercase ] ascending
+]
+
+{ #category : 'accessing' }
+RiRepository class >> registeredRepositories [
+	"Hook: answer the repositories my backend knows. None by default."
+
+	^ #(  )
+]
 
 { #category : 'processing' }
 RiRepository >> addCommitElement: aRiCommit [
@@ -36,6 +58,34 @@ RiRepository >> ancestorsOrSelfOf: aRiElement [
 					result add: element.
 					pending addAll: element ancestors ] ].
 	^ result
+]
+
+{ #category : 'actions' }
+RiRepository >> browseCode [
+	"Open a code browser on my current code, the one of HEAD. Only sent when #canBrowseCode."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'testing' }
+RiRepository >> canBrowseCode [
+	"Answer whether my backend can open a code browser on the code of a commit. One that can overrides me, #browseCode and RiCommit>>#browseCode."
+
+	^ false
+]
+
+{ #category : 'testing' }
+RiRepository >> canCheckout [
+	"Answer whether my backend can load a commit or a branch in the image. One that can overrides me, #checkoutBranch: and RiCommit>>#checkout."
+
+	^ false
+]
+
+{ #category : 'actions' }
+RiRepository >> checkoutBranch: aRiBranchMark [
+	"Load the local branch of aRiBranchMark in the image. Only sent when #canCheckout."
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'accessing' }
@@ -240,4 +290,11 @@ RiRepository >> rootCommit [
 	"Return the root commit of the project."
 
 	^ self commits last
+]
+
+{ #category : 'testing' }
+RiRepository >> supportsPullRequests [
+	"Answer whether #pullRequests can answer some. I must be fast: the UI asks me each time it is refreshed."
+
+	^ false
 ]

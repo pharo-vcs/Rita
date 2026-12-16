@@ -5,18 +5,26 @@ I mark the commit a tag points to.
 
 ### Instance variables
 
-- **tag** (`Object`): the tag, as given by the backend.
+- **name** (`String`): the name of the tag.
 "
 Class {
 	#name : 'RiTagMark',
 	#superclass : 'RiMark',
 	#instVars : [
-		'tag'
+		'name'
 	],
 	#category : 'Rita-Model-Core',
 	#package : 'Rita-Model',
 	#tag : 'Core'
 }
+
+{ #category : 'instance creation' }
+RiTagMark class >> name: aString [
+
+	^ self new
+		  name: aString;
+		  yourself
+]
 
 { #category : 'visiting' }
 RiTagMark >> accept: aVisitor [
@@ -35,7 +43,14 @@ RiTagMark >> isTagMark [
 
 { #category : 'accessing' }
 RiTagMark >> name [
-	^ tag name
+
+	^ name
+]
+
+{ #category : 'initialization' }
+RiTagMark >> name: aString [
+
+	name := aString
 ]
 
 { #category : 'printing' }
@@ -46,14 +61,4 @@ RiTagMark >> printOn: aStream [
 		nextPutAll: '(';
 		nextPutAll: self name;
 		nextPutAll: ')'
-]
-
-{ #category : 'accessing' }
-RiTagMark >> tag [
-	^ tag
-]
-
-{ #category : 'accessing' }
-RiTagMark >> tag: anObject [
-	tag := anObject
 ]

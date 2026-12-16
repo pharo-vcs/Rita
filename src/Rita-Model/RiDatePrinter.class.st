@@ -7,9 +7,9 @@ Class {
 	#instVars : [
 		'extendedDatePrinter'
 	],
-	#category : 'Rita-UI-Support',
-	#package : 'Rita-UI',
-	#tag : 'Support'
+	#category : 'Rita-Model-Core',
+	#package : 'Rita-Model',
+	#tag : 'Core'
 }
 
 { #category : 'initialization' }

@@ -1,33 +1,60 @@
 "
-I mark the commit a branch points to. A local branch and a remote branch of the same short name on the same commit share one mark, so at least one of my two variables is set.
+I mark the commit a branch points to. A local branch and a remote branch of the same short name on the same commit share one mark, so I am local, remote, or both.
+
+I know no object of the backend. To check my branch out, send `#checkoutBranch:` to the `RiRepository`.
 
 ## Variables
 
 ### Instance variables
 
-- **local** (`Object`): the local branch, as given by the backend, or nil when the branch is only on a remote.
-- **remote** (`Object`): the remote branch, as given by the backend, or nil when the branch is only local.
+- **shortname** (`String`): the name of the branch, without its remote.
+- **isLocal** (`Boolean`): whether the branch is in the local clone.
+- **remoteName** (`String`): the name of the remote that has the branch, or nil when the branch is only local.
 "
 Class {
 	#name : 'RiBranchMark',
 	#superclass : 'RiMark',
 	#instVars : [
-		'local',
-		'remote'
+		'shortname',
+		'isLocal',
+		'remoteName'
 	],
 	#category : 'Rita-Model-Core',
 	#package : 'Rita-Model',
 	#tag : 'Core'
 }
 
+{ #category : 'instance creation' }
+RiBranchMark class >> shortname: aString [
+	"Answer the mark of the branch named aString, without its remote. Tell it then where the branch is with #beLocal and #remoteName:."
+
+	^ self new
+		  shortname: aString;
+		  yourself
+]
+
 { #category : 'visiting' }
 RiBranchMark >> accept: aVisitor [
 	^ aVisitor visitBranchMark: self
 ]
 
+{ #category : 'initialization' }
+RiBranchMark >> beLocal [
+	"Tell that the branch is in the local clone."
+
+	isLocal := true
+]
+
 { #category : 'accessing' }
 RiBranchMark >> description [
 	^ self shortname surroundedBySingleQuotes, ' branch'
+]
+
+{ #category : 'initialization' }
+RiBranchMark >> initialize [
+
+	super initialize.
+	isLocal := false
 ]
 
 { #category : 'testing' }
@@ -36,18 +63,15 @@ RiBranchMark >> isBranchMark [
 ]
 
 { #category : 'testing' }
+RiBranchMark >> isLocal [
+
+	^ isLocal
+]
+
+{ #category : 'testing' }
 RiBranchMark >> isOnlyLocal [
-	^ local isNotNil and: [ remote isNil ]
-]
 
-{ #category : 'accessing' }
-RiBranchMark >> local [
-	^ local
-]
-
-{ #category : 'accessing' }
-RiBranchMark >> local: anObject [
-	local := anObject
+	^ isLocal and: [ remoteName isNil ]
 ]
 
 { #category : 'printing' }
@@ -61,16 +85,26 @@ RiBranchMark >> printOn: aStream [
 ]
 
 { #category : 'accessing' }
-RiBranchMark >> remote [
-	^ remote
+RiBranchMark >> remoteName [
+	"Answer the name of the remote that has the branch, or nil when the branch is only local."
+
+	^ remoteName
 ]
 
 { #category : 'accessing' }
-RiBranchMark >> remote: anObject [
-	remote := anObject
+RiBranchMark >> remoteName: aString [
+
+	remoteName := aString
 ]
 
 { #category : 'accessing' }
 RiBranchMark >> shortname [
-	^ (local ifNil: [ remote ]) shortname "One of both must be not nil"
+
+	^ shortname
+]
+
+{ #category : 'initialization' }
+RiBranchMark >> shortname: aString [
+
+	shortname := aString
 ]

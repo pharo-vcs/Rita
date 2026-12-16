@@ -23,6 +23,36 @@ RiIcebergRepository class >> iceRepository: anIceLibgitRepository [
 ]
 
 { #category : 'accessing' }
+RiIcebergRepository class >> registeredRepositories [
+
+	^ IceRepository registry collect: [ :iceRepository | self iceRepository: iceRepository ]
+]
+
+{ #category : 'actions' }
+RiIcebergRepository >> browseCode [
+
+	RiCommitBrowseUtility browse: iceRepository headCommit
+]
+
+{ #category : 'testing' }
+RiIcebergRepository >> canBrowseCode [
+
+	^ true
+]
+
+{ #category : 'testing' }
+RiIcebergRepository >> canCheckout [
+
+	^ true
+]
+
+{ #category : 'actions' }
+RiIcebergRepository >> checkoutBranch: aRiBranchMark [
+
+	(iceRepository branchNamed: aRiBranchMark shortname) checkout
+]
+
+{ #category : 'accessing' }
 RiIcebergRepository >> description [
 	^ iceRepository description
 ]
@@ -36,6 +66,12 @@ RiIcebergRepository >> elementByCommit [
 { #category : 'accessing' }
 RiIcebergRepository >> fetch [
 	iceRepository fetch
+]
+
+{ #category : 'private' }
+RiIcebergRepository >> gitHubRemotes [
+
+	^ iceRepository remotes select: [ :remote | remote host = 'github.com' ]
 ]
 
 { #category : 'diffing' }
@@ -99,23 +135,17 @@ RiIcebergRepository >> openInNativeBrowser [
 ]
 
 { #category : 'private' }
-RiIcebergRepository >> processBranchMark: anIceCommitish [ 
+RiIcebergRepository >> processBranchMark: anIceBranch [
+	"A local branch and a remote branch of the same name on the same commit share one mark."
 
 	| element mark |
-	element := elementByCommit at: anIceCommitish commit.
+	element := elementByCommit at: anIceBranch commit.
 
-	mark := element marks
-		detect: [ :each |
-			each isBranchMark and: [
-			each shortname = anIceCommitish shortname ] ]
-		ifNone: [ element addMark: RiBranchMark new ].
-	
-	anIceCommitish isLocal
-		ifTrue: [ mark local: anIceCommitish ]
-		ifFalse: [ mark remote: anIceCommitish ].
-		
+	mark := element marks detect: [ :each | each isBranchMark and: [ each shortname = anIceBranch shortname ] ] ifNone: [ element addMark: (RiBranchMark shortname: anIceBranch shortname) ].
+
+	anIceBranch isLocal ifTrue: [ mark beLocal ] ifFalse: [ mark remoteName: anIceBranch remoteName ].
+
 	elementMarks add: mark
-
 ]
 
 { #category : 'processing' }
@@ -154,32 +184,6 @@ RiIcebergRepository >> processImageMark [
 			 yourself)
 ]
 
-{ #category : 'private' }
-RiIcebergRepository >> processMark: anIceCommitish [ 
-
-	| element mark |
-	element := elementByCommit at: anIceCommitish commit.
-
-	anIceCommitish isTag ifTrue: [ 
-		mark := RiTagMark new tag: anIceCommitish; yourself.
-		element addMark: mark.
-		elementMarks add: mark.
-		^ self ].
-
-	self assert: anIceCommitish isBranch.
-
-	mark := element marks
-		detect: [ :each | each isBranchMark and: [ each shortname = anIceCommitish shortname ] ]
-		ifNone: [ element addMark: RiBranchMark new ].
-	
-	anIceCommitish isLocal
-		ifTrue: [ mark local: anIceCommitish ]
-		ifFalse: [ mark remote: anIceCommitish ].
-		
-	elementMarks add: mark.
-
-]
-
 { #category : 'processing' }
 RiIcebergRepository >> processMarks [
 
@@ -188,16 +192,11 @@ RiIcebergRepository >> processMarks [
 ]
 
 { #category : 'private' }
-RiIcebergRepository >> processTagMark: anIceCommitish [ 
+RiIcebergRepository >> processTagMark: anIceTag [
 
-	| element mark |
-	element := elementByCommit at: anIceCommitish commit.
-
-	mark := RiTagMark new tag: anIceCommitish; yourself.
-
-	element addMark: mark.
+	| mark |
+	mark := (elementByCommit at: anIceTag commit) addMark: (RiTagMark name: anIceTag name).
 	elementMarks add: mark
-
 ]
 
 { #category : 'processing' }
@@ -240,8 +239,8 @@ RiIcebergRepository >> pullRequests [
 
 	| api |
 	api := IceGitHubAPI new.
-	^ (iceRepository remotes select: [ :remote | remote host = 'github.com' ]) flatCollect: [ :remote |
-		  (api getPullRequests: remote owner project: remote projectName) all collect: [ :json | RiPullRequest from: (IceGitHubPullRequest fromJSON: json) repository: self remote: remote ] ]
+	^ self gitHubRemotes flatCollect: [ :remote |
+		  (api getPullRequests: remote owner project: remote projectName) all collect: [ :json | RiIcebergPullRequest from: (IceGitHubPullRequest fromJSON: json) repository: self remote: remote ] ]
 ]
 
 { #category : 'dependencies' }
@@ -255,6 +254,13 @@ RiIcebergRepository >> reset [
 
 	super reset.
 	elementByCommit := iceBranches := iceTags := nil
+]
+
+{ #category : 'testing' }
+RiIcebergRepository >> supportsPullRequests [
+	"Pull requests are read from GitHub, so one of my remotes must be there."
+
+	^ self gitHubRemotes isNotEmpty
 ]
 
 { #category : 'private' }
