@@ -20,6 +20,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiContainedDefinition class >> isAbstract [
+
+	^ self == RiContainedDefinition
+]
+
 { #category : 'comparing' }
 RiContainedDefinition >> = anotherDefinition [
 	"Answer whether the receiver and anObject represent the same object."

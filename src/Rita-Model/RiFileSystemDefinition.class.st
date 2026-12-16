@@ -24,6 +24,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiFileSystemDefinition class >> isAbstract [
+
+	^ self == RiFileSystemDefinition
+]
+
 { #category : 'instance creation' }
 RiFileSystemDefinition class >> named: aString path: aPath [
 	

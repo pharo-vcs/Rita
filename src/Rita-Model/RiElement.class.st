@@ -18,6 +18,12 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'testing' }
+RiElement class >> isAbstract [
+
+	^ self == RiElement
+]
+
 { #category : 'accessing' }
 RiElement >> addMark: aRiMark [
 	self marks add: aRiMark.

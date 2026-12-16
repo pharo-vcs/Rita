@@ -18,6 +18,12 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'testing' }
+RiMark class >> isAbstract [
+
+	^ self == RiMark
+]
+
 { #category : 'visiting' }
 RiMark >> accept: aVisitor [
 	^ self subclassResponsibility

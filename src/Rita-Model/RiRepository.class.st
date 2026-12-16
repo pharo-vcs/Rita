@@ -39,6 +39,12 @@ RiRepository class >> availableRepositories [
 	^ (self allSubclasses flatCollect: [ :backend | backend registeredRepositories ] as: OrderedCollection) sorted: [ :repository | repository name asLowercase ] ascending
 ]
 
+{ #category : 'testing' }
+RiRepository class >> isAbstract [
+
+	^ self == RiRepository
+]
+
 { #category : 'accessing' }
 RiRepository class >> registeredRepositories [
 	"Hook: answer the repositories my backend knows. None by default."

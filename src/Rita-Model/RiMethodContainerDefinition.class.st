@@ -28,6 +28,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiMethodContainerDefinition class >> isAbstract [
+
+	^ self == RiMethodContainerDefinition
+]
+
 { #category : 'patching' }
 RiMethodContainerDefinition >> allPropertyNames [
 	"Answer the names of the properties of the container, in the order given by the backend"

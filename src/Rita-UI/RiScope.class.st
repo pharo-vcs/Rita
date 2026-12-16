@@ -17,6 +17,12 @@ RiScope class >> forMark: aRiMark [
 	self error: 'Cannot create a scope for ' , aRiMark printString
 ]
 
+{ #category : 'testing' }
+RiScope class >> isAbstract [
+
+	^ self == RiScope
+]
+
 { #category : 'accessing' }
 RiScope >> elementsIn: aRiRepository [
 	"Answer the elements of aRiRepository that belong to my scope, in the repository order (newest first).

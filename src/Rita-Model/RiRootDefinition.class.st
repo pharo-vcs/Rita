@@ -18,6 +18,20 @@ RiRootDefinition >> accept: aVisitor [
 	self shouldNotImplement
 ]
 
+{ #category : 'accessing' }
+RiRootDefinition >> contents [
+	"I am never shown, so nobody asks me my contents."
+
+	self shouldNotImplement
+]
+
+{ #category : 'accessing' }
+RiRootDefinition >> icon [
+	"I am never shown, so nobody asks me my icon."
+
+	self shouldNotImplement
+]
+
 { #category : 'initialization' }
 RiRootDefinition >> initialize [
 	super initialize.

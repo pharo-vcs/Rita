@@ -24,6 +24,12 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'testing' }
+RiCommit class >> isAbstract [
+
+	^ self == RiCommit
+]
+
 { #category : 'accessing' }
 RiCommit >> addAncestor: aRiElement [
 	ancestors := ancestors copyWith: aRiElement

@@ -11,6 +11,12 @@ Class {
 	#tag : 'Core'
 }
 
+{ #category : 'testing' }
+RiPullRequest class >> isAbstract [
+
+	^ self == RiPullRequest
+]
+
 { #category : 'accessing' }
 RiPullRequest >> commits [
 	"Answer the RiCommits of my range, newest first. The ancestors and the children are those inside the range, and the commit my range starts from is an ancestor of the oldest one."

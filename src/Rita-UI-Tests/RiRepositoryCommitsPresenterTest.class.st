@@ -68,10 +68,10 @@ RiRepositoryCommitsPresenterTest >> setUp [
 RiRepositoryCommitsPresenterTest >> testAddPinPinsOnlyTheGivenCommit [
 
 	| commit |
-	commit := RiCommit new.
+	commit := RiCommitStub new.
 	presenter actionAddPin: commit.
 	self assert: (presenter isPinned: commit).
-	self deny: (presenter isPinned: RiCommit new).
+	self deny: (presenter isPinned: RiCommitStub new).
 	self assert: presenter pinDiffModels size equals: 1
 ]
 
@@ -79,9 +79,9 @@ RiRepositoryCommitsPresenterTest >> testAddPinPinsOnlyTheGivenCommit [
 RiRepositoryCommitsPresenterTest >> testJumpInSearchResultsMovesTheSelection [
 
 	| table first second other |
-	first := RiCommit new.
-	second := RiCommit new.
-	other := RiCommit new.
+	first := RiCommitStub new.
+	second := RiCommitStub new.
+	other := RiCommitStub new.
 	table := presenter instVarNamed: 'table'.
 	table
 		items: {
@@ -106,7 +106,7 @@ RiRepositoryCommitsPresenterTest >> testMenuOfACommitOffersOnlyWhatTheBackendCan
 	"The default repository can neither browse code nor check out, so the menu must not offer it."
 
 	| commit names |
-	commit := RiCommit basicNew
+	commit := RiCommitStub basicNew
 		          initializeWithRepository: repository;
 		          yourself.
 	commit addMark: ((RiBranchMark shortname: 'main')
@@ -189,7 +189,7 @@ RiRepositoryCommitsPresenterTest >> testRefreshUncommittedElementsShowsTheNewUnc
 RiRepositoryCommitsPresenterTest >> testRemovePinUnpinsTheCommit [
 
 	| commit |
-	commit := RiCommit new.
+	commit := RiCommitStub new.
 	presenter actionAddPin: commit.
 	presenter actionRemovePin: commit.
 	self deny: (presenter isPinned: commit).
@@ -223,7 +223,7 @@ RiRepositoryCommitsPresenterTest >> testSearchCommitsEnablesTheSearchButtonAfter
 RiRepositoryCommitsPresenterTest >> testSearchCommitsKeepsTheResults [
 
 	| search commit |
-	commit := RiCommit new.
+	commit := RiCommitStub new.
 	search := RiCommitSearch new.
 	search commitId: 'abc'.
 	repository results: { commit }.

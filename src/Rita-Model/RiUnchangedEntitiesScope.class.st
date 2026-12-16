@@ -38,6 +38,12 @@ RiUnchangedEntitiesScope class >> defaultKinds [
 	^ #( #packages #classes )
 ]
 
+{ #category : 'testing' }
+RiUnchangedEntitiesScope class >> isAbstract [
+
+	^ self == RiUnchangedEntitiesScope
+]
+
 { #category : 'accessing' }
 RiUnchangedEntitiesScope class >> label [
 

@@ -29,6 +29,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiDefinition class >> isAbstract [
+
+	^ self == RiDefinition
+]
+
 { #category : 'instance creation' }
 RiDefinition class >> named: aString [ 
 	

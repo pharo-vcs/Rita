@@ -9,6 +9,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiAbstractNode class >> isAbstract [
+
+	^ self == RiAbstractNode
+]
+
 { #category : 'visiting' }
 RiAbstractNode >> accept: aVisitor [
 

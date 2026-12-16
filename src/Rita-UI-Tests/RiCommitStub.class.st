@@ -19,15 +19,53 @@ Class {
 }
 
 { #category : 'accessing' }
+RiCommitStub >> ancestorIds [
+
+	^ #(  )
+]
+
+{ #category : 'accessing' }
 RiCommitStub >> author [
 
 	^ RiSignature name: 'Author' email: 'author@example.org' dateAndTime: DateAndTime unixEpoch
+]
+
+{ #category : 'actions' }
+RiCommitStub >> browseCode [
+	"My repository cannot browse code."
+
+	self shouldNotImplement
+]
+
+{ #category : 'accessing' }
+RiCommitStub >> changedFilePaths [
+
+	^ #(  )
+]
+
+{ #category : 'actions' }
+RiCommitStub >> checkout [
+	"My repository cannot check out."
+
+	self shouldNotImplement
 ]
 
 { #category : 'accessing' }
 RiCommitStub >> comment [
 
 	^ ''
+]
+
+{ #category : 'accessing' }
+RiCommitStub >> committer [
+
+	^ self author
+]
+
+{ #category : 'accessing' }
+RiCommitStub >> date [
+
+	^ self author dateAndTime asDate
 ]
 
 { #category : 'accessing' }

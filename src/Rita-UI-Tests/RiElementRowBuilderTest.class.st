@@ -21,7 +21,7 @@ RiElementRowBuilderTest >> historyOfSize: anInteger [
 	"Answer a linear history of commits, newest first."
 
 	| commits |
-	commits := (1 to: anInteger) collect: [ :index | RiCommit new initializeWithRepository: nil ].
+	commits := (1 to: anInteger) collect: [ :index | RiCommitStub new initializeWithRepository: nil ].
 	commits overlappingPairsDo: [ :commit :ancestor | commit addAncestor: ancestor ].
 	^ commits
 ]

@@ -14,6 +14,12 @@ Class {
 	#tag : 'Models'
 }
 
+{ #category : 'testing' }
+RiDiffModel class >> isAbstract [
+
+	^ self == RiDiffModel
+]
+
 { #category : 'accessing' }
 RiDiffModel >> iceDiffFrom: targetRiElement showing: aRiUnchangedEntitiesScope [
 	"Answer the RiDiff of my page, from targetRiElement, with the entities without changes aRiUnchangedEntitiesScope chooses."

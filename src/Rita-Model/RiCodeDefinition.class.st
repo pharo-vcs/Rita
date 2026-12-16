@@ -11,6 +11,12 @@ Class {
 	#tag : 'Changes'
 }
 
+{ #category : 'testing' }
+RiCodeDefinition class >> isAbstract [
+
+	^ self == RiCodeDefinition
+]
+
 { #category : 'instance creation' }
 RiCodeDefinition class >> named: aName source: aString [
 	

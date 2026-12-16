@@ -20,6 +20,12 @@ RiOperation class >> definition: aDefinition [
 		yourself
 ]
 
+{ #category : 'testing' }
+RiOperation class >> isAbstract [
+
+	^ self == RiOperation
+]
+
 { #category : 'comparing' }
 RiOperation >> = anotherOperation [
 
