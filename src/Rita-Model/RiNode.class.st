@@ -57,14 +57,6 @@ RiNode class >> value: aValue [
 		yourself
 ]
 
-{ #category : 'instance creation' }
-RiNode class >> value: aValue parent: aParentNode [ 
-	
-	^ (self value: aValue)
-		parent: aParentNode;
-		yourself
-]
-
 { #category : 'accessing' }
 RiNode >> / aString [ 
 	
@@ -336,16 +328,6 @@ RiNode >> mergeWith: anotherTree onLeft: leftBlock onRight: rightBlock onMerge: 
 				newNode addNode: ((anotherTree / key) collect: rightBlock) ] ].
 
 	^ newNode
-]
-
-{ #category : 'enumerating' }
-RiNode >> mergeWith: anotherTree onMerge: mergeBlock [
-	
-	^ self
-		mergeWith: anotherTree
-		onLeft: [ :each | each ]
-		onRight:  [ :each | each ]
-		onMerge: mergeBlock
 ]
 
 { #category : 'enumerating' }

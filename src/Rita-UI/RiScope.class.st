@@ -39,13 +39,6 @@ RiScope >> iconName [
 ]
 
 { #category : 'accessing' }
-RiScope >> iconTransform [
-	"Answer the axis along which my icon must be flipped when rendered, or nil when no flip is needed."
-
-	^ nil
-]
-
-{ #category : 'accessing' }
 RiScope >> label [
 
 	^ self subclassResponsibility

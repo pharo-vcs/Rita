@@ -39,12 +39,6 @@ RiTagScope >> iconName [
 ]
 
 { #category : 'accessing' }
-RiTagScope >> iconTransform [
-
-	^ #horizontal
-]
-
-{ #category : 'accessing' }
 RiTagScope >> label [
 
 	^ tagMark name

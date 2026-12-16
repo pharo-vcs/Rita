@@ -17,14 +17,6 @@ RiCodeDefinition class >> isAbstract [
 	^ self == RiCodeDefinition
 ]
 
-{ #category : 'instance creation' }
-RiCodeDefinition class >> named: aName source: aString [
-	
-	^ (super named: aName)
-		source: aString;
-		yourself
-]
-
 { #category : 'comparing' }
 RiCodeDefinition >> = anotherDefinition [
 

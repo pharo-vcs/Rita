@@ -102,11 +102,6 @@ RiElement >> comment [
 ]
 
 { #category : 'accessing' }
-RiElement >> committerEmail [
-	^ self subclassResponsibility
-]
-
-{ #category : 'accessing' }
 RiElement >> dateAndTime [
 	^ self subclassResponsibility
 ]
@@ -173,10 +168,4 @@ RiElement >> targetRiElement [
 	RiUncommitedWorkingCopy overrides this, because it is not a commit and there is nothing to diff to."
 
 	^ self
-]
-
-{ #category : 'enumerating' }
-RiElement >> withAllAncestorsDo: aBlockClosure [ 
-	aBlockClosure value: self.
-	self allAncestorsDo: aBlockClosure.
 ]

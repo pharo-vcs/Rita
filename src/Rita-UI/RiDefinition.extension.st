@@ -6,11 +6,6 @@ RiDefinition >> ritaAsText [
 ]
 
 { #category : '*Rita-UI' }
-RiDefinition >> ritaAsTextForPRConversation [
-	^ self ritaAsText
-]
-
-{ #category : '*Rita-UI' }
 RiDefinition >> ritaAsTextForTree0 [
 	^ self name
 ]

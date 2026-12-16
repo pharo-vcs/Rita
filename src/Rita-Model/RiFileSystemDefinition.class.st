@@ -10,14 +10,12 @@ See my superclasses for more information.
 ### Instance variables
 
 - **path** (`RelativePath`): where the file or the directory is in the repository.
-- **fileReference** (`Object`): not used.
 "
 Class {
 	#name : 'RiFileSystemDefinition',
 	#superclass : 'RiDefinition',
 	#instVars : [
-		'path',
-		'fileReference'
+		'path'
 	],
 	#category : 'Rita-Model-Changes',
 	#package : 'Rita-Model',
@@ -36,25 +34,6 @@ RiFileSystemDefinition class >> named: aString path: aPath [
 	^ (self named: aString)
 		path: aPath
 		yourself
-]
-
-{ #category : 'testing' }
-RiFileSystemDefinition >> canBrowseReferences [
-	
-	"We do not track file references..."
-	^ false
-]
-
-{ #category : 'accessing' }
-RiFileSystemDefinition >> fileReference [
-
-	^ fileReference
-]
-
-{ #category : 'accessing' }
-RiFileSystemDefinition >> fileReference: aFileReference [
-
-	fileReference := aFileReference 
 ]
 
 { #category : 'testing' }

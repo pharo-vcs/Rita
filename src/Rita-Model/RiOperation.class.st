@@ -50,12 +50,6 @@ RiOperation >> canBeBrowsed [
 	^ definition canBeBrowsed
 ]
 
-{ #category : 'testing' }
-RiOperation >> canBrowseReferences [
-	
-	^ false
-]
-
 { #category : 'accessing' }
 RiOperation >> contents [
 	"Answer the contents of the entity as it currently exists in this operation: the new contents, or the removed contents for a removal"

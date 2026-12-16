@@ -9,7 +9,6 @@ See my superclasses for more information.
 
 ### Instance variables
 
-- **package** (`Object`): not used.
 - **categories** (`Collection of Symbol`): the names of the tags of the package.
 - **path** (`RelativePath`): where the package is in the tree of the diff.
 "
@@ -17,7 +16,6 @@ Class {
 	#name : 'RiPackageDefinition',
 	#superclass : 'RiDefinition',
 	#instVars : [
-		'package',
 		'categories',
 		'path'
 	],
@@ -30,12 +28,6 @@ Class {
 RiPackageDefinition >> accept: aVisitor [
 	
 	^ aVisitor visitPackage: self
-]
-
-{ #category : 'testing' }
-RiPackageDefinition >> canBrowseReferences [
-	
-	^ false
 ]
 
 { #category : 'accessing' }
@@ -83,12 +75,6 @@ RiPackageDefinition >> initialize [
 RiPackageDefinition >> isPackageDefinition [
 	
 	^ true
-]
-
-{ #category : 'accessing' }
-RiPackageDefinition >> package [
-	
-	^ package
 ]
 
 { #category : 'accessing' }

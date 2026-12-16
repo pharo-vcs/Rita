@@ -41,12 +41,6 @@ RiMethodContainerDefinition >> allPropertyNames [
 	^ self propertyValues keys
 ]
 
-{ #category : 'testing' }
-RiMethodContainerDefinition >> canBrowseReferences [
-	
-	^ self canBeBrowsed
-]
-
 { #category : 'properties' }
 RiMethodContainerDefinition >> childrenDefinitions [
 	^ self propertyDefinitions, self variableDefinitions

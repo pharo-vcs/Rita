@@ -411,25 +411,6 @@ RiAestheticsModel >> packagePadding [
 	^ 10
 ]
 
-{ #category : 'diff morph creation' }
-RiAestheticsModel >> pathMorphWith: iceNode [
-
-	| separator segments |
-	segments := iceNode withAllParentNodes collect: [:each | each value name ].
-
-	separator :=
-		' / ' asText 
-"			addAttribute: (TextColor color: Smalltalk ui theme caretColor); "
-			addAttribute: TextEmphasis bold;
-			yourself.
-	
-	^ (separator join: (segments collect: [ :each | each asString asText ])) 
-		asMorph
-		margins: 5 asMargin;
-		lock: true;
-		yourself
-]
-
 { #category : 'accessing' }
 RiAestheticsModel >> polymorphicBorder [
 	"Answer the border given to the methods with the same selector as the hovered one: thicker than the others, and of a vivid pink far from the colours of the changes and of the selection."
@@ -472,21 +453,6 @@ RiAestheticsModel >> popupMorphFor: iceNode wrapping: aMorph [
 		yourself
 ]
 
-{ #category : 'diff morph creation' }
-RiAestheticsModel >> popupNoModificationMorphFor: iceNode [
-
-	| messageMorph |
-	messageMorph := 
-		('<1p> change(s) inside' expandMacrosWith: iceNode children size) asMorph
-"			backgroundColor: self currentTheme backgroundColor;"
-			yourself.
-	^ (self
-		  popupMorphFor: iceNode
-		  wrapping: messageMorph)
-		extent: 300@50;
-		yourself
-]
-
 { #category : 'colors' }
 RiAestheticsModel >> removeColor [
 	^ "self backgroundColorMixedWith:" self currentTheme diffRemovedLinesBackgroundColor
@@ -507,19 +473,6 @@ RiAestheticsModel >> renameColor [
 	"Answer a purple with the saturation and brightness of the theme's diff colours."
 
 	^ self diffColorWithHue: 290
-]
-
-{ #category : 'accessing' }
-RiAestheticsModel >> rowForChange: iceNode [
-	^ (String streamContents: [:stream |
-		stream
-			space;
-			nextPutAll: iceNode value name.
-		iceNode children ifNotEmpty: [ :c |
-			stream
-				nextPutAll: '  (';
-				print: c size;
-				nextPutAll: ')' ] ]) asMorph
 ]
 
 { #category : 'diff morph creation' }

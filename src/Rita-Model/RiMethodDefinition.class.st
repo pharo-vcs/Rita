@@ -66,12 +66,6 @@ RiMethodDefinition >> ast [
 	^ OCParser parseMethod: sourceCode
 ]
 
-{ #category : 'testing' }
-RiMethodDefinition >> canBrowseReferences [
-	
-	^ false
-]
-
 { #category : 'accessing' }
 RiMethodDefinition >> classIsMeta [
 	^ classIsMeta

@@ -97,12 +97,6 @@ RiCommit >> committer [
 ]
 
 { #category : 'accessing' }
-RiCommit >> committerEmail [
-
-	^ self committer email
-]
-
-{ #category : 'accessing' }
 RiCommit >> date [
 	"Answer my Date."
 

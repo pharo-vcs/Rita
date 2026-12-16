@@ -382,24 +382,6 @@ RiTorchRenderer >> shapeForClassProperty: iceNode [
 		model: iceNode
 ]
 
-{ #category : 'hooks' }
-RiTorchRenderer >> shapeForContentsOfCollapsedClass: iceNode [
-	| group |
-	group := RSGroup streamContents: [ :stream |
-		(modelDescriptor classProperties rsValue: iceNode)
-			do: [ :each | stream nextPut: (self shapeForClassProperty: each) ].
-		(modelDescriptor instVars rsValue: iceNode)
-			do: [ :each | stream nextPut: (self varFor: each) ].
-		(modelDescriptor methods rsValue: iceNode)
-			do: [ :each | stream nextPut: (self methodFor: each) ] ].
-
-	self applyVLayoutOn: group.
-	^ group asShape
-		scaleBy: 0.5 asPoint;
-		padding: aesthetics classRowMargin;
-		yourself
-]
-
 { #category : 'shape building' }
 RiTorchRenderer >> shapeForContentsOfCollapsedPackage: iceNode [
 	

@@ -44,11 +44,6 @@ RiUncommitedWorkingCopy >> comment [
 ]
 
 { #category : 'accessing' }
-RiUncommitedWorkingCopy >> committerEmail [
-	^ ''
-]
-
-{ #category : 'accessing' }
 RiUncommitedWorkingCopy >> dateAndTime [
 	^ '---'
 ]

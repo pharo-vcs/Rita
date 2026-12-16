@@ -4,19 +4,10 @@ I visit a `RiDefinition` and answer the selector that builds the contents of its
 An entity with contents, such as a package or a class, shows its shape unfolded. The others show their text diff.
 
 A new kind of definition needs a method here and in `RiDefinitionIconVisitor`.
-
-## Variables
-
-### Instance variables
-
-- **renderer** (`Object`): not used.
 "
 Class {
 	#name : 'RiDetailedPopupHackyVisitor',
 	#superclass : 'Object',
-	#instVars : [
-		'renderer'
-	],
 	#category : 'Rita-Roassal3-Rendering',
 	#package : 'Rita-Roassal3',
 	#tag : 'Rendering'
